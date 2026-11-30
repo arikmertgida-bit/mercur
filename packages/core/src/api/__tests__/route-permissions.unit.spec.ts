@@ -12,7 +12,12 @@ import { PermissionRequirement } from "@mercurjs/types"
 
 import { adminMiddlewares } from "../admin/middlewares"
 import { vendorMiddlewares } from "../vendor/middlewares"
-import { matchCoreRoutePermission } from "../admin/core-route-permissions"
+import {
+  matchAdminRoute,
+  matchBodyPermissions,
+  matchCoreRoutePermission,
+} from "../admin/core-route-permissions"
+import { restrictedFieldsFor } from "../utils/redact-restricted-fields"
 import { REQUIRED_PERMISSION } from "../utils/permissions-middleware"
 import { getPermission } from "../../permissions"
 
@@ -179,5 +184,66 @@ describe("route permissions", () => {
     expect(
       matchCoreRoutePermission("/admin/stores/store_1/locales", "GET")
     ).toEqual({ key: "store", right: "view" })
+  })
+
+  it("maps every Mercur admin route, whatever its own middlewares check", () => {
+    const missing = routeFiles("admin").flatMap((route) =>
+      route.methods
+        .filter((method) => matchAdminRoute(route.path, method) === undefined)
+        .map((method) => `${method} ${route.path}`)
+    )
+
+    expect(missing).toEqual([])
+  })
+
+  it("leaves unknown routes unmapped and reads paths as Express does", () => {
+    expect(matchAdminRoute("/admin/something-new", "GET")).toBeUndefined()
+    expect(matchAdminRoute("/admin/Sellers/sel_1/Approve/", "post")).toEqual([
+      { key: "sellers.approval", right: "edit" },
+    ])
+    expect(matchAdminRoute("/admin/sellers/sel_1/payment-details", "POST")).toEqual([
+      { key: "sellers.payment_details", right: "edit" },
+    ])
+    expect(matchAdminRoute("/admin/sellers/sel_1/members/invite", "POST")).toEqual([
+      { key: "members.invites", right: "edit" },
+    ])
+    expect(matchAdminRoute("/admin/feature-flags", "HEAD")).toBeNull()
+    expect(matchAdminRoute("/admin/search", "GET")).toEqual([
+      { key: "store", right: "edit" },
+    ])
+  })
+
+  it("asks for the right a request body would use", () => {
+    expect(
+      matchBodyPermissions("/admin/products/batch", "POST", { delete: ["prod_1"] })
+    ).toEqual([{ key: "products", right: "manage" }])
+    expect(
+      matchBodyPermissions("/admin/products/prod_1/variants/batch/", "POST", {
+        delete: ["variant_1"],
+      })
+    ).toEqual([{ key: "products", right: "manage" }])
+    expect(
+      matchBodyPermissions("/admin/products/batch", "POST", { update: [], delete: [] })
+    ).toEqual([])
+    expect(
+      matchBodyPermissions("/admin/sellers/sel_1", "POST", {
+        name: "Store",
+        status: "open",
+        is_premium: true,
+      })
+    ).toEqual([
+      { key: "sellers.approval", right: "edit" },
+      { key: "sellers.premium", right: "edit" },
+    ])
+    expect(matchBodyPermissions("/admin/sellers/sel_1", "POST", { name: "Store" })).toEqual([])
+    expect(matchBodyPermissions("/admin/sellers/sel_1", "POST", undefined)).toEqual([])
+  })
+
+  it("hides a store's bank details without the right to see them", () => {
+    expect([...restrictedFieldsFor({ sellers: "view" })]).toEqual([
+      "payment_details",
+      "payout_account",
+    ])
+    expect(restrictedFieldsFor({ "sellers.payment_details": "view" }).size).toBe(0)
   })
 })

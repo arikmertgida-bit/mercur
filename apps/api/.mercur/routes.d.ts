@@ -148,7 +148,7 @@ export type Routes = {
             $id: typeof import("@medusajs/medusa/api/admin/invites/[id]/route") & {
                 resend: typeof import("@medusajs/medusa/api/admin/invites/[id]/resend/route");
             };
-            accept: typeof import("@medusajs/medusa/api/admin/invites/accept/route");
+            accept: typeof import("../src/api/admin/invites/accept/route");
         };
         layouts: {
             $zone: {
@@ -515,6 +515,11 @@ export type Routes = {
                 subscribe: typeof import("@medusajs/medusa/api/admin/workflows-executions/[workflow_id]/subscribe/route");
             };
         };
+        adminGrants: typeof import("../src/api/admin/admin-grants/route") & {
+            $id: typeof import("../src/api/admin/admin-grants/[id]/route");
+        };
+        adminInvites: typeof import("../src/api/admin/admin-invites/route");
+        adminPermissionAreas: typeof import("../src/api/admin/admin-permission-areas/route");
         custom: {
             messengerToken: typeof import("../src/api/admin/custom/messenger-token/route");
             vendorSupportConversations: typeof import("../src/api/admin/custom/vendor-support-conversations/route");

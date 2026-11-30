@@ -1,9 +1,7 @@
 import {
   MemberAreaPermissions,
-  PERMISSION_RIGHT_RANK,
   PermissionDefinition,
   PermissionMap,
-  PermissionRight,
   SellerRole,
 } from "@mercurjs/types"
 import { MedusaError } from "@medusajs/framework/utils"
@@ -14,6 +12,12 @@ import {
 } from "@mercurjs/core/api/utils/vendor-error-codes"
 
 import { KAYI_VENDOR_PERMISSION } from "../../permissions"
+import {
+  AreaRequirement,
+  expandAreas,
+  isValidAreaGrant,
+  PermissionArea,
+} from "./permission-areas"
 
 /**
  * The rows of the member invite checkbox table (approved by the owner on
@@ -44,26 +48,13 @@ export const MEMBER_PERMISSION_AREA = {
 export type MemberPermissionAreaId =
   (typeof MEMBER_PERMISSION_AREA)[keyof typeof MEMBER_PERMISSION_AREA]
 
-type AreaKey = { key: string; max?: PermissionRight }
-
 /**
- * Once an area holds at least `from`, `area` must hold at least `right`. The
- * panel checks and locks these itself; the server rejects grants without them.
  * Products need the catalog lists to open the product form, and a shipping
  * profile and stock locations to save one.
  */
-export interface MemberAreaRequirement {
-  from: PermissionRight
-  area: MemberPermissionAreaId
-  right: PermissionRight
-}
+export type MemberAreaRequirement = AreaRequirement<MemberPermissionAreaId>
 
-export interface MemberPermissionArea {
-  id: MemberPermissionAreaId
-  max_right: PermissionRight
-  keys: AreaKey[]
-  requires?: MemberAreaRequirement[]
-}
+export type MemberPermissionArea = PermissionArea<MemberPermissionAreaId>
 
 const A = MEMBER_PERMISSION_AREA
 
@@ -194,37 +185,9 @@ export const ROLE_AREA_TEMPLATES: Record<LimitedSellerRole, MemberAreaPermission
   },
 }
 
-const AREAS_BY_ID = new Map<string, MemberPermissionArea>(
-  MEMBER_PERMISSION_AREAS.map((area) => [area.id, area])
-)
-
-function lowerRight(a: PermissionRight, b: PermissionRight): PermissionRight {
-  return PERMISSION_RIGHT_RANK[a] <= PERMISSION_RIGHT_RANK[b] ? a : b
-}
-
-function grantHigher(map: PermissionMap, key: string, right: PermissionRight): void {
-  const current = map[key]
-  if (!current || PERMISSION_RIGHT_RANK[right] > PERMISSION_RIGHT_RANK[current]) {
-    map[key] = right
-  }
-}
-
 /** Base rights plus every area's keys; unknown areas are ignored here. */
 export function expandMemberAreas(areas: MemberAreaPermissions): PermissionMap {
-  const granted: PermissionMap = { ...BASE_MEMBER_PERMISSIONS }
-
-  for (const [areaId, areaRight] of Object.entries(areas)) {
-    const area = AREAS_BY_ID.get(areaId)
-    if (!area) {
-      continue
-    }
-    const right = lowerRight(areaRight, area.max_right)
-    for (const { key, max } of area.keys) {
-      grantHigher(granted, key, max ? lowerRight(right, max) : right)
-    }
-  }
-
-  return granted
+  return expandAreas(MEMBER_PERMISSION_AREAS, BASE_MEMBER_PERMISSIONS, areas)
 }
 
 // The reason stays in the code path; the panel shows one plain sentence.
@@ -239,50 +202,29 @@ function invalid(): MedusaError {
 /**
  * Rejects unknown areas, rights above an area's maximum, grants whose catalog
  * dependencies are left unchecked, and anything beyond the granter's own
- * rights. Returns the grant without empty entries.
+ * rights.
  */
 export function validateMemberAreaPermissions(
   areas: MemberAreaPermissions,
   granted: PermissionMap,
   catalog: PermissionDefinition[]
 ): MemberAreaPermissions {
-  const normalized: MemberAreaPermissions = {}
+  const vendorCatalog = catalog.filter((definition) =>
+    definition.surface.includes("vendor")
+  )
 
-  for (const [areaId, right] of Object.entries(areas)) {
-    const area = AREAS_BY_ID.get(areaId)
-    if (!area) {
-      throw invalid()
-    }
-    if (PERMISSION_RIGHT_RANK[right] > PERMISSION_RIGHT_RANK[area.max_right]) {
-      throw invalid()
-    }
-    normalized[areaId] = right
+  if (
+    !isValidAreaGrant(
+      MEMBER_PERMISSION_AREAS,
+      BASE_MEMBER_PERMISSIONS,
+      areas,
+      vendorCatalog
+    )
+  ) {
+    throw invalid()
   }
 
-  for (const [areaId, right] of Object.entries(normalized)) {
-    for (const requirement of AREAS_BY_ID.get(areaId)?.requires ?? []) {
-      if (
-        satisfiesRight(right, requirement.from) &&
-        !satisfiesRight(normalized[requirement.area], requirement.right)
-      ) {
-        throw invalid()
-      }
-    }
-  }
-
-  const expanded = expandMemberAreas(normalized)
-  const byKey = new Map(catalog.map((definition) => [definition.key, definition]))
-
-  for (const [key, right] of Object.entries(expanded)) {
-    const definition = byKey.get(key)
-    if (!definition || !definition.surface.includes("vendor")) {
-      throw invalid()
-    }
-    for (const requirement of definition.requires ?? []) {
-      if (!satisfiesRight(expanded[requirement.key], requirement.right)) {
-        throw invalid()
-      }
-    }
+  for (const [key, right] of Object.entries(expandMemberAreas(areas))) {
     if (!satisfiesRight(granted[key], right)) {
       throw new MedusaError(
         MedusaError.Types.NOT_ALLOWED,
@@ -292,5 +234,5 @@ export function validateMemberAreaPermissions(
     }
   }
 
-  return normalized
+  return { ...areas }
 }

@@ -1,6 +1,9 @@
 import { MedusaError } from "@medusajs/framework/utils"
 
 import {
+  ADMIN_FOUNDER_PROTECTED_CODE,
+  ADMIN_INVITE_EMAIL_MISMATCH_CODE,
+  ADMIN_PERMISSIONS_INVALID_CODE,
   ORDER_VARIANT_NOT_SELLER_CODE,
   PRODUCT_INVENTORY_ITEM_NOT_SELLER_CODE,
   PRODUCT_MOVE_NAMES_SEPARATOR,
@@ -133,11 +136,11 @@ function translateValidationMessage(
 }
 
 /**
- * Product ↔ seller errors from packages/core admin-error-codes. The two "still
+ * Errors from packages/core admin-error-codes. The two "still
  * used by the old seller" errors keep the promotion codes / price list titles
  * the core message lists after PRODUCT_MOVE_NAMES_SEPARATOR.
  */
-function productSellerCodeMessage(
+function adminCodeMessage(
   code: string | undefined,
   message: string,
   customCodes: AdminErrorCustomCodes
@@ -150,6 +153,12 @@ function productSellerCodeMessage(
   }
 
   switch (code) {
+    case ADMIN_PERMISSIONS_INVALID_CODE:
+      return customCodes.admin_permissions_invalid
+    case ADMIN_FOUNDER_PROTECTED_CODE:
+      return customCodes.admin_founder_protected
+    case ADMIN_INVITE_EMAIL_MISMATCH_CODE:
+      return customCodes.admin_invite_email_mismatch
     case PRODUCT_SELLER_REQUIRED_CODE:
       return customCodes.product_seller_required
     case PRODUCT_SELLER_UNCHANGED_CODE:
@@ -237,16 +246,16 @@ export function translateAdminError(
       }
     }
 
-    const productSellerMessage = productSellerCodeMessage(
+    const codeMessage = adminCodeMessage(
       error.code,
       error.message,
       messages.customCodes
     )
-    if (error.code && productSellerMessage) {
+    if (error.code && codeMessage) {
       return {
         code: error.code,
         type: error.type,
-        message: productSellerMessage,
+        message: codeMessage,
       }
     }
 

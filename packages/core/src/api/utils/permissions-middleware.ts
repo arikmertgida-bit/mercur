@@ -25,6 +25,8 @@ import {
   satisfiesRight,
   validatePermissionCatalog,
 } from "../../permissions"
+import { resolveAdminUserContext } from "./admin-users"
+import { redactRestrictedFields } from "./redact-restricted-fields"
 
 declare module "express" {
   interface Request {
@@ -63,7 +65,7 @@ let catalogValidated = false
 export function resolvePermissionsMiddleware(surface: PermissionSurface) {
   return async (
     req: AuthenticatedMedusaRequest,
-    _res: MedusaResponse,
+    res: MedusaResponse,
     next: MedusaNextFunction
   ) => {
     const catalog = getPermissionCatalog()
@@ -80,7 +82,17 @@ export function resolvePermissionsMiddleware(surface: PermissionSurface) {
       return next()
     }
 
+    let adminUser: Pick<PermissionActor, "user_exists" | "user_is_founder"> = {}
+    if (surface === "admin" && req.auth_context.actor_type === "user") {
+      try {
+        adminUser = await resolveAdminUserContext(req.scope, actorId)
+      } catch (error) {
+        return next(error)
+      }
+    }
+
     const actor: PermissionActor = {
+      ...adminUser,
       actor_type: req.auth_context.actor_type,
       actor_id: actorId,
       surface,
@@ -95,11 +107,23 @@ export function resolvePermissionsMiddleware(surface: PermissionSurface) {
     try {
       req.permissions = await resolver.resolvePermissions(actor, catalog)
       req.permissions_enforced = true
+      if (surface === "admin") {
+        redactRestrictedFields(res, req.permissions)
+      }
       next()
     } catch (error) {
       next(error)
     }
   }
+}
+
+/** For handlers whose answer, not their access, depends on a right. */
+export function hasPermission(
+  req: AuthenticatedMedusaRequest,
+  key: string,
+  right: PermissionRight
+): boolean {
+  return satisfiesRight(req.permissions?.[key], right)
 }
 
 export const REQUIRED_PERMISSION = Symbol.for("mercur:required-permission")

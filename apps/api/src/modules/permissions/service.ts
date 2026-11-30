@@ -7,46 +7,62 @@ import {
   SellerRole,
   ValidateMemberPermissionsInput,
 } from "@mercurjs/types"
+import { MedusaService } from "@medusajs/framework/utils"
 import { grantAll } from "@mercurjs/core/permissions/registry"
 
-import { isLimitedSellerRole, SELLER_ROLE_PERMISSIONS } from "./role-permissions"
+import { AdminGrant, grantAllAdmin, resolveAdminGrant } from "./admin-areas"
+import { parseAdminGrant } from "./admin-grants"
 import {
   expandMemberAreas,
   validateMemberAreaPermissions,
 } from "./member-areas"
+import { AdminUserGrant } from "./models/admin-user-grant"
+import { toCatalogPermissions } from "./permission-areas"
+import { isLimitedSellerRole, SELLER_ROLE_PERMISSIONS } from "./role-permissions"
 
-// Admin routes accept a user session or a secret API key; both are operators.
-const ADMIN_ACTOR_TYPES = new Set(["user", "api-key"])
+const ADMIN_USER_ACTOR_TYPE = "user"
+const API_KEY_ACTOR_TYPE = "api-key"
 const VENDOR_ACTOR_TYPE = "member"
 
-function forSurface(
+/**
+ * The founder and secret API keys (which only the founder can create) hold
+ * every admin right. Any other admin user holds its stored grant; a user
+ * without one, or a deleted user's session, gets nothing.
+ */
+export function resolveAdminPermissions(
+  actor: PermissionActor,
   catalog: PermissionDefinition[],
-  surface: PermissionActor["surface"]
-): PermissionDefinition[] {
-  return catalog.filter((definition) => definition.surface.includes(surface))
+  grant: AdminGrant | null
+): PermissionMap {
+  if (
+    actor.actor_type === API_KEY_ACTOR_TYPE ||
+    (actor.actor_type === ADMIN_USER_ACTOR_TYPE && actor.user_is_founder)
+  ) {
+    return grantAllAdmin(catalog)
+  }
+
+  return actor.actor_type === ADMIN_USER_ACTOR_TYPE && actor.user_exists && grant
+    ? resolveAdminGrant(grant, catalog)
+    : {}
 }
 
 /**
- * Admin users and secret API keys keep every right (operators have no role split). A seller's
- * owner and administration members get every vendor right. Other members get
- * the grant their inviter checked (custom_permissions) or, without one, their
- * role row from SELLER_ROLE_PERMISSIONS. Anything unknown gets nothing.
+ * A seller's owner and administration members get every vendor right. Other
+ * members get the grant their inviter checked (custom_permissions) or, without
+ * one, their role row from SELLER_ROLE_PERMISSIONS. Anything unknown gets
+ * nothing.
  */
-export function resolveActorPermissions(
+export function resolveMemberPermissions(
   actor: PermissionActor,
   catalog: PermissionDefinition[]
 ): PermissionMap {
-  if (actor.surface === "admin") {
-    return ADMIN_ACTOR_TYPES.has(actor.actor_type)
-      ? grantAll(forSurface(catalog, "admin"))
-      : {}
-  }
-
   if (actor.actor_type !== VENDOR_ACTOR_TYPE || !actor.seller_member_id) {
     return {}
   }
 
-  const vendorCatalog = forSurface(catalog, "vendor")
+  const vendorCatalog = catalog.filter((definition) =>
+    definition.surface.includes("vendor")
+  )
 
   if (
     actor.seller_member_is_owner ||
@@ -63,22 +79,30 @@ export function resolveActorPermissions(
   const rolePermissions = actor.seller_member_permissions
     ? expandMemberAreas(actor.seller_member_permissions)
     : SELLER_ROLE_PERMISSIONS[role]
-  const granted: PermissionMap = {}
-  for (const definition of vendorCatalog) {
-    const right = rolePermissions[definition.key]
-    if (right && definition.rights.includes(right)) {
-      granted[definition.key] = right
-    }
-  }
-  return granted
+  return toCatalogPermissions(rolePermissions, vendorCatalog)
 }
 
-class PermissionsModuleService implements IPermissionResolver {
+class PermissionsModuleService
+  extends MedusaService({ AdminUserGrant })
+  implements IPermissionResolver
+{
   async resolvePermissions(
     actor: PermissionActor,
     catalog: PermissionDefinition[]
   ): Promise<PermissionMap> {
-    return resolveActorPermissions(actor, catalog)
+    if (actor.surface === "vendor") {
+      return resolveMemberPermissions(actor, catalog)
+    }
+
+    const needsGrant = actor.user_exists && !actor.user_is_founder
+    const grant = needsGrant ? await this.retrieveUserGrant(actor.actor_id) : null
+
+    return resolveAdminPermissions(actor, catalog, grant)
+  }
+
+  async retrieveUserGrant(userId: string): Promise<AdminGrant | null> {
+    const [row] = await this.listAdminUserGrants({ user_id: userId }, { take: 1 })
+    return row ? parseAdminGrant(row) : null
   }
 
   validateMemberPermissions({

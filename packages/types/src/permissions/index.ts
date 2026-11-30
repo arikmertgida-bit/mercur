@@ -42,6 +42,10 @@ export interface PermissionActor {
   actor_type: string
   actor_id: string
   surface: PermissionSurface
+  /** Admin surface: the platform's first user, who always holds every right. */
+  user_is_founder?: boolean
+  /** Admin surface: false when the session's user was deleted. */
+  user_exists?: boolean
   seller_id?: string
   seller_member_id?: string
   seller_member_role_id?: string | null

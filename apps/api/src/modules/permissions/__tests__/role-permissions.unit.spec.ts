@@ -19,7 +19,7 @@ import {
   validateMemberAreaPermissions,
 } from "../member-areas"
 import { SELLER_ROLE_PERMISSIONS } from "../role-permissions"
-import { resolveActorPermissions } from "../service"
+import { resolveMemberPermissions } from "../service"
 
 // The role table as hand-written in 9e-3b-3a (approved 2026-11-18); the area
 // templates must keep producing exactly this.
@@ -143,7 +143,7 @@ const member = (
 })
 
 const resolve = (actor: PermissionActor): PermissionMap =>
-  resolveActorPermissions(actor, getPermissionCatalog())
+  resolveMemberPermissions(actor, getPermissionCatalog())
 
 const vendorKeys = (): string[] =>
   getPermissionCatalog()
@@ -183,15 +183,6 @@ describe("seller role permissions", () => {
       expect(granted.members).toEqual("manage")
       expect(granted.payout_accounts).toEqual("edit")
     }
-  })
-
-  it("keeps admins (users and secret keys) fully privileged", () => {
-    for (const actor_type of ["user", "api-key"]) {
-      const granted = resolve({ actor_type, actor_id: "x", surface: "admin" })
-      expect(granted.sellers).toEqual("manage")
-      expect(granted.users).toEqual("manage")
-    }
-    expect(resolve({ actor_type: "member", actor_id: "x", surface: "admin" })).toEqual({})
   })
 
   it("denies everything to unknown or missing roles and non-members", () => {

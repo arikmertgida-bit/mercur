@@ -12,6 +12,9 @@ export const PRODUCT_STOCK_LOCATION_NOT_SELLER_CODE =
 export const PRODUCT_INVENTORY_ITEM_NOT_SELLER_CODE =
   "product_inventory_item_not_seller"
 export const ORDER_VARIANT_NOT_SELLER_CODE = "order_variant_not_seller"
+export const ADMIN_PERMISSIONS_INVALID_CODE = "admin_permissions_invalid"
+export const ADMIN_FOUNDER_PROTECTED_CODE = "admin_founder_protected"
+export const ADMIN_INVITE_EMAIL_MISMATCH_CODE = "admin_invite_email_mismatch"
 export const PRODUCT_MOVE_RESERVED_STOCK_CODE = "product_move_reserved_stock"
 export const PRODUCT_MOVE_SELLER_PROMOTIONS_CODE =
   "product_move_seller_promotions"

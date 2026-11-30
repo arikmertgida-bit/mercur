@@ -24,3 +24,4 @@ import "./definitions/notifications"
 import "./definitions/workflow-executions"
 
 export * from "./registry"
+export * from "./admin-routes"

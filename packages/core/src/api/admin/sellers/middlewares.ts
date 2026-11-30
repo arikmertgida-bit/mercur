@@ -166,7 +166,7 @@ export const adminSellersMiddlewares: MiddlewareRoute[] = [
     method: ["POST"],
     matcher: "/admin/sellers/:id/payment-details",
     middlewares: [
-      requirePermission("sellers", "edit"),
+      requirePermission("sellers.payment_details", "edit"),
       validateAndTransformBody(AdminUpsertSellerPaymentDetails),
       validateAndTransformQuery(
         AdminGetSellerParams,

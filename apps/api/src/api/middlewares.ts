@@ -2,6 +2,9 @@ import { defineMiddlewares } from "@medusajs/medusa";
 import { errorHandler as defaultErrorHandler } from "@medusajs/framework/http";
 import type { MedusaErrorHandlerFunction } from "@medusajs/framework/http";
 
+import { adminGrantsMiddlewares } from "./admin/admin-grants/middlewares";
+import { adminInvitesMiddlewares } from "./admin/admin-invites/middlewares";
+import { adminUsersGuardMiddlewares } from "./admin/users/middlewares";
 import { adminProductReportsMiddlewares } from "./admin/product-reports/middlewares";
 import { storeProductReportsMiddlewares } from "./store/product-reports/middlewares";
 import { adminReviewsMiddlewares } from "./admin/reviews/middlewares";
@@ -111,6 +114,9 @@ export default defineMiddlewares({
         ...storeReturnsReturnWindowMiddlewares,
         ...campaignPromotionsBudgetMiddlewares,
         ...storeOrdersLinkFieldsMiddlewares,
+        ...adminGrantsMiddlewares,
+        ...adminInvitesMiddlewares,
+        ...adminUsersGuardMiddlewares,
         ...adminProductReportsMiddlewares,
         ...storeProductReportsMiddlewares,
         ...adminReviewsMiddlewares,

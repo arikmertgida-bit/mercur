@@ -35,13 +35,20 @@ function readMessengerSecret(): string {
 
 const MESSENGER_JWT_SECRET: string = readMessengerSecret()
 
+/** `canModerate`: may change the message filter rules (full admins only). */
 export function signMessengerToken(
   actorId: string,
   actorType: MessengerActorType,
-  expiresIn: "1m" | "8h"
+  expiresIn: "1m" | "8h",
+  canModerate = false
 ): string {
   return jwt.sign(
-    { sub: actorId, actor_id: actorId, actor_type: actorType },
+    {
+      sub: actorId,
+      actor_id: actorId,
+      actor_type: actorType,
+      can_moderate: canModerate,
+    },
     MESSENGER_JWT_SECRET,
     {
       algorithm: "HS256",

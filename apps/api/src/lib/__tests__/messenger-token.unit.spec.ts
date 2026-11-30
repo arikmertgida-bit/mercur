@@ -35,6 +35,25 @@ describe("messenger token", () => {
     process.env = { ...originalEnv }
   })
 
+  it("lets only tokens signed for it change the message filters", () => {
+    const { signMessengerToken, MessengerActorType } = loadModule({
+      JWT_SECRET: MEDUSA_SECRET,
+      MESSENGER_JWT_SECRET: MESSENGER_SECRET,
+    })
+    const options = { audience: "kayi-messenger", issuer: "kayi-api" }
+
+    expect(
+      jwt.verify(signMessengerToken("user_1", MessengerActorType.USER, "8h"), MESSENGER_SECRET, options)
+    ).toEqual(expect.objectContaining({ can_moderate: false }))
+    expect(
+      jwt.verify(
+        signMessengerToken("user_1", MessengerActorType.USER, "8h", true),
+        MESSENGER_SECRET,
+        options
+      )
+    ).toEqual(expect.objectContaining({ can_moderate: true }))
+  })
+
   it("is signed for the messenger only, never with Medusa's secret", () => {
     const { signMessengerToken, MessengerActorType } = loadModule({
       JWT_SECRET: MEDUSA_SECRET,
