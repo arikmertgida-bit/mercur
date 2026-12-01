@@ -266,7 +266,8 @@
     "columns": {
       "rating": "Điểm đánh giá",
       "reference": "Đối tượng đánh giá",
-      "customerNote": "Ghi chú của khách hàng"
+      "customerNote": "Ghi chú của khách hàng",
+      "sellerNote": "Phản hồi"
     }
   },
   "dashboard": {

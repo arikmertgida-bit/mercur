@@ -3151,6 +3151,79 @@
     "status": {
       "active": "Hoạt động",
       "pending": "Đang chờ xử lý"
+    },
+    "selectRole": "Chọn vai trò",
+    "inviteForm": {
+      "validation": {
+        "emailInvalid": "Vui lòng nhập email hợp lệ",
+        "roleRequired": "Vui lòng chọn vai trò"
+      }
+    },
+    "founder": "Người sáng lập",
+    "adminRoles": {
+      "administration": "Quản trị",
+      "support": "Nhóm hỗ trợ",
+      "catalog": "Nhóm danh mục sản phẩm",
+      "accounting": "Kế toán"
+    },
+    "permissions": {
+      "title": "Quyền",
+      "hint": "Đánh dấu những gì thành viên này có thể xem và làm.",
+      "templateHint": "Chọn vai trò sẽ điền sẵn các ô bên dưới; sau đó bạn có thể thay đổi.",
+      "administrationHint": "Vai trò Quản trị có thể làm mọi việc, trừ quản lý người dùng quản trị và khóa API.",
+      "custom": "Tùy chỉnh",
+      "area": "Khu vực",
+      "rights": {
+        "view": "Được xem",
+        "edit": "Được sửa",
+        "manage": "Được xóa"
+      },
+      "areas": {
+        "stores": "Cửa hàng",
+        "store_approval": "Phê duyệt, tạm ngưng và đóng cửa hàng",
+        "store_members": "Thành viên cửa hàng",
+        "orders": "Đơn hàng",
+        "returns": "Trả hàng",
+        "refunds": "Hoàn tiền và thanh toán",
+        "customers": "Khách hàng",
+        "products": "Sản phẩm",
+        "catalog": "Danh mục, bộ sưu tập, loại và thẻ",
+        "requests": "Yêu cầu của người bán",
+        "inventory": "Kho hàng",
+        "shipping": "Vận chuyển",
+        "price_lists": "Bảng giá",
+        "promotions": "Khuyến mãi và chiến dịch",
+        "commissions": "Hoa hồng",
+        "payouts": "Chi trả và thông tin ngân hàng của cửa hàng",
+        "reviews": "Đánh giá",
+        "product_reports": "Báo cáo sản phẩm",
+        "wishlists": "Danh sách yêu thích",
+        "messages": "Tin nhắn",
+        "regions": "Khu vực và thuế",
+        "reasons": "Lý do trả hàng và hoàn tiền",
+        "dashboard": "Tóm tắt bảng điều khiển"
+      },
+      "otherAreas": {
+        "users": "Người dùng",
+        "apiKeys": "Khóa API",
+        "marketplace": "Cài đặt sàn giao dịch",
+        "salesChannels": "Kênh bán hàng"
+      },
+      "administrationOnlyItem": "{{area}} (chỉ vai trò Quản trị)",
+      "founderOnlyItem": "{{area}} (chỉ người sáng lập)",
+      "requiredBy": "Cần cho: {{areas}}",
+      "summaryItem": "{{area}}: {{right}}",
+      "requiredItem": "{{area}} – {{right}}",
+      "edit": "Sửa quyền",
+      "editDescription": "Thay đổi những gì {{email}} có thể xem và làm. Thay đổi có hiệu lực ngay.",
+      "editSuccess": "Đã cập nhật quyền của {{email}}.",
+      "inviteSuccess": "Đã tạo lời mời cho {{email}}.",
+      "notEditable": "Người sáng lập luôn có toàn quyền; không thể thay đổi quyền của người này.",
+      "notFound": "Không tìm thấy thành viên này. Có thể họ đã bị xóa khỏi nhóm.",
+      "validation": {
+        "required": "Chọn ít nhất một quyền."
+      },
+      "inviteHint": "Mời người dùng mới vào trang quản trị."
     }
   },
   "roles": {
@@ -4280,6 +4353,29 @@
       "invite": {
         "resendSuccess": "Đã gửi lại lời mời đến {{email}} thành công",
         "deleteSuccess": "Đã xóa lời mời cho {{email}}"
+      },
+      "permissions": {
+        "view": "Xem quyền",
+        "description": "Những gì {{email}} có thể xem và làm trong cửa hàng này. Chỉ cửa hàng mới có thể thay đổi."
+      },
+      "areas": {
+        "orders": "Đơn hàng",
+        "returns": "Trả hàng",
+        "return_reason_requests": "Yêu cầu lý do trả hàng",
+        "refunds": "Hoàn tiền và thanh toán",
+        "customers": "Khách hàng",
+        "products": "Sản phẩm",
+        "catalog": "Danh mục, bộ sưu tập, loại và thẻ",
+        "inventory": "Kho hàng",
+        "shipping": "Vận chuyển",
+        "price_lists": "Bảng giá",
+        "promotions": "Khuyến mãi và chiến dịch",
+        "commissions": "Hoa hồng",
+        "payouts": "Chi trả và tài khoản chi trả",
+        "reviews": "Đánh giá",
+        "messages": "Tin nhắn và thông báo",
+        "followers": "Người theo dõi",
+        "dashboard": "Tóm tắt bảng điều khiển"
       }
     },
     "edit": {
@@ -4431,7 +4527,8 @@
       "title": "Truy cập bị từ chối",
       "description": "Bạn không có quyền truy cập trang này.",
       "requiredPermission": "Quyền cần có: {{permission}}",
-      "action": "Bạn không có quyền thực hiện thao tác này."
+      "action": "Bạn không có quyền thực hiện thao tác này.",
+      "grantHint": "Người sáng lập nền tảng có thể cấp quyền này."
     },
     "requiredPermissions": {
       "title": "Quyền cần có",

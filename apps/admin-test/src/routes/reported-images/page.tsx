@@ -28,6 +28,11 @@ export const config = {
   translationNs: "reportedImages",
   icon: Photo,
   rank: 88,
+  permissions: ["reviews:view"],
+}
+
+export const handle = {
+  permissions: "reviews:view",
 }
 
 type ReviewImageReportRow = InferClientOutput<
@@ -183,12 +188,14 @@ const ReportedImagesPage = () => {
                           {
                             label: t("reportedImages.actions.remove"),
                             icon: <CheckCircleSolid />,
+                            permission: "reviews:edit",
                             onClick: () => handleRemove(report),
                             disabled: report.status === "resolved",
                           },
                           {
                             label: t("reportedImages.actions.dismiss"),
                             icon: <EyeSlash />,
+                            permission: "reviews:edit",
                             onClick: () => handleDismiss(report),
                             disabled: report.status === "resolved",
                           },

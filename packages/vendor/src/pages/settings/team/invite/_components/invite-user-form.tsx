@@ -31,17 +31,16 @@ import {
 import { useUserInviteTableQuery } from "@hooks/table/query";
 import { useDataTable } from "@hooks/use-data-table";
 import { useDate } from "@hooks/use-date";
+import {
+  AreaPermissionsSchema,
+  isolateLtr,
+  permissionsRequiredIssue,
+} from "@mercurjs/dashboard-shared";
 import type { PublicMemberInviteDTO } from "@mercurjs/types";
 
 import { MemberGrantCell } from "../../common/member-grant-cell";
-import {
-  MemberPermissionsFields,
-  grantsSomething,
-  memberPermissionsMapSchema,
-  memberRoleIdSchema,
-  permissionsRequiredIssue,
-} from "../../common/member-permissions-fields";
-import { isolateLtr, permissionsPayload } from "../../common/member-permissions";
+import { MemberPermissionsFields, memberRoleIdSchema } from "../../common/member-permissions-fields";
+import { grantsSomething, permissionsPayload } from "../../common/member-permissions";
 
 const InviteUserSchema = zod
   .object({
@@ -49,7 +48,7 @@ const InviteUserSchema = zod
       .string()
       .email({ error: () => i18n.t("users.inviteForm.validation.emailInvalid") }),
     role_id: memberRoleIdSchema,
-    permissions: memberPermissionsMapSchema,
+    permissions: AreaPermissionsSchema,
   })
   .refine(grantsSomething, permissionsRequiredIssue);
 

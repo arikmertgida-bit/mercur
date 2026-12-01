@@ -266,7 +266,8 @@
     "columns": {
       "rating": "Үнэлгээ",
       "reference": "Лавлагаа",
-      "customerNote": "Үйлчлүүлэгчийн тэмдэглэл"
+      "customerNote": "Үйлчлүүлэгчийн тэмдэглэл",
+      "sellerNote": "Хариулт"
     }
   },
   "dashboard": {

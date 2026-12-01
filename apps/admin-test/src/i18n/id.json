@@ -266,7 +266,8 @@
     "columns": {
       "rating": "Penilaian",
       "reference": "Referensi",
-      "customerNote": "Catatan pelanggan"
+      "customerNote": "Catatan pelanggan",
+      "sellerNote": "Balasan"
     }
   },
   "dashboard": {

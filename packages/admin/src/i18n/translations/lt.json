@@ -3187,6 +3187,79 @@
     "status": {
       "active": "Aktyvus",
       "pending": "Laukia"
+    },
+    "selectRole": "Pasirinkite rolę",
+    "inviteForm": {
+      "validation": {
+        "emailInvalid": "Įveskite galiojantį el. paštą",
+        "roleRequired": "Pasirinkite rolę"
+      }
+    },
+    "founder": "Įkūrėjas",
+    "adminRoles": {
+      "administration": "Administravimas",
+      "support": "Palaikymo komanda",
+      "catalog": "Katalogo komanda",
+      "accounting": "Apskaita"
+    },
+    "permissions": {
+      "title": "Leidimai",
+      "hint": "Pažymėkite, ką šis narys gali matyti ir daryti.",
+      "templateHint": "Pasirinkus rolę, žemiau esantys laukeliai užpildomi; vėliau juos galite pakeisti.",
+      "administrationHint": "Administravimo vaidmuo gali viską, išskyrus administratorių naudotojų ir API raktų valdymą.",
+      "custom": "Pasirinktiniai",
+      "area": "Sritis",
+      "rights": {
+        "view": "Gali matyti",
+        "edit": "Gali redaguoti",
+        "manage": "Gali ištrinti"
+      },
+      "areas": {
+        "stores": "Parduotuvės",
+        "store_approval": "Parduotuvių patvirtinimas, sustabdymas ir uždarymas",
+        "store_members": "Parduotuvės nariai",
+        "orders": "Užsakymai",
+        "returns": "Grąžinimai",
+        "refunds": "Pinigų grąžinimai ir mokėjimai",
+        "customers": "Klientai",
+        "products": "Prekės",
+        "catalog": "Kategorijos, kolekcijos, tipai ir žymos",
+        "requests": "Pardavėjų užklausos",
+        "inventory": "Atsargos",
+        "shipping": "Pristatymas",
+        "price_lists": "Kainoraščiai",
+        "promotions": "Akcijos ir kampanijos",
+        "commissions": "Komisinis mokestis",
+        "payouts": "Išmokos ir parduotuvės banko duomenys",
+        "reviews": "Atsiliepimai",
+        "product_reports": "Prekių skundai",
+        "wishlists": "Norų sąrašai",
+        "messages": "Žinutės",
+        "regions": "Regionai ir mokesčiai",
+        "reasons": "Prekių ir pinigų grąžinimo priežastys",
+        "dashboard": "Skydelio suvestinė"
+      },
+      "otherAreas": {
+        "users": "Administratoriai",
+        "apiKeys": "API raktai",
+        "marketplace": "Prekyvietės nustatymai",
+        "salesChannels": "Pardavimo kanalai"
+      },
+      "administrationOnlyItem": "{{area}} (tik Administravimo vaidmuo)",
+      "founderOnlyItem": "{{area}} (tik įkūrėjas)",
+      "requiredBy": "Reikia: {{areas}}",
+      "summaryItem": "{{area}}: {{right}}",
+      "requiredItem": "{{area}} – {{right}}",
+      "edit": "Redaguoti leidimus",
+      "editDescription": "Pakeiskite, ką {{email}} gali matyti ir daryti. Pakeitimai įsigalioja iš karto.",
+      "editSuccess": "{{email}} leidimai atnaujinti.",
+      "inviteSuccess": "Kvietimas {{email}} sukurtas.",
+      "notEditable": "Įkūrėjas visada turi visas teises; jų pakeisti negalima.",
+      "notFound": "Šis narys nerastas. Galbūt jis pašalintas iš komandos.",
+      "validation": {
+        "required": "Pasirinkite bent vieną leidimą."
+      },
+      "inviteHint": "Pakvieskite naują naudotoją į administravimo skydelį."
     }
   },
   "roles": {
@@ -4332,6 +4405,29 @@
       "invite": {
         "resendSuccess": "Kvietimas sėkmingai išsiųstas iš naujo {{email}}",
         "deleteSuccess": "Kvietimas {{email}} ištrintas"
+      },
+      "permissions": {
+        "view": "Peržiūrėti teises",
+        "description": "Ką {{email}} gali matyti ir daryti šioje parduotuvėje. Pakeisti gali tik pati parduotuvė."
+      },
+      "areas": {
+        "orders": "Užsakymai",
+        "returns": "Grąžinimai",
+        "return_reason_requests": "Grąžinimo priežasčių užklausos",
+        "refunds": "Pinigų grąžinimai ir mokėjimai",
+        "customers": "Klientai",
+        "products": "Prekės",
+        "catalog": "Kategorijos, kolekcijos, tipai ir žymos",
+        "inventory": "Atsargos",
+        "shipping": "Pristatymas",
+        "price_lists": "Kainoraščiai",
+        "promotions": "Akcijos ir kampanijos",
+        "commissions": "Komisinis mokestis",
+        "payouts": "Išmokos ir išmokų sąskaita",
+        "reviews": "Atsiliepimai",
+        "messages": "Žinutės ir pranešimai",
+        "followers": "Sekėjai",
+        "dashboard": "Skydelio suvestinė"
       }
     },
     "edit": {
@@ -4483,7 +4579,8 @@
       "title": "Prieiga uždrausta",
       "description": "Neturite teisės pasiekti šio puslapio.",
       "requiredPermission": "Reikalinga teisė: {{permission}}",
-      "action": "Neturite teisės atlikti šio veiksmo."
+      "action": "Neturite teisės atlikti šio veiksmo.",
+      "grantHint": "Šią teisę gali suteikti platformos įkūrėjas."
     },
     "requiredPermissions": {
       "title": "Reikalingos teisės",

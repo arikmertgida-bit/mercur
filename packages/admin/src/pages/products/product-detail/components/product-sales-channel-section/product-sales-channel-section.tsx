@@ -33,6 +33,7 @@ export const ProductSalesChannelSection = ({
               actions: [
                 {
                   label: t("actions.edit"),
+                  permission: "products:edit",
                   to: "sales-channels",
                   icon: <PencilSquare />,
                 },

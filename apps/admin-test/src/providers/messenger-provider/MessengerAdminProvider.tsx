@@ -24,8 +24,11 @@ import {
 } from "../../lib/messenger/socket"
 import {
   KAYI_MESSENGER_AUTH_TOKEN_KEY,
+  clearMessengerAuthToken,
+  isMessengerTokenOwnedBy,
   setMessengerAuthToken,
 } from "../../lib/messenger/auth-token"
+import type { SupportIdentity } from "../../lib/messenger/support-identity"
 import {
   getConversations,
   getMessages,
@@ -80,8 +83,8 @@ function decodeJwtPayload(token: string): JwtPayload | null {
   }
 }
 
-function isStoredTokenValid(currentAdminId: string | null): boolean {
-  if (!currentAdminId) return false
+function isStoredTokenValid(userId: string, supportId: string): boolean {
+  if (!isMessengerTokenOwnedBy(userId)) return false
   const token = window.localStorage.getItem(KAYI_MESSENGER_AUTH_TOKEN_KEY)
   if (!token) return false
   const payload = decodeJwtPayload(token)
@@ -89,8 +92,7 @@ function isStoredTokenValid(currentAdminId: string | null): boolean {
   const nowSeconds = Math.floor(Date.now() / 1000)
   if (payload.exp !== undefined && payload.exp - nowSeconds < 300) return false
   const actorId = payload.actor_id ?? payload.sub
-  if (!actorId || actorId !== currentAdminId) return false
-  return true
+  return actorId === supportId
 }
 
 /**
@@ -114,16 +116,16 @@ export type { MessengerContextValue } from "../../lib/messenger/types"
 
 interface MessengerAdminProviderProps {
   children: React.ReactNode
-  adminId: string | null
-  /** When true, socket stays connected after unmount (global bootstrap). */
-  persistSession?: boolean
+  /** Null while nobody who may use the support inbox is signed in. */
+  identity: SupportIdentity | null
 }
 
 export function MessengerAdminProvider({
   children,
-  adminId,
-  persistSession = false,
+  identity,
 }: MessengerAdminProviderProps): React.JSX.Element {
+  const userId = identity?.userId ?? null
+  const adminId = identity?.supportId ?? null
   const [conversations, setConversations] = useState<Conversation[]>([])
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null)
   const [messages, setMessages] = useState<Message[]>([])
@@ -161,7 +163,7 @@ export function MessengerAdminProvider({
   }, [])
 
   useEffect(() => {
-    if (!adminId) return
+    if (!adminId || !userId) return
 
     let cancelled = false
     let socketInstance: ReturnType<typeof connectSocket> | null = null
@@ -282,13 +284,15 @@ export function MessengerAdminProvider({
     }
 
     const init = async () => {
-      if (!isStoredTokenValid(adminId)) {
+      if (!isStoredTokenValid(userId, adminId)) {
+        clearMessengerAuthToken()
         const token = await fetchMessengerToken()
         if (cancelled) return
         if (token) {
-          setMessengerAuthToken(token)
+          setMessengerAuthToken(token, userId)
         } else {
-          logger.warn("[messenger] Could not fetch messenger token — socket will not authenticate")
+          logger.warn("[messenger] Could not fetch messenger token")
+          return
         }
       }
 
@@ -335,11 +339,12 @@ export function MessengerAdminProvider({
       socketInstance?.off("message_deleted", onMessageDeleted)
       socketInstance?.off("notification", onNotification)
       socketInstance?.off(MESSENGER_SOCKET_EVENTS.unreadCountUpdated, onUnreadCountUpdated)
-      if (!persistSession) {
+      // Only what was connected here is released; the count is shared.
+      if (socketInstance) {
         disconnectSocket()
       }
     }
-  }, [adminId, persistSession, showBrowserNotification])
+  }, [adminId, userId, showBrowserNotification])
 
   const openConversation = useCallback(async (conversationId: string): Promise<void> => {
     if (activeConvRef.current) leaveConversation(activeConvRef.current)

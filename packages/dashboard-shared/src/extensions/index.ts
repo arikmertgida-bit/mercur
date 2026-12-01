@@ -1,3 +1,4 @@
+export { keepReachableNavItems } from "./reachable-nav"
 export {
   ExtensionRegistry,
   type Widget,

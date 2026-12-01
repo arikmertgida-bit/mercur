@@ -53,6 +53,7 @@ export const PriceListGeneralSection = ({
                 actions: [
                   {
                     label: t("actions.edit"),
+                    permission: "price_lists:edit",
                     to: "edit",
                     icon: <PencilSquare />,
                   },
@@ -62,6 +63,7 @@ export const PriceListGeneralSection = ({
                 actions: [
                   {
                     label: t("actions.delete"),
+                    permission: "price_lists:manage",
                     onClick: handleDelete,
                     icon: <Trash />,
                   },

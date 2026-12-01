@@ -2,6 +2,7 @@ import {
   MemberAreaPermissions,
   PermissionDefinition,
   PermissionMap,
+  PermissionRight,
   SellerRole,
 } from "@mercurjs/types"
 import { MedusaError } from "@medusajs/framework/utils"
@@ -235,4 +236,25 @@ export function validateMemberAreaPermissions(
   }
 
   return { ...areas }
+}
+
+/** What the panels draw a store's checkbox table from. */
+export type MemberPermissionTable = {
+  areas: {
+    id: MemberPermissionAreaId
+    max_right: PermissionRight
+    requires: MemberAreaRequirement[]
+  }[]
+  templates: Record<string, MemberAreaPermissions>
+}
+
+export function toMemberPermissionTable(): MemberPermissionTable {
+  return {
+    areas: MEMBER_PERMISSION_AREAS.map(({ id, max_right, requires }) => ({
+      id,
+      max_right,
+      requires: requires ?? [],
+    })),
+    templates: ROLE_AREA_TEMPLATES,
+  }
 }

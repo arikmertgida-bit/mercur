@@ -928,7 +928,7 @@ export function getRouteMap({
                       },
                       {
                         path: "bulk-edit",
-                        handle: { permissions: "sellers:edit" },
+                        handle: { permissions: "sellers.approval:edit" },
                         lazy: () => import("./pages/stores/store-bulk-edit"),
                       },
                     ],
@@ -972,7 +972,7 @@ export function getRouteMap({
                           },
                           {
                             path: "payment-details",
-                            handle: { permissions: "sellers:edit" },
+                            handle: { permissions: "sellers.payment_details:edit" },
                             lazy: () =>
                               import("./pages/stores/store-payment-details-edit"),
                           },
@@ -987,6 +987,12 @@ export function getRouteMap({
                             handle: { permissions: "members.invites:edit" },
                             lazy: () =>
                               import("./pages/stores/store-member-invite"),
+                          },
+                          {
+                            path: "members/:member_id/permissions",
+                            handle: { permissions: "members:view" },
+                            lazy: () =>
+                              import("./pages/stores/store-member-permissions"),
                           },
                         ],
                       },
@@ -1432,6 +1438,11 @@ export function getRouteMap({
                             path: "edit",
                             handle: { permissions: "users:edit" },
                             lazy: () => import("./pages/users/user-edit"),
+                          },
+                          {
+                            path: "permissions",
+                            handle: { permissions: "users:edit" },
+                            lazy: () => import("./pages/users/user-permissions"),
                           },
                           {
                             path: "metadata/edit",

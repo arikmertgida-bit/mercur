@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { toast } from "@medusajs/ui"
 import i18next from "i18next"
-import { client } from "../client"
-import { AdminUserMeSchema } from "./schemas"
+import { ClientError } from "@mercurjs/client"
+import { clearMessengerAuthToken } from "./auth-token"
+import { resolveSupportSession, type SupportIdentity } from "./support-identity"
 import { MessengerAdminProvider } from "../../providers/messenger-provider/MessengerAdminProvider"
 import { useMessengerAdmin } from "../../providers/messenger-provider/messenger-admin-context"
 
@@ -24,14 +25,15 @@ function isOnUnauthenticatedRoute(): boolean {
 }
 
 /**
- * Resolves the current admin session's user id via cookie-based auth
- * (see lib/client.ts — this app uses session cookies, not a bearer token).
+ * Resolves the support identity of the current admin session, or null when
+ * the user may not use the support inbox (nothing is requested for them).
  * Re-checks on window focus, fast (every 2s, capped) while unresolved so a
  * fresh login is picked up without a full page reload, and infrequently
  * once resolved as a background safety net.
  */
-function useAdminSessionId(): string | null {
-  const [adminId, setAdminId] = useState<string | null>(null)
+function useSupportIdentity(): SupportIdentity | null {
+  const [identity, setIdentity] = useState<SupportIdentity | null>(null)
+  const identityRef = useRef<SupportIdentity | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -41,46 +43,53 @@ function useAdminSessionId(): string | null {
     const startPolling = (intervalMs: number): void => {
       if (pollTimer) clearInterval(pollTimer)
       pollTimer = setInterval(() => {
-        void resolveAdminId()
+        void resolveIdentity()
       }, intervalMs)
     }
 
-    const resolveAdminId = async (): Promise<void> => {
+    const apply = (next: SupportIdentity | null): void => {
+      if (!next) {
+        clearMessengerAuthToken()
+      }
+      identityRef.current = next
+      setIdentity(next)
+    }
+
+    const resolveIdentity = async (): Promise<void> => {
       if (isOnUnauthenticatedRoute()) {
         return
       }
       try {
-        const raw = await client.admin.users.me.query({})
-        const parsed = AdminUserMeSchema.safeParse(raw)
-        const resolvedId = parsed.success ? parsed.data.user.id : null
+        const session = await resolveSupportSession(identityRef.current)
         if (!cancelled) {
-          setAdminId(resolvedId)
-          if (resolvedId) {
-            startPolling(IDLE_POLL_INTERVAL_MS)
-          }
+          apply(session.identity)
+          startPolling(IDLE_POLL_INTERVAL_MS)
         }
-      } catch {
-        if (!cancelled) setAdminId(null)
+      } catch (error) {
+        // A dropped connection says nothing about the session.
+        if (!cancelled && error instanceof ClientError && error.status === 401) {
+          apply(null)
+        }
       } finally {
         fastAttempts++
-        if (fastAttempts >= FAST_POLL_MAX_ATTEMPTS) {
+        if (!cancelled && fastAttempts >= FAST_POLL_MAX_ATTEMPTS) {
           startPolling(IDLE_POLL_INTERVAL_MS)
         }
       }
     }
 
-    void resolveAdminId()
-    window.addEventListener("focus", resolveAdminId)
+    void resolveIdentity()
+    window.addEventListener("focus", resolveIdentity)
     startPolling(FAST_POLL_INTERVAL_MS)
 
     return (): void => {
       cancelled = true
-      window.removeEventListener("focus", resolveAdminId)
+      window.removeEventListener("focus", resolveIdentity)
       if (pollTimer) clearInterval(pollTimer)
     }
   }, [])
 
-  return adminId
+  return identity
 }
 
 /**
@@ -129,10 +138,10 @@ interface MessengerAdminBootstrapProps {
  * this deliberately avoids react-query (would create a second QueryClient).
  */
 export function MessengerAdminBootstrap({ children }: MessengerAdminBootstrapProps): React.JSX.Element {
-  const adminId = useAdminSessionId()
+  const identity = useSupportIdentity()
 
   return (
-    <MessengerAdminProvider adminId={adminId} persistSession>
+    <MessengerAdminProvider identity={identity}>
       <MessengerGlobalNotifier />
       {children}
     </MessengerAdminProvider>

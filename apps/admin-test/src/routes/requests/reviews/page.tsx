@@ -22,9 +22,11 @@ export const config: RouteConfig = {
   label: "reviews.navLabel",
   translationNs: "requests",
   nested: "/requests",
+  permissions: ["reviews:view"],
 };
 
 export const handle = {
+  permissions: "reviews:view",
   breadcrumb: () => i18n.t("requests.reviews.navLabel"),
 };
 

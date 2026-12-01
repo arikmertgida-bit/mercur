@@ -16,7 +16,7 @@ import { queryKeysFactory } from "../../lib/query-key-factory"
 import { z } from "zod"
 
 const INVITES_QUERY_KEY = "invites" as const
-const invitesQueryKeys = queryKeysFactory(INVITES_QUERY_KEY)
+export const invitesQueryKeys = queryKeysFactory(INVITES_QUERY_KEY)
 
 export const useInvite = (
   id: string,
@@ -58,23 +58,6 @@ export const useInvites = (
   })
 
   return { ...data, ...rest }
-}
-
-export const useCreateInvite = (
-  options?: UseMutationOptions<
-    InferClientOutput<typeof sdk.admin.invites.mutate>,
-    ClientError,
-    InferClientInput<typeof sdk.admin.invites.mutate>
-  >
-) => {
-  return useMutation({
-    ...options,
-    mutationFn: (payload) => sdk.admin.invites.mutate(payload),
-    onSuccess: (data, variables, context) => {
-      queryClient.invalidateQueries({ queryKey: invitesQueryKeys.lists() })
-      options?.onSuccess?.(data, variables, context)
-    },
-  })
 }
 
 export const useResendInvite = (

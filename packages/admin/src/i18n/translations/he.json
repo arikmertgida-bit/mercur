@@ -3187,6 +3187,79 @@
     "status": {
       "active": "פעיל",
       "pending": "ממתין"
+    },
+    "selectRole": "בחר תפקיד",
+    "inviteForm": {
+      "validation": {
+        "emailInvalid": "יש להזין כתובת דוא\"ל תקינה",
+        "roleRequired": "יש לבחור תפקיד"
+      }
+    },
+    "founder": "מייסד",
+    "adminRoles": {
+      "administration": "ניהול",
+      "support": "צוות תמיכה",
+      "catalog": "צוות קטלוג",
+      "accounting": "הנהלת חשבונות"
+    },
+    "permissions": {
+      "title": "הרשאות",
+      "hint": "סמנו מה החבר הזה יכול לראות ולעשות.",
+      "templateHint": "בחירת תפקיד ממלאת את התיבות למטה; לאחר מכן אפשר לשנות אותן.",
+      "administrationHint": "תפקיד ניהול יכול לעשות הכול מלבד ניהול משתמשי האדמין ומפתחות ה-API.",
+      "custom": "מותאם אישית",
+      "area": "תחום",
+      "rights": {
+        "view": "יכול לצפות",
+        "edit": "יכול לערוך",
+        "manage": "יכול למחוק"
+      },
+      "areas": {
+        "stores": "חנויות",
+        "store_approval": "אישור, השעיה וסגירה של חנויות",
+        "store_members": "חברי החנות",
+        "orders": "הזמנות",
+        "returns": "החזרות",
+        "refunds": "החזרים כספיים ותשלומים",
+        "customers": "לקוחות",
+        "products": "מוצרים",
+        "catalog": "קטגוריות, אוספים, סוגים ותגיות",
+        "requests": "בקשות מוכרים",
+        "inventory": "מלאי",
+        "shipping": "משלוח",
+        "price_lists": "רשימות מחירים",
+        "promotions": "מבצעים וקמפיינים",
+        "commissions": "עמלה",
+        "payouts": "העברות כספים ופרטי הבנק של החנות",
+        "reviews": "ביקורות",
+        "product_reports": "דיווחי מוצרים",
+        "wishlists": "רשימות משאלות",
+        "messages": "הודעות",
+        "regions": "אזורים ומסים",
+        "reasons": "סיבות החזרה והחזר כספי",
+        "dashboard": "סיכום לוח הבקרה"
+      },
+      "otherAreas": {
+        "users": "משתמשים",
+        "apiKeys": "מפתחות API",
+        "marketplace": "הגדרות השוק",
+        "salesChannels": "ערוצי מכירה"
+      },
+      "administrationOnlyItem": "{{area}} (לתפקיד ניהול בלבד)",
+      "founderOnlyItem": "{{area}} (למייסד בלבד)",
+      "requiredBy": "נדרש עבור: {{areas}}",
+      "summaryItem": "{{area}}: {{right}}",
+      "requiredItem": "{{area}} – {{right}}",
+      "edit": "עריכת הרשאות",
+      "editDescription": "שנו מה {{email}} יכול לראות ולעשות. השינויים חלים מיד.",
+      "editSuccess": "ההרשאות של {{email}} עודכנו.",
+      "inviteSuccess": "נוצרה הזמנה עבור {{email}}.",
+      "notEditable": "למייסד יש תמיד גישה מלאה; לא ניתן לשנות את ההרשאות שלו.",
+      "notFound": "החבר הזה לא נמצא. ייתכן שהוסר מהצוות.",
+      "validation": {
+        "required": "בחרו לפחות הרשאה אחת."
+      },
+      "inviteHint": "הזמינו משתמש חדש לפאנל הניהול."
     }
   },
   "roles": {
@@ -4332,6 +4405,29 @@
       "invite": {
         "resendSuccess": "ההזמנה נשלחה מחדש בהצלחה אל {{email}}",
         "deleteSuccess": "ההזמנה עבור {{email}} נמחקה"
+      },
+      "permissions": {
+        "view": "הצגת הרשאות",
+        "description": "מה {{email}} יכול לראות ולעשות בחנות זו. רק החנות יכולה לשנות זאת."
+      },
+      "areas": {
+        "orders": "הזמנות",
+        "returns": "החזרות",
+        "return_reason_requests": "בקשות לסיבות החזרה",
+        "refunds": "החזרים כספיים ותשלומים",
+        "customers": "לקוחות",
+        "products": "מוצרים",
+        "catalog": "קטגוריות, אוספים, סוגים ותגיות",
+        "inventory": "מלאי",
+        "shipping": "משלוח",
+        "price_lists": "רשימות מחירים",
+        "promotions": "מבצעים וקמפיינים",
+        "commissions": "עמלה",
+        "payouts": "העברות כספים וחשבון העברות",
+        "reviews": "ביקורות",
+        "messages": "הודעות והתראות",
+        "followers": "עוקבים",
+        "dashboard": "סיכום לוח הבקרה"
       }
     },
     "edit": {
@@ -4483,7 +4579,8 @@
       "title": "הגישה נדחתה",
       "description": "אין לך הרשאה לגשת לדף זה.",
       "requiredPermission": "הרשאה נדרשת: {{permission}}",
-      "action": "אין לך הרשאה לבצע פעולה זו."
+      "action": "אין לך הרשאה לבצע פעולה זו.",
+      "grantHint": "מייסד הפלטפורמה יכול להעניק הרשאה זו."
     },
     "requiredPermissions": {
       "title": "הרשאות נדרשות",

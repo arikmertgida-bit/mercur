@@ -2,6 +2,7 @@ import { ReactNode, Children } from "react"
 import { Button, Heading, Text } from "@medusajs/ui"
 import { useTranslation } from "react-i18next"
 import { Link } from "react-router-dom"
+import { PermissionAction } from "@mercurjs/dashboard-shared"
 
 export const PriceListListTitle = () => {
   const { t } = useTranslation()
@@ -26,9 +27,11 @@ export const PriceListListActions = ({
       {Children.count(children) > 0 ? (
         children
       ) : (
-        <Button size="small" variant="secondary" asChild>
-          <Link to="create">{t("actions.create")}</Link>
-        </Button>
+        <PermissionAction permission="price_lists:edit">
+          <Button size="small" variant="secondary" asChild>
+            <Link to="create">{t("actions.create")}</Link>
+          </Button>
+        </PermissionAction>
       )}
     </div>
   )

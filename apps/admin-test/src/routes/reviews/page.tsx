@@ -85,4 +85,9 @@ export const config: RouteConfig = {
   label: "domain",
   translationNs: "reviews",
   icon: Star,
+  permissions: ["reviews:view"],
+};
+
+export const handle = {
+  permissions: "reviews:view",
 };

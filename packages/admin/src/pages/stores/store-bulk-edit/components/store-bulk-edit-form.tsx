@@ -113,7 +113,9 @@ export const StoreBulkEditForm = () => {
     if (!sellers) return;
 
     const updates = sellers
-      .filter((seller) => statuses[seller.id] !== seller.status)
+      .filter(
+        ({ id, status }) => !!statuses[id] && statuses[id] !== status,
+      )
       .map((seller) =>
         sdk.admin.sellers.$id.mutate({
           $id: seller.id,

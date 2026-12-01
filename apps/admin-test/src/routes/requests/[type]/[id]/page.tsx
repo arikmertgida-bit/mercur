@@ -14,7 +14,11 @@ import {
 } from "@medusajs/ui";
 import { ExclamationCircleSolid, TriangleRightMini } from "@medusajs/icons";
 
-import { SingleColumnPage } from "@mercurjs/dashboard-shared";
+import {
+  PermissionAction,
+  SingleColumnPage,
+  useCan,
+} from "@mercurjs/dashboard-shared";
 import {
   useRequest,
   useAcceptRequest,
@@ -98,6 +102,7 @@ const DetailBreadcrumb = (props: UIMatch) => {
 };
 
 export const handle = {
+  permissions: "requests:view",
   breadcrumb: (match: UIMatch) => <DetailBreadcrumb {...match} />,
 };
 
@@ -136,10 +141,11 @@ const SectionRow = ({
 );
 
 const useSeller = (id: string | null | undefined) => {
+  const canViewStores = useCan("sellers");
   const { data, ...rest } = useQuery({
     queryKey: ["seller", id],
     queryFn: () => client.admin.sellers.$id.query({ $id: id ?? "" }),
-    enabled: Boolean(id),
+    enabled: Boolean(id) && canViewStores,
     retry: false,
   });
 
@@ -147,10 +153,11 @@ const useSeller = (id: string | null | undefined) => {
 };
 
 const useUser = (id: string | null | undefined) => {
+  const canViewUsers = useCan("users");
   const { data, ...rest } = useQuery({
     queryKey: ["user", id],
     queryFn: () => client.admin.users.$id.query({ $id: id ?? "" }),
-    enabled: Boolean(id),
+    enabled: Boolean(id) && canViewUsers,
   });
 
   return { user: data?.user, ...rest };
@@ -181,6 +188,8 @@ const RequestDetailPage = () => {
   const { seller } = useSeller(customFields?.submitter_id);
   const { user } = useUser(customFields?.reviewer_id);
 
+  if (isError) throw error;
+
   if (!type || !id || isLoading || !request || !customFields) {
     return (
       <SingleColumnPage>
@@ -190,8 +199,6 @@ const RequestDetailPage = () => {
       </SingleColumnPage>
     );
   }
-
-  if (isError) throw error;
 
   const status = customFields.request_status;
   const isPending = status === "pending";
@@ -257,22 +264,26 @@ const RequestDetailPage = () => {
                 <Heading level="h2">{t("requests.detail.pendingReview")}</Heading>
               </div>
               <div className="bg-ui-bg-subtle flex items-center justify-end gap-x-2 rounded-b-xl px-4 py-4">
-                <Button
-                  variant="secondary"
-                  size="small"
-                  onClick={handleReject}
-                  disabled={isAccepting || isRejecting}
-                >
-                  {t("requests.detail.reject")}
-                </Button>
-                <Button
-                  variant="primary"
-                  size="small"
-                  onClick={handleAccept}
-                  disabled={isAccepting || isRejecting}
-                >
-                  {t("requests.detail.accept")}
-                </Button>
+                <PermissionAction permission="requests:edit">
+                  <Button
+                    variant="secondary"
+                    size="small"
+                    onClick={handleReject}
+                    disabled={isAccepting || isRejecting}
+                  >
+                    {t("requests.detail.reject")}
+                  </Button>
+                </PermissionAction>
+                <PermissionAction permission="requests:edit">
+                  <Button
+                    variant="primary"
+                    size="small"
+                    onClick={handleAccept}
+                    disabled={isAccepting || isRejecting}
+                  >
+                    {t("requests.detail.accept")}
+                  </Button>
+                </PermissionAction>
               </div>
             </div>
           </Container>
@@ -307,7 +318,7 @@ const RequestDetailPage = () => {
         <div className="px-6 py-4">
           {seller ? (
             <Link
-              to={`/sellers/${seller.id}`}
+              to={`/stores/${seller.id}`}
               className="outline-none focus-within:shadow-borders-interactive-with-focus rounded-md [&:hover>div]:bg-ui-bg-component-hover"
             >
               <div className="shadow-elevation-card-rest bg-ui-bg-component rounded-md px-4 py-3 transition-colors">

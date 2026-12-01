@@ -22,6 +22,7 @@ import { HandleInput } from "@components/inputs/handle-input";
 import { RouteDrawer, useRouteModal } from "@components/modals";
 import { KeyboundForm } from "@components/utilities/keybound-form";
 import {
+  useCan,
   FormExtensionZone,
   isValidHandleFormat,
   toHandle,
@@ -109,6 +110,9 @@ const ensureWebsiteProtocol = (url: string): string | null => {
 export const StoreEditForm = ({ seller }: StoreEditFormProps) => {
   const { t } = useTranslation();
   const { handleSuccess } = useRouteModal();
+  // The server refuses these two fields to anyone else, changed or not.
+  const canSetStatus = useCan("sellers.approval", "edit");
+  const canSetPremium = useCan("sellers.premium", "edit");
 
   const form = useExtendableForm({
     schema: EditStoreSchema,
@@ -210,14 +214,18 @@ export const StoreEditForm = ({ seller }: StoreEditFormProps) => {
 
     await mutateAsync(
       {
-        status: values.status,
+        ...(canSetStatus && values.status !== seller.status
+          ? { status: values.status }
+          : {}),
         name: values.name,
         handle: values.handle || undefined,
         email: values.email || undefined,
         phone: values.phone || null,
         description: values.description || null,
         website_url: ensureWebsiteProtocol(values.website_url ?? ""),
-        is_premium: values.is_premium,
+        ...(canSetPremium && values.is_premium !== (seller.is_premium ?? false)
+          ? { is_premium: values.is_premium }
+          : {}),
         logo: logoUrl,
         banner: bannerUrl,
         additional_data: values.additional_data,
@@ -292,34 +300,36 @@ export const StoreEditForm = ({ seller }: StoreEditFormProps) => {
       >
         <RouteDrawer.Body className="flex flex-col gap-y-8 overflow-y-auto">
           <div className="flex flex-col gap-y-4">
-            <Form.Field
-              control={form.control}
-              name="status"
-              render={({ field: { onChange, value, ref: _ref, ...field } }) => (
-                <Form.Item>
-                  <Form.Label>{t("fields.status")}</Form.Label>
-                  <Form.Control>
-                    <Select {...field} value={value} onValueChange={onChange}>
-                      <Select.Trigger>
-                        <Select.Value />
-                      </Select.Trigger>
-                      <Select.Content>
-                        <Select.Item value={SellerStatus.OPEN}>
-                          {t("stores.status.open")}
-                        </Select.Item>
-                        <Select.Item value={SellerStatus.PENDING_APPROVAL}>
-                          {t("stores.status.pendingApproval")}
-                        </Select.Item>
-                        <Select.Item value={SellerStatus.SUSPENDED}>
-                          {t("stores.status.suspended")}
-                        </Select.Item>
-                      </Select.Content>
-                    </Select>
-                  </Form.Control>
-                  <Form.ErrorMessage />
-                </Form.Item>
-              )}
-            />
+            {canSetStatus && (
+              <Form.Field
+                control={form.control}
+                name="status"
+                render={({ field: { onChange, value, ref: _ref, ...field } }) => (
+                  <Form.Item>
+                    <Form.Label>{t("fields.status")}</Form.Label>
+                    <Form.Control>
+                      <Select {...field} value={value} onValueChange={onChange}>
+                        <Select.Trigger>
+                          <Select.Value />
+                        </Select.Trigger>
+                        <Select.Content>
+                          <Select.Item value={SellerStatus.OPEN}>
+                            {t("stores.status.open")}
+                          </Select.Item>
+                          <Select.Item value={SellerStatus.PENDING_APPROVAL}>
+                            {t("stores.status.pendingApproval")}
+                          </Select.Item>
+                          <Select.Item value={SellerStatus.SUSPENDED}>
+                            {t("stores.status.suspended")}
+                          </Select.Item>
+                        </Select.Content>
+                      </Select>
+                    </Form.Control>
+                    <Form.ErrorMessage />
+                  </Form.Item>
+                )}
+              />
+            )}
             <Form.Field
               control={form.control}
               name="name"
@@ -414,12 +424,14 @@ export const StoreEditForm = ({ seller }: StoreEditFormProps) => {
               </Select>
             </Form.Item>
           </div>
-          <SwitchBox
-            control={form.control}
-            name="is_premium"
-            label={t("fields.premium")}
-            description={t("stores.premium.description")}
-          />
+          {canSetPremium && (
+            <SwitchBox
+              control={form.control}
+              name="is_premium"
+              label={t("fields.premium")}
+              description={t("stores.premium.description")}
+            />
+          )}
           <div className="border-ui-border-base border-t" />
           <div className="flex flex-col gap-y-4">
             <Heading level="h2">{t("stores.edit.mediaHeading")}</Heading>

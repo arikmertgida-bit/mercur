@@ -1,6 +1,6 @@
 import { useMemo } from "react"
 
-import { PencilSquare } from "@medusajs/icons"
+import { Key, PencilSquare } from "@medusajs/icons"
 import { HttpTypes } from "@medusajs/types"
 import { keepPreviousData } from "@tanstack/react-query"
 import { createColumnHelper, type ColumnDef } from "@tanstack/react-table"
@@ -11,9 +11,11 @@ import { useNavigate } from "react-router-dom"
 import { ActionMenu } from "../../../../../components/common/action-menu"
 import { _DataTable } from "../../../../../components/table/data-table/data-table"
 import { DateCell } from "../../../../../components/table/table-cells/common/date-cell"
+import { useAdminGrants } from "../../../../../hooks/api/admin-team"
 import { useUsers } from "../../../../../hooks/api/users"
 import { useUserTableQuery } from "../../../../../hooks/table/query/use-user-table-query"
 import { useDataTable } from "../../../../../hooks/use-data-table"
+import { AdminGrantCell } from "../../../common/admin-grant-cell"
 import { useUserTableFilters } from "./use-user-table-filters"
 
 const PAGE_SIZE = 20
@@ -127,6 +129,15 @@ const useColumns = () => {
           )
         },
       }),
+      columnHelper.display({
+        id: "role",
+        header: () => (
+          <div className="flex h-full w-full items-center">
+            <span>{t("fields.role")}</span>
+          </div>
+        ),
+        cell: ({ row }) => <AdminGrantCell userId={row.original.id} insideLink />,
+      }),
       columnHelper.accessor("created_at", {
         header: () => (
           <div className="flex h-full w-full items-center">
@@ -177,6 +188,12 @@ const useColumns = () => {
 const UserActions = ({ user }: { user: HttpTypes.AdminUser }) => {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const { data: grants } = useAdminGrants()
+
+  // The founder's account is theirs alone, edited on the profile page.
+  if (!grants || grants.founder_user_id === user.id) {
+    return null
+  }
 
   return (
     <ActionMenu
@@ -189,6 +206,14 @@ const UserActions = ({ user }: { user: HttpTypes.AdminUser }) => {
               label: t("actions.edit"),
               onClick: () => {
                 navigate(`${user.id}/edit`)
+              },
+            },
+            {
+              icon: <Key />,
+              permission: "users:edit",
+              label: t("users.permissions.edit"),
+              onClick: () => {
+                navigate(`${user.id}/permissions`)
               },
             },
           ],

@@ -1,8 +1,8 @@
-import { useCan } from "@mercurjs/dashboard-shared";
+import { PermissionGrantCell, useCan } from "@mercurjs/dashboard-shared";
 import { useMemo } from "react";
 
-import { ArrowPath, Trash, User } from "@medusajs/icons";
-import { Badge, toast } from "@medusajs/ui";
+import { ArrowPath, Key, Trash, User } from "@medusajs/icons";
+import { Badge, toast, usePrompt } from "@medusajs/ui";
 import { keepPreviousData } from "@tanstack/react-query";
 import { createColumnHelper } from "@tanstack/react-table";
 import { useTranslation } from "react-i18next";
@@ -10,7 +10,9 @@ import { useTranslation } from "react-i18next";
 import { ActionMenu } from "../../../../../components/common/action-menu";
 import { DataTableStatusCell } from "../../../../../components/data-table/components/data-table-status-cell/data-table-status-cell";
 import { _DataTable } from "../../../../../components/table/data-table";
+import { useMemberPermissionAreas } from "../../../../../hooks/api/admin-team";
 import {
+  STORE_MEMBERS_QUERY,
   useSellerMembers,
   useSellerInvites,
   useRemoveSellerMember,
@@ -19,24 +21,22 @@ import {
 } from "../../../../../hooks/api/sellers";
 import { useMemberTableQuery } from "../../../../../hooks/table/query";
 import { useDataTable } from "../../../../../hooks/use-data-table";
-import type { SellerMemberDTO } from "@mercurjs/types";
-import { SellerRole } from "@mercurjs/types/seller";
+import type { MemberAreaPermissions, SellerMemberDTO } from "@mercurjs/types";
+
+import {
+  MEMBER_AREA_LABEL_PREFIX,
+  MEMBER_ROLE_LABEL_KEYS,
+  memberGrants,
+} from "../../../common/member-grants";
 
 const PAGE_SIZE = 20;
-
-const ROLE_TRANSLATION_MAP: Record<string, string> = {
-  [SellerRole.SELLER_ADMINISTRATION]: "users.roles.administration",
-  [SellerRole.INVENTORY_MANAGEMENT]: "users.roles.inventoryManagement",
-  [SellerRole.ORDER_MANAGEMENT]: "users.roles.orderManagement",
-  [SellerRole.ACCOUNTING]: "users.roles.accounting",
-  [SellerRole.SUPPORT]: "users.roles.support",
-};
 
 type MemberRow = {
   kind: "member";
   id: string;
   email: string;
   role_id: string;
+  custom_permissions: MemberAreaPermissions | null;
   is_owner: boolean;
   created_at: Date;
   updated_at: Date;
@@ -48,6 +48,7 @@ type InviteRow = {
   id: string;
   email: string;
   role_id: string;
+  custom_permissions: MemberAreaPermissions | null;
   is_owner: boolean;
   created_at: Date;
   updated_at: Date;
@@ -72,7 +73,7 @@ export const StoreMembersDataTable = ({
     error,
   } = useSellerMembers(
     sellerId,
-    { limit: 100, offset: 0 },
+    STORE_MEMBERS_QUERY,
     { placeholderData: keepPreviousData },
   );
 
@@ -91,6 +92,7 @@ export const StoreMembersDataTable = ({
       id: m.id,
       email: m.member?.email ?? "-",
       role_id: m.role_id,
+      custom_permissions: m.custom_permissions ?? null,
       is_owner: Boolean(m.is_owner),
       created_at: m.created_at,
       updated_at: m.updated_at,
@@ -114,6 +116,7 @@ export const StoreMembersDataTable = ({
       id: invite.id,
       email: invite.email,
       role_id: invite.role_id,
+      custom_permissions: invite.custom_permissions ?? null,
       is_owner: inviteIsFutureOwner,
       created_at: invite.created_at,
       updated_at: invite.updated_at,
@@ -196,17 +199,7 @@ const useColumns = (sellerId: string) => {
             <span>{t("fields.role")}</span>
           </div>
         ),
-        cell: ({ row }) => {
-          const roleId = row.original.role_id;
-          const translationKey = ROLE_TRANSLATION_MAP[roleId];
-          const label = translationKey ? t(translationKey) : "-";
-
-          return (
-            <div className="flex size-full items-center overflow-hidden">
-              <span className="truncate">{label}</span>
-            </div>
-          );
-        },
+        cell: ({ row }) => <MemberGrantCell row={row.original} />,
       }),
       columnHelper.display({
         id: "status",
@@ -250,6 +243,24 @@ const useColumns = (sellerId: string) => {
   );
 };
 
+const MemberGrantCell = ({ row }: { row: UserRow }) => {
+  const { t } = useTranslation();
+  const { data } = useMemberPermissionAreas();
+  const labelKey = MEMBER_ROLE_LABEL_KEYS[row.role_id];
+
+  return (
+    <PermissionGrantCell
+      roleId={row.role_id}
+      roleLabel={labelKey ? t(labelKey) : null}
+      customPermissions={row.is_owner ? null : row.custom_permissions}
+      areas={data?.areas ?? []}
+      grants={memberGrants}
+      areaLabelPrefix={MEMBER_AREA_LABEL_PREFIX}
+      testId={`store-member-grant-${row.id}`}
+    />
+  );
+};
+
 const InviteActions = ({
   invite,
   sellerId,
@@ -258,6 +269,7 @@ const InviteActions = ({
   sellerId: string;
 }) => {
   const { t } = useTranslation();
+  const prompt = usePrompt();
   const { mutateAsync: resend } = useResendSellerInvite(sellerId);
   const { mutateAsync: deleteInvite } = useDeleteSellerInvite(sellerId);
 
@@ -273,6 +285,16 @@ const InviteActions = ({
   };
 
   const handleDelete = async () => {
+    const confirmed = await prompt({
+      title: t("general.areYouSure"),
+      description: t("users.deleteInviteWarning", { email: invite.email }),
+      confirmText: t("actions.delete"),
+      cancelText: t("actions.cancel"),
+    });
+    if (!confirmed) {
+      return;
+    }
+
     try {
       await deleteInvite({ invite_id: invite.id });
       toast.success(
@@ -317,12 +339,25 @@ const MemberActions = ({
   sellerId: string;
 }) => {
   const { t } = useTranslation();
+  const prompt = usePrompt();
   const { mutateAsync: removeMember } = useRemoveSellerMember(
     sellerId,
     member.id,
   );
 
   const handleRemove = async () => {
+    const confirmed = await prompt({
+      title: t("general.areYouSure"),
+      description: t("users.deleteUserWarning", {
+        name: member.member?.email,
+      }),
+      confirmText: t("actions.remove"),
+      cancelText: t("actions.cancel"),
+    });
+    if (!confirmed) {
+      return;
+    }
+
     try {
       await removeMember();
       toast.success(
@@ -338,6 +373,16 @@ const MemberActions = ({
   return (
     <ActionMenu
       groups={[
+        {
+          actions: [
+            {
+              icon: <Key />,
+              label: t("stores.members.permissions.view"),
+              to: `members/${member.id}/permissions`,
+              permission: "members:view",
+            },
+          ],
+        },
         {
           actions: [
             {

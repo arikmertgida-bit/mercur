@@ -3209,6 +3209,79 @@
     "status": {
       "active": "Activo",
       "pending": "Pendiente"
+    },
+    "selectRole": "Selecciona un rol",
+    "inviteForm": {
+      "validation": {
+        "emailInvalid": "Introduce un correo electrónico válido",
+        "roleRequired": "Selecciona un rol"
+      }
+    },
+    "founder": "Fundador",
+    "adminRoles": {
+      "administration": "Administración",
+      "support": "Equipo de soporte",
+      "catalog": "Equipo de catálogo",
+      "accounting": "Contabilidad"
+    },
+    "permissions": {
+      "title": "Permisos",
+      "hint": "Marca lo que este miembro puede ver y hacer.",
+      "templateHint": "Al elegir un rol se rellenan las casillas de abajo; después puedes cambiarlas.",
+      "administrationHint": "Administración puede hacerlo todo excepto gestionar los usuarios administradores y las claves API.",
+      "custom": "Personalizado",
+      "area": "Área",
+      "rights": {
+        "view": "Puede ver",
+        "edit": "Puede editar",
+        "manage": "Puede eliminar"
+      },
+      "areas": {
+        "stores": "Tiendas",
+        "store_approval": "Aprobación, suspensión y cierre de tiendas",
+        "store_members": "Miembros de la tienda",
+        "orders": "Pedidos",
+        "returns": "Devoluciones",
+        "refunds": "Reembolsos y pagos",
+        "customers": "Clientes",
+        "products": "Productos",
+        "catalog": "Categorías, colecciones, tipos y etiquetas",
+        "requests": "Solicitudes de vendedores",
+        "inventory": "Inventario",
+        "shipping": "Envío",
+        "price_lists": "Listas de precios",
+        "promotions": "Promociones y campañas",
+        "commissions": "Comisión",
+        "payouts": "Pagos y datos bancarios de la tienda",
+        "reviews": "Reseñas",
+        "product_reports": "Reportes de productos",
+        "wishlists": "Listas de deseos",
+        "messages": "Mensajes",
+        "regions": "Regiones e impuestos",
+        "reasons": "Motivos de devolución y reembolso",
+        "dashboard": "Resumen del panel"
+      },
+      "otherAreas": {
+        "users": "Usuarios",
+        "apiKeys": "Claves API",
+        "marketplace": "Configuración del marketplace",
+        "salesChannels": "Canales de venta"
+      },
+      "administrationOnlyItem": "{{area}} (solo rol Administración)",
+      "founderOnlyItem": "{{area}} (solo el fundador)",
+      "requiredBy": "Necesario para: {{areas}}",
+      "summaryItem": "{{area}}: {{right}}",
+      "requiredItem": "{{area}} – {{right}}",
+      "edit": "Editar permisos",
+      "editDescription": "Cambia lo que {{email}} puede ver y hacer. Los cambios se aplican al instante.",
+      "editSuccess": "Se actualizaron los permisos de {{email}}.",
+      "inviteSuccess": "Se creó una invitación para {{email}}.",
+      "notEditable": "El fundador siempre tiene acceso total; sus permisos no se pueden cambiar.",
+      "notFound": "No se encontró este miembro. Puede que se haya eliminado del equipo.",
+      "validation": {
+        "required": "Selecciona al menos un permiso."
+      },
+      "inviteHint": "Invita a un nuevo usuario al panel de administración."
     }
   },
   "roles": {
@@ -4332,6 +4405,29 @@
       "invite": {
         "resendSuccess": "La invitación se reenvió correctamente a {{email}}",
         "deleteSuccess": "Invitación para {{email}} eliminada"
+      },
+      "permissions": {
+        "view": "Ver permisos",
+        "description": "Lo que {{email}} puede ver y hacer en esta tienda. Solo la tienda puede cambiarlo."
+      },
+      "areas": {
+        "orders": "Pedidos",
+        "returns": "Devoluciones",
+        "return_reason_requests": "Solicitudes de motivos de devolución",
+        "refunds": "Reembolsos y pagos",
+        "customers": "Clientes",
+        "products": "Productos",
+        "catalog": "Categorías, colecciones, tipos y etiquetas",
+        "inventory": "Inventario",
+        "shipping": "Envío",
+        "price_lists": "Listas de precios",
+        "promotions": "Promociones y campañas",
+        "commissions": "Comisión",
+        "payouts": "Pagos y cuenta de pagos",
+        "reviews": "Reseñas",
+        "messages": "Mensajes y notificaciones",
+        "followers": "Seguidores",
+        "dashboard": "Resumen del panel"
       }
     },
     "edit": {
@@ -4483,7 +4579,8 @@
       "title": "Acceso denegado",
       "description": "No tienes permiso para acceder a esta página.",
       "requiredPermission": "Permiso necesario: {{permission}}",
-      "action": "No tienes permiso para realizar esta acción."
+      "action": "No tienes permiso para realizar esta acción.",
+      "grantHint": "El fundador de la plataforma puede conceder este permiso."
     },
     "requiredPermissions": {
       "title": "Permisos necesarios",

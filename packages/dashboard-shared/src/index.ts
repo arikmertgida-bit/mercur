@@ -21,6 +21,7 @@ export {
   type ReferenceField,
   type VariantGroup,
 } from "./lib/product-change-diff"
+export { getActiveIntlLocale } from "./lib/active-intl-locale"
 export * from "./lib/addresses"
 export * from "./lib/content-keys"
 export * from "./lib/order-status"
@@ -43,6 +44,7 @@ export { notificationPreferencesBridge } from "./lib/notification-preferences-br
 export { toHandle, isValidHandleFormat } from "./lib/handle"
 export * from "./components"
 export * from "./hooks"
+export * from "./permission-areas"
 export * from "./permissions"
 export * from "./providers"
 export * from "./extensions"

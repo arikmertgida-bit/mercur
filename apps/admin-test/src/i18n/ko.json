@@ -266,7 +266,8 @@
     "columns": {
       "rating": "평점",
       "reference": "리뷰 대상",
-      "customerNote": "고객 메모"
+      "customerNote": "고객 메모",
+      "sellerNote": "답변"
     }
   },
   "dashboard": {

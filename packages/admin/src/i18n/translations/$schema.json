@@ -8506,6 +8506,301 @@
         },
         "inviteRolesTooltip": {
           "type": "string"
+        },
+        "selectRole": {
+          "type": "string"
+        },
+        "inviteForm": {
+          "type": "object",
+          "properties": {
+            "validation": {
+              "type": "object",
+              "properties": {
+                "emailInvalid": {
+                  "type": "string"
+                },
+                "roleRequired": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "emailInvalid",
+                "roleRequired"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "validation"
+          ],
+          "additionalProperties": false
+        },
+        "founder": {
+          "type": "string"
+        },
+        "adminRoles": {
+          "type": "object",
+          "properties": {
+            "administration": {
+              "type": "string"
+            },
+            "support": {
+              "type": "string"
+            },
+            "catalog": {
+              "type": "string"
+            },
+            "accounting": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "administration",
+            "support",
+            "catalog",
+            "accounting"
+          ],
+          "additionalProperties": false
+        },
+        "permissions": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "hint": {
+              "type": "string"
+            },
+            "templateHint": {
+              "type": "string"
+            },
+            "administrationHint": {
+              "type": "string"
+            },
+            "custom": {
+              "type": "string"
+            },
+            "area": {
+              "type": "string"
+            },
+            "rights": {
+              "type": "object",
+              "properties": {
+                "view": {
+                  "type": "string"
+                },
+                "edit": {
+                  "type": "string"
+                },
+                "manage": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "view",
+                "edit",
+                "manage"
+              ],
+              "additionalProperties": false
+            },
+            "areas": {
+              "type": "object",
+              "properties": {
+                "stores": {
+                  "type": "string"
+                },
+                "store_approval": {
+                  "type": "string"
+                },
+                "store_members": {
+                  "type": "string"
+                },
+                "orders": {
+                  "type": "string"
+                },
+                "returns": {
+                  "type": "string"
+                },
+                "refunds": {
+                  "type": "string"
+                },
+                "customers": {
+                  "type": "string"
+                },
+                "products": {
+                  "type": "string"
+                },
+                "catalog": {
+                  "type": "string"
+                },
+                "requests": {
+                  "type": "string"
+                },
+                "inventory": {
+                  "type": "string"
+                },
+                "shipping": {
+                  "type": "string"
+                },
+                "price_lists": {
+                  "type": "string"
+                },
+                "promotions": {
+                  "type": "string"
+                },
+                "commissions": {
+                  "type": "string"
+                },
+                "payouts": {
+                  "type": "string"
+                },
+                "reviews": {
+                  "type": "string"
+                },
+                "product_reports": {
+                  "type": "string"
+                },
+                "wishlists": {
+                  "type": "string"
+                },
+                "messages": {
+                  "type": "string"
+                },
+                "regions": {
+                  "type": "string"
+                },
+                "reasons": {
+                  "type": "string"
+                },
+                "dashboard": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "stores",
+                "store_approval",
+                "store_members",
+                "orders",
+                "returns",
+                "refunds",
+                "customers",
+                "products",
+                "catalog",
+                "requests",
+                "inventory",
+                "shipping",
+                "price_lists",
+                "promotions",
+                "commissions",
+                "payouts",
+                "reviews",
+                "product_reports",
+                "wishlists",
+                "messages",
+                "regions",
+                "reasons",
+                "dashboard"
+              ],
+              "additionalProperties": false
+            },
+            "otherAreas": {
+              "type": "object",
+              "properties": {
+                "users": {
+                  "type": "string"
+                },
+                "apiKeys": {
+                  "type": "string"
+                },
+                "marketplace": {
+                  "type": "string"
+                },
+                "salesChannels": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "users",
+                "apiKeys",
+                "marketplace",
+                "salesChannels"
+              ],
+              "additionalProperties": false
+            },
+            "administrationOnlyItem": {
+              "type": "string"
+            },
+            "founderOnlyItem": {
+              "type": "string"
+            },
+            "requiredBy": {
+              "type": "string"
+            },
+            "summaryItem": {
+              "type": "string"
+            },
+            "requiredItem": {
+              "type": "string"
+            },
+            "edit": {
+              "type": "string"
+            },
+            "editDescription": {
+              "type": "string"
+            },
+            "editSuccess": {
+              "type": "string"
+            },
+            "inviteSuccess": {
+              "type": "string"
+            },
+            "notEditable": {
+              "type": "string"
+            },
+            "notFound": {
+              "type": "string"
+            },
+            "validation": {
+              "type": "object",
+              "properties": {
+                "required": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "required"
+              ],
+              "additionalProperties": false
+            },
+            "inviteHint": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "title",
+            "hint",
+            "templateHint",
+            "administrationHint",
+            "custom",
+            "area",
+            "rights",
+            "areas",
+            "otherAreas",
+            "administrationOnlyItem",
+            "founderOnlyItem",
+            "requiredBy",
+            "summaryItem",
+            "requiredItem",
+            "edit",
+            "editDescription",
+            "editSuccess",
+            "inviteSuccess",
+            "notEditable",
+            "notFound",
+            "validation",
+            "inviteHint"
+          ],
+          "additionalProperties": false
         }
       }
     },
@@ -11800,9 +12095,22 @@
                     "roleRequired": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "roleRequired"
+                  ],
+                  "additionalProperties": false
                 }
-              }
+              },
+              "required": [
+                "header",
+                "action",
+                "hint",
+                "addedToast",
+                "invitedToast",
+                "validation"
+              ],
+              "additionalProperties": false
             },
             "invite": {
               "type": "object",
@@ -11813,9 +12121,114 @@
                 "deleteSuccess": {
                   "type": "string"
                 }
-              }
+              },
+              "required": [
+                "resendSuccess",
+                "deleteSuccess"
+              ],
+              "additionalProperties": false
+            },
+            "permissions": {
+              "type": "object",
+              "properties": {
+                "view": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "view",
+                "description"
+              ],
+              "additionalProperties": false
+            },
+            "areas": {
+              "type": "object",
+              "properties": {
+                "orders": {
+                  "type": "string"
+                },
+                "returns": {
+                  "type": "string"
+                },
+                "return_reason_requests": {
+                  "type": "string"
+                },
+                "refunds": {
+                  "type": "string"
+                },
+                "customers": {
+                  "type": "string"
+                },
+                "products": {
+                  "type": "string"
+                },
+                "catalog": {
+                  "type": "string"
+                },
+                "inventory": {
+                  "type": "string"
+                },
+                "shipping": {
+                  "type": "string"
+                },
+                "price_lists": {
+                  "type": "string"
+                },
+                "promotions": {
+                  "type": "string"
+                },
+                "commissions": {
+                  "type": "string"
+                },
+                "payouts": {
+                  "type": "string"
+                },
+                "reviews": {
+                  "type": "string"
+                },
+                "messages": {
+                  "type": "string"
+                },
+                "followers": {
+                  "type": "string"
+                },
+                "dashboard": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "orders",
+                "returns",
+                "return_reason_requests",
+                "refunds",
+                "customers",
+                "products",
+                "catalog",
+                "inventory",
+                "shipping",
+                "price_lists",
+                "promotions",
+                "commissions",
+                "payouts",
+                "reviews",
+                "messages",
+                "followers",
+                "dashboard"
+              ],
+              "additionalProperties": false
             }
-          }
+          },
+          "required": [
+            "mainAdmin",
+            "addUser",
+            "invite",
+            "permissions",
+            "areas"
+          ],
+          "additionalProperties": false
         },
         "edit": {
           "type": "object",
@@ -12525,6 +12938,9 @@
               "type": "string"
             },
             "action": {
+              "type": "string"
+            },
+            "grantHint": {
               "type": "string"
             }
           }

@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { StatusBadge, Text } from "@medusajs/ui";
 import { DateCell, DateHeader } from "@mercurjs/dashboard-shared";
-import { ReviewDTO } from "../../api/reviews";
+import { REVIEW_REFERENCE_LABEL_KEYS, ReviewDTO } from "../../api/reviews";
 
 const columnHelper = createColumnHelper<ReviewDTO>();
 
@@ -41,7 +41,7 @@ export const useReviewTableColumns = () => {
           const reference = getValue();
           return (
             <Text size="small" leading="compact" className="text-ui-fg-subtle">
-              {reference.charAt(0).toUpperCase() + reference.slice(1)}
+              {t(REVIEW_REFERENCE_LABEL_KEYS[reference])}
             </Text>
           );
         },

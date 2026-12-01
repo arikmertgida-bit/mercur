@@ -266,7 +266,8 @@
     "columns": {
       "rating": "Βαθμολογία",
       "reference": "Αναφορά",
-      "customerNote": "Σημείωση πελάτη"
+      "customerNote": "Σημείωση πελάτη",
+      "sellerNote": "Απάντηση"
     }
   },
   "dashboard": {

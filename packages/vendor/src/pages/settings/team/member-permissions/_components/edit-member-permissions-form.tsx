@@ -1,23 +1,24 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, toast } from "@medusajs/ui";
+import { isolateLtr, type PermissionAreas } from "@mercurjs/dashboard-shared";
 import type { SellerMemberDTO } from "@mercurjs/types";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 import { RouteDrawer, useRouteModal } from "@components/modals";
 import { KeyboundForm } from "@components/utilities/keybound-form/keybound-form";
-import { type MemberPermissionAreas, useUpdateMemberRole } from "@hooks/api";
+import { useUpdateMemberRole } from "@hooks/api";
 
 import {
   MemberPermissionsFields,
   MemberPermissionsSchema,
 } from "../../common/member-permissions-fields";
-import { effectiveGrant, isolateLtr, permissionsPayload } from "../../common/member-permissions";
+import { effectiveGrant, permissionsPayload } from "../../common/member-permissions";
 
 type EditMemberPermissionsFormProps = {
   sellerId: string;
   member: SellerMemberDTO;
-  data: MemberPermissionAreas;
+  data: PermissionAreas;
 };
 
 export const EditMemberPermissionsForm = ({

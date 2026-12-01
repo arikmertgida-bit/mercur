@@ -9,9 +9,9 @@ import {
   useMutation,
   useQuery,
 } from "@tanstack/react-query";
-import { MemberAreaPermissions, PERMISSION_RIGHTS } from "@mercurjs/types/permissions";
+import { PermissionAreasSchema, type PermissionAreas } from "@mercurjs/dashboard-shared";
+import { MemberAreaPermissions } from "@mercurjs/types/permissions";
 import { SellerRole } from "@mercurjs/types/seller";
-import { z } from "zod";
 
 import { fetchQuery, sdk } from "../../lib/client";
 import { queryClient } from "../../lib/query-client";
@@ -177,37 +177,15 @@ export const useRemoveSellerMember = (
   });
 };
 
-const PermissionRightSchema = z.enum(PERMISSION_RIGHTS);
-
-const MemberPermissionAreasSchema = z.object({
-  areas: z.array(
-    z.object({
-      id: z.string(),
-      max_right: PermissionRightSchema,
-      requires: z.array(
-        z.object({
-          from: PermissionRightSchema,
-          area: z.string(),
-          right: PermissionRightSchema,
-        }),
-      ),
-    }),
-  ),
-  templates: z.record(z.string(), z.record(z.string(), PermissionRightSchema)),
-});
-
-export type MemberPermissionAreas = z.infer<typeof MemberPermissionAreasSchema>;
-export type MemberPermissionArea = MemberPermissionAreas["areas"][number];
-
-const fetchMemberPermissionAreas = async (): Promise<MemberPermissionAreas> =>
-  MemberPermissionAreasSchema.parse(
+const fetchMemberPermissionAreas = async (): Promise<PermissionAreas> =>
+  PermissionAreasSchema.parse(
     await fetchQuery("/vendor/member-permission-areas", { method: "GET" }),
   );
 
 /** The invite checkbox table and the role templates that prefill it. */
 export const useMemberPermissionAreas = (
   options?: Omit<
-    UseQueryOptions<MemberPermissionAreas, Error, MemberPermissionAreas>,
+    UseQueryOptions<PermissionAreas, Error, PermissionAreas>,
     "queryKey" | "queryFn"
   >,
 ) =>

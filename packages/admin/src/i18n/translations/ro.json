@@ -3187,6 +3187,79 @@
     "status": {
       "active": "Activ",
       "pending": "În așteptare"
+    },
+    "selectRole": "Selectați un rol",
+    "inviteForm": {
+      "validation": {
+        "emailInvalid": "Vă rugăm să introduceți un e-mail valid",
+        "roleRequired": "Vă rugăm să selectați un rol"
+      }
+    },
+    "founder": "Fondator",
+    "adminRoles": {
+      "administration": "Administrare",
+      "support": "Echipa de suport",
+      "catalog": "Echipa de catalog",
+      "accounting": "Contabilitate"
+    },
+    "permissions": {
+      "title": "Permisiuni",
+      "hint": "Bifați ce poate vedea și face acest membru.",
+      "templateHint": "Alegerea unui rol completează căsuțele de mai jos; apoi le puteți modifica.",
+      "administrationHint": "Rolul Administrare poate face orice, cu excepția gestionării utilizatorilor admin și a cheilor API.",
+      "custom": "Personalizat",
+      "area": "Zonă",
+      "rights": {
+        "view": "Poate vedea",
+        "edit": "Poate edita",
+        "manage": "Poate șterge"
+      },
+      "areas": {
+        "stores": "Magazine",
+        "store_approval": "Aprobarea, suspendarea și închiderea magazinelor",
+        "store_members": "Membrii magazinului",
+        "orders": "Comenzi",
+        "returns": "Retururi",
+        "refunds": "Rambursări și plăți",
+        "customers": "Clienți",
+        "products": "Produse",
+        "catalog": "Categorii, colecții, tipuri și etichete",
+        "requests": "Cererile vânzătorilor",
+        "inventory": "Stoc",
+        "shipping": "Livrare",
+        "price_lists": "Liste de prețuri",
+        "promotions": "Promoții și campanii",
+        "commissions": "Comision",
+        "payouts": "Transferuri și datele bancare ale magazinului",
+        "reviews": "Recenzii",
+        "product_reports": "Sesizări produse",
+        "wishlists": "Liste de dorințe",
+        "messages": "Mesaje",
+        "regions": "Regiuni și taxe",
+        "reasons": "Motive de retur și de rambursare",
+        "dashboard": "Rezumatul panoului"
+      },
+      "otherAreas": {
+        "users": "Utilizatori",
+        "apiKeys": "Chei API",
+        "marketplace": "Setări marketplace",
+        "salesChannels": "Canale de vânzare"
+      },
+      "administrationOnlyItem": "{{area}} (doar rolul Administrare)",
+      "founderOnlyItem": "{{area}} (doar fondatorul)",
+      "requiredBy": "Necesar pentru: {{areas}}",
+      "summaryItem": "{{area}}: {{right}}",
+      "requiredItem": "{{area}} – {{right}}",
+      "edit": "Editează permisiunile",
+      "editDescription": "Schimbați ce poate vedea și face {{email}}. Modificările se aplică imediat.",
+      "editSuccess": "Permisiunile pentru {{email}} au fost actualizate.",
+      "inviteSuccess": "Invitația pentru {{email}} a fost creată.",
+      "notEditable": "Fondatorul are întotdeauna acces complet; permisiunile sale nu pot fi modificate.",
+      "notFound": "Acest membru nu a fost găsit. Este posibil să fi fost eliminat din echipă.",
+      "validation": {
+        "required": "Selectați cel puțin o permisiune."
+      },
+      "inviteHint": "Invită un utilizator nou în panoul de administrare."
     }
   },
   "roles": {
@@ -4332,6 +4405,29 @@
       "invite": {
         "resendSuccess": "Invitația a fost retrimisă cu succes către {{email}}",
         "deleteSuccess": "Invitația pentru {{email}} a fost ștearsă"
+      },
+      "permissions": {
+        "view": "Vezi permisiunile",
+        "description": "Ce poate vedea și face {{email}} în acest magazin. Doar magazinul poate schimba acest lucru."
+      },
+      "areas": {
+        "orders": "Comenzi",
+        "returns": "Retururi",
+        "return_reason_requests": "Cereri pentru motive de retur",
+        "refunds": "Rambursări și plăți",
+        "customers": "Clienți",
+        "products": "Produse",
+        "catalog": "Categorii, colecții, tipuri și etichete",
+        "inventory": "Stoc",
+        "shipping": "Livrare",
+        "price_lists": "Liste de prețuri",
+        "promotions": "Promoții și campanii",
+        "commissions": "Comision",
+        "payouts": "Transferuri și cont pentru transferuri",
+        "reviews": "Recenzii",
+        "messages": "Mesaje și notificări",
+        "followers": "Urmăritori",
+        "dashboard": "Rezumatul panoului"
       }
     },
     "edit": {
@@ -4483,7 +4579,8 @@
       "title": "Acces refuzat",
       "description": "Nu aveți permisiunea de a accesa această pagină.",
       "requiredPermission": "Permisiune necesară: {{permission}}",
-      "action": "Nu aveți permisiunea de a efectua această acțiune."
+      "action": "Nu aveți permisiunea de a efectua această acțiune.",
+      "grantHint": "Această permisiune poate fi acordată de fondatorul platformei."
     },
     "requiredPermissions": {
       "title": "Permisiuni necesare",

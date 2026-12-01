@@ -27,9 +27,11 @@ export const config: RouteConfig = {
   translationNs: "dashboard",
   icon: ChartBar,
   rank: -1,
+  permissions: ["dashboard:view"],
 }
 
 export const handle = {
+  permissions: "dashboard:view",
   breadcrumb: () => i18n.t("dashboard.domain"),
 }
 

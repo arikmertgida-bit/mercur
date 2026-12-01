@@ -23,6 +23,11 @@ export const config = {
   translationNs: "productReports",
   icon: ExclamationCircle,
   rank: 89,
+  permissions: ["product_reports:view"],
+}
+
+export const handle = {
+  permissions: "product_reports:view",
 }
 
 type ProductReportRow = InferClientOutput<
@@ -211,12 +216,14 @@ const ProductReportsPage = () => {
                           {
                             label: t("productReports.actions.resolve"),
                             icon: <CheckCircleSolid />,
+                            permission: "product_reports:edit",
                             onClick: () => handleResolve(report),
                             disabled: report.status === "resolved",
                           },
                           {
                             label: t("productReports.actions.dismiss"),
                             icon: <EyeSlash />,
+                            permission: "product_reports:edit",
                             onClick: () => handleDismiss(report),
                             disabled: report.status === "dismissed",
                           },
@@ -227,6 +234,7 @@ const ProductReportsPage = () => {
                           {
                             label: t("actions.delete"),
                             icon: <Trash />,
+                            permission: "product_reports:manage",
                             onClick: () => handleDelete(report),
                           },
                         ],

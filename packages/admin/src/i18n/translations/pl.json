@@ -3193,7 +3193,80 @@
     "deleteUserWarning": "Zamierzasz usunąć użytkownika {{name}}. Tej akcji nie można cofnąć.",
     "deleteUserSuccess": "Użytkownik {{name}} został pomyślnie usunięty",
     "invite": "Zaproszenia",
-    "inviteRolesTooltip": "Jeśli nie wybierzesz żadnej roli, użytkownik zostanie zaproszony z rolą superużytkownika."
+    "inviteRolesTooltip": "Jeśli nie wybierzesz żadnej roli, użytkownik zostanie zaproszony z rolą superużytkownika.",
+    "selectRole": "Wybierz rolę",
+    "inviteForm": {
+      "validation": {
+        "emailInvalid": "Wprowadź prawidłowy adres e-mail",
+        "roleRequired": "Wybierz rolę"
+      }
+    },
+    "founder": "Założyciel",
+    "adminRoles": {
+      "administration": "Administracja",
+      "support": "Zespół wsparcia",
+      "catalog": "Zespół katalogu",
+      "accounting": "Księgowość"
+    },
+    "permissions": {
+      "title": "Uprawnienia",
+      "hint": "Zaznacz, co ten członek może widzieć i robić.",
+      "templateHint": "Wybór roli wypełnia pola poniżej; potem możesz je zmienić.",
+      "administrationHint": "Administracja może wszystko oprócz zarządzania użytkownikami panelu i kluczami API.",
+      "custom": "Niestandardowe",
+      "area": "Obszar",
+      "rights": {
+        "view": "Może wyświetlać",
+        "edit": "Może edytować",
+        "manage": "Może usuwać"
+      },
+      "areas": {
+        "stores": "Sklepy",
+        "store_approval": "Zatwierdzanie, zawieszanie i zamykanie sklepów",
+        "store_members": "Członkowie sklepu",
+        "orders": "Zamówienia",
+        "returns": "Zwroty",
+        "refunds": "Zwroty pieniędzy i płatności",
+        "customers": "Klienci",
+        "products": "Produkty",
+        "catalog": "Kategorie, kolekcje, typy i tagi",
+        "requests": "Wnioski sprzedawców",
+        "inventory": "Magazyn",
+        "shipping": "Wysyłka",
+        "price_lists": "Cenniki",
+        "promotions": "Promocje i kampanie",
+        "commissions": "Prowizja",
+        "payouts": "Wypłaty i dane bankowe sklepu",
+        "reviews": "Opinie",
+        "product_reports": "Zgłoszenia produktów",
+        "wishlists": "Listy życzeń",
+        "messages": "Wiadomości",
+        "regions": "Regiony i podatki",
+        "reasons": "Powody zwrotu towaru i pieniędzy",
+        "dashboard": "Podsumowanie pulpitu"
+      },
+      "otherAreas": {
+        "users": "Użytkownicy",
+        "apiKeys": "Klucze API",
+        "marketplace": "Ustawienia marketplace",
+        "salesChannels": "Kanały sprzedaży"
+      },
+      "administrationOnlyItem": "{{area}} (tylko rola Administracja)",
+      "founderOnlyItem": "{{area}} (tylko założyciel)",
+      "requiredBy": "Wymagane dla: {{areas}}",
+      "summaryItem": "{{area}}: {{right}}",
+      "requiredItem": "{{area}} – {{right}}",
+      "edit": "Edytuj uprawnienia",
+      "editDescription": "Zmień, co {{email}} może widzieć i robić. Zmiany obowiązują od razu.",
+      "editSuccess": "Uprawnienia {{email}} zostały zaktualizowane.",
+      "inviteSuccess": "Utworzono zaproszenie dla {{email}}.",
+      "notEditable": "Założyciel ma zawsze pełny dostęp; jego uprawnień nie można zmienić.",
+      "notFound": "Nie znaleziono tego członka. Mógł zostać usunięty z zespołu.",
+      "validation": {
+        "required": "Wybierz co najmniej jedno uprawnienie."
+      },
+      "inviteHint": "Zaproś nowego użytkownika do panelu administracyjnego."
+    }
   },
   "roles": {
     "domain": "Role"
@@ -4370,6 +4443,29 @@
       "invite": {
         "resendSuccess": "Zaproszenie wysłane ponownie do {{email}}",
         "deleteSuccess": "Zaproszenie dla {{email}} usunięte"
+      },
+      "permissions": {
+        "view": "Zobacz uprawnienia",
+        "description": "Co {{email}} może zobaczyć i zrobić w tym sklepie. Zmienić to może tylko sklep."
+      },
+      "areas": {
+        "orders": "Zamówienia",
+        "returns": "Zwroty",
+        "return_reason_requests": "Prośby o powody zwrotu",
+        "refunds": "Zwroty pieniędzy i płatności",
+        "customers": "Klienci",
+        "products": "Produkty",
+        "catalog": "Kategorie, kolekcje, typy i tagi",
+        "inventory": "Magazyn",
+        "shipping": "Wysyłka",
+        "price_lists": "Cenniki",
+        "promotions": "Promocje i kampanie",
+        "commissions": "Prowizja",
+        "payouts": "Wypłaty i konto wypłat",
+        "reviews": "Opinie",
+        "messages": "Wiadomości i powiadomienia",
+        "followers": "Obserwujący",
+        "dashboard": "Podsumowanie pulpitu"
       }
     },
     "edit": {
@@ -4535,7 +4631,8 @@
       "title": "Odmowa dostępu",
       "description": "Nie masz uprawnień dostępu do tej strony.",
       "requiredPermission": "Wymagane uprawnienie: {{permission}}",
-      "action": "Nie masz uprawnień do wykonania tej czynności."
+      "action": "Nie masz uprawnień do wykonania tej czynności.",
+      "grantHint": "To uprawnienie może nadać założyciel platformy."
     },
     "requiredPermissions": {
       "title": "Wymagane uprawnienia",

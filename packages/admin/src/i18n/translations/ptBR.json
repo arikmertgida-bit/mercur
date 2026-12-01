@@ -3187,7 +3187,80 @@
         "description": "Nenhum usuário corresponde aos filtros atuais."
       }
     },
-    "deleteUserSuccess": "O usuário {{name}} foi removido com sucesso."
+    "deleteUserSuccess": "O usuário {{name}} foi removido com sucesso.",
+    "selectRole": "Selecionar uma função",
+    "inviteForm": {
+      "validation": {
+        "emailInvalid": "Informe um e-mail válido",
+        "roleRequired": "Selecione uma função"
+      }
+    },
+    "founder": "Fundador",
+    "adminRoles": {
+      "administration": "Administração",
+      "support": "Equipe de suporte",
+      "catalog": "Equipe de catálogo",
+      "accounting": "Contabilidade"
+    },
+    "permissions": {
+      "title": "Permissões",
+      "hint": "Marque o que este membro pode ver e fazer.",
+      "templateHint": "Escolher uma função preenche as caixas abaixo; depois você pode alterá-las.",
+      "administrationHint": "A Administração pode fazer tudo, exceto gerenciar usuários administradores e chaves de API.",
+      "custom": "Personalizado",
+      "area": "Área",
+      "rights": {
+        "view": "Pode ver",
+        "edit": "Pode editar",
+        "manage": "Pode excluir"
+      },
+      "areas": {
+        "stores": "Lojas",
+        "store_approval": "Aprovação, suspensão e encerramento de lojas",
+        "store_members": "Membros da loja",
+        "orders": "Pedidos",
+        "returns": "Devoluções",
+        "refunds": "Reembolsos e pagamentos",
+        "customers": "Clientes",
+        "products": "Produtos",
+        "catalog": "Categorias, coleções, tipos e tags",
+        "requests": "Solicitações de vendedores",
+        "inventory": "Estoque",
+        "shipping": "Envio",
+        "price_lists": "Listas de preços",
+        "promotions": "Promoções e campanhas",
+        "commissions": "Comissão",
+        "payouts": "Repasses e dados bancários da loja",
+        "reviews": "Avaliações",
+        "product_reports": "Denúncias de produtos",
+        "wishlists": "Listas de desejos",
+        "messages": "Mensagens",
+        "regions": "Regiões e impostos",
+        "reasons": "Motivos de devolução e reembolso",
+        "dashboard": "Resumo do painel"
+      },
+      "otherAreas": {
+        "users": "Usuários",
+        "apiKeys": "Chaves de API",
+        "marketplace": "Configurações do marketplace",
+        "salesChannels": "Canais de vendas"
+      },
+      "administrationOnlyItem": "{{area}} (somente função Administração)",
+      "founderOnlyItem": "{{area}} (somente o fundador)",
+      "requiredBy": "Necessário para: {{areas}}",
+      "summaryItem": "{{area}}: {{right}}",
+      "requiredItem": "{{area}} – {{right}}",
+      "edit": "Editar permissões",
+      "editDescription": "Altere o que {{email}} pode ver e fazer. As alterações valem na hora.",
+      "editSuccess": "As permissões de {{email}} foram atualizadas.",
+      "inviteSuccess": "Convite criado para {{email}}.",
+      "notEditable": "O fundador sempre tem acesso total; suas permissões não podem ser alteradas.",
+      "notFound": "Este membro não foi encontrado. Ele pode ter sido removido da equipe.",
+      "validation": {
+        "required": "Selecione pelo menos uma permissão."
+      },
+      "inviteHint": "Convide um novo usuário para o painel de administração."
+    }
   },
   "roles": {
     "domain": "Funções"
@@ -4332,6 +4405,29 @@
       "invite": {
         "resendSuccess": "O convite foi reenviado com sucesso para {{email}}",
         "deleteSuccess": "Convite para {{email}} excluído"
+      },
+      "permissions": {
+        "view": "Ver permissões",
+        "description": "O que {{email}} pode ver e fazer nesta loja. Somente a loja pode alterar isso."
+      },
+      "areas": {
+        "orders": "Pedidos",
+        "returns": "Devoluções",
+        "return_reason_requests": "Solicitações de motivos de devolução",
+        "refunds": "Reembolsos e pagamentos",
+        "customers": "Clientes",
+        "products": "Produtos",
+        "catalog": "Categorias, coleções, tipos e tags",
+        "inventory": "Estoque",
+        "shipping": "Envio",
+        "price_lists": "Listas de preços",
+        "promotions": "Promoções e campanhas",
+        "commissions": "Comissão",
+        "payouts": "Repasses e conta de repasses",
+        "reviews": "Avaliações",
+        "messages": "Mensagens e notificações",
+        "followers": "Seguidores",
+        "dashboard": "Resumo do painel"
       }
     },
     "edit": {
@@ -4483,7 +4579,8 @@
       "title": "Acesso negado",
       "description": "Você não tem permissão para acessar esta página.",
       "requiredPermission": "Permissão necessária: {{permission}}",
-      "action": "Você não tem permissão para realizar esta ação."
+      "action": "Você não tem permissão para realizar esta ação.",
+      "grantHint": "O fundador da plataforma pode conceder esta permissão."
     },
     "requiredPermissions": {
       "title": "Permissões necessárias",

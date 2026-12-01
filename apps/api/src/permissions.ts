@@ -51,5 +51,6 @@ export const kayiAdminRoutePermissions = defineAdminRoutePermissions([
     key: KAYI_VENDOR_PERMISSION.REVIEWS,
   },
   { pattern: /^\/admin\/wishlist(\/|$)/, key: KAYI_ADMIN_PERMISSION.WISHLISTS },
+  { pattern: /^\/admin\/member-permission-areas$/, key: "members" },
   { pattern: /^\/admin\/admin-(permission-areas|grants|invites)(\/|$)/, key: "users" },
 ])

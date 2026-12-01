@@ -3187,6 +3187,79 @@
     "status": {
       "active": "Aktivní",
       "pending": "Čeká na vyřízení"
+    },
+    "selectRole": "Vyberte roli",
+    "inviteForm": {
+      "validation": {
+        "emailInvalid": "Zadejte prosím platný e-mail",
+        "roleRequired": "Vyberte prosím roli"
+      }
+    },
+    "founder": "Zakladatel",
+    "adminRoles": {
+      "administration": "Administrace",
+      "support": "Tým podpory",
+      "catalog": "Tým katalogu",
+      "accounting": "Účetnictví"
+    },
+    "permissions": {
+      "title": "Oprávnění",
+      "hint": "Zaškrtněte, co tento člen může vidět a dělat.",
+      "templateHint": "Výběr role vyplní políčka níže; poté je můžete upravit.",
+      "administrationHint": "Administrace může vše kromě správy administrátorských uživatelů a API klíčů.",
+      "custom": "Vlastní",
+      "area": "Oblast",
+      "rights": {
+        "view": "Může zobrazit",
+        "edit": "Může upravit",
+        "manage": "Může smazat"
+      },
+      "areas": {
+        "stores": "Obchody",
+        "store_approval": "Schvalování, pozastavení a uzavření obchodů",
+        "store_members": "Členové obchodu",
+        "orders": "Objednávky",
+        "returns": "Vratky",
+        "refunds": "Refundace a platby",
+        "customers": "Zákazníci",
+        "products": "Produkty",
+        "catalog": "Kategorie, kolekce, typy a štítky",
+        "requests": "Žádosti prodejců",
+        "inventory": "Sklad",
+        "shipping": "Doprava",
+        "price_lists": "Ceníky",
+        "promotions": "Propagace a kampaně",
+        "commissions": "Provize",
+        "payouts": "Výplaty a bankovní údaje obchodu",
+        "reviews": "Recenze",
+        "product_reports": "Nahlášení produktů",
+        "wishlists": "Seznamy přání",
+        "messages": "Zprávy",
+        "regions": "Regiony a daně",
+        "reasons": "Důvody vrácení zboží a peněz",
+        "dashboard": "Souhrn nástěnky"
+      },
+      "otherAreas": {
+        "users": "Uživatelé",
+        "apiKeys": "API klíče",
+        "marketplace": "Nastavení tržiště",
+        "salesChannels": "Prodejní kanály"
+      },
+      "administrationOnlyItem": "{{area}} (pouze role Administrace)",
+      "founderOnlyItem": "{{area}} (pouze zakladatel)",
+      "requiredBy": "Potřebné pro: {{areas}}",
+      "summaryItem": "{{area}}: {{right}}",
+      "requiredItem": "{{area}} – {{right}}",
+      "edit": "Upravit oprávnění",
+      "editDescription": "Změňte, co {{email}} může vidět a dělat. Změny platí okamžitě.",
+      "editSuccess": "Oprávnění pro {{email}} byla aktualizována.",
+      "inviteSuccess": "Pozvánka pro {{email}} byla vytvořena.",
+      "notEditable": "Zakladatel má vždy plný přístup; jeho oprávnění nelze změnit.",
+      "notFound": "Tento člen nebyl nalezen. Možná byl z týmu odebrán.",
+      "validation": {
+        "required": "Vyberte alespoň jedno oprávnění."
+      },
+      "inviteHint": "Pozvěte nového uživatele do administrace."
     }
   },
   "roles": {
@@ -4332,6 +4405,29 @@
       "invite": {
         "resendSuccess": "Pozvánka byla úspěšně znovu odeslána na {{email}}",
         "deleteSuccess": "Pozvánka pro {{email}} byla smazána"
+      },
+      "permissions": {
+        "view": "Zobrazit oprávnění",
+        "description": "Co {{email}} v tomto obchodě vidí a může dělat. Změnit to může jen samotný obchod."
+      },
+      "areas": {
+        "orders": "Objednávky",
+        "returns": "Vratky",
+        "return_reason_requests": "Žádosti o důvody vrácení",
+        "refunds": "Refundace a platby",
+        "customers": "Zákazníci",
+        "products": "Produkty",
+        "catalog": "Kategorie, kolekce, typy a štítky",
+        "inventory": "Sklad",
+        "shipping": "Doprava",
+        "price_lists": "Ceníky",
+        "promotions": "Propagace a kampaně",
+        "commissions": "Provize",
+        "payouts": "Výplaty a účet pro výplaty",
+        "reviews": "Recenze",
+        "messages": "Zprávy a oznámení",
+        "followers": "Sledující",
+        "dashboard": "Souhrn nástěnky"
       }
     },
     "edit": {
@@ -4483,7 +4579,8 @@
       "title": "Přístup odepřen",
       "description": "Nemáte oprávnění k přístupu na tuto stránku.",
       "requiredPermission": "Požadované oprávnění: {{permission}}",
-      "action": "Nemáte oprávnění provést tuto akci."
+      "action": "Nemáte oprávnění provést tuto akci.",
+      "grantHint": "Toto oprávnění může udělit zakladatel platformy."
     },
     "requiredPermissions": {
       "title": "Požadovaná oprávnění",

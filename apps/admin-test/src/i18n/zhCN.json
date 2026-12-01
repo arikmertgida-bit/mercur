@@ -266,7 +266,8 @@
     "columns": {
       "rating": "评分",
       "reference": "参考编号",
-      "customerNote": "客户备注"
+      "customerNote": "客户备注",
+      "sellerNote": "回复"
     }
   },
   "dashboard": {

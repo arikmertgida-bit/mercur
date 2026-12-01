@@ -266,7 +266,8 @@
     "columns": {
       "rating": "Оцінка",
       "reference": "Об'єкт",
-      "customerNote": "Примітка клієнта"
+      "customerNote": "Примітка клієнта",
+      "sellerNote": "Відповідь"
     }
   },
   "dashboard": {

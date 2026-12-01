@@ -20,6 +20,7 @@ export const PriceListListTableActions = ({ priceList }: PriceListListTableActio
           actions: [
             {
               label: t('actions.edit'),
+              permission: 'price_lists:edit',
               to: `${priceList.id}/edit`,
               icon: <PencilSquare />
             }
@@ -29,6 +30,7 @@ export const PriceListListTableActions = ({ priceList }: PriceListListTableActio
           actions: [
             {
               label: t('actions.delete'),
+              permission: 'price_lists:manage',
               onClick: handleDelete,
               icon: <Trash />
             }

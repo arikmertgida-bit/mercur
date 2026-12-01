@@ -92,7 +92,8 @@ export const StoreListDataTable = () => {
             navigate(`bulk-edit?ids=${ids.join(",")}`)
           },
           label: t("stores.actions.edit.label"),
-          permission: "sellers:edit",
+          // The grid edits nothing but the status.
+          permission: "sellers.approval:edit",
           shortcut: "e",
         },
       ]}

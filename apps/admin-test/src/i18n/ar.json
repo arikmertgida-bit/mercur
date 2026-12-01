@@ -266,7 +266,8 @@
     "columns": {
       "rating": "الدرجة",
       "reference": "المرجع",
-      "customerNote": "ملاحظة العميل"
+      "customerNote": "ملاحظة العميل",
+      "sellerNote": "الرد"
     }
   },
   "dashboard": {

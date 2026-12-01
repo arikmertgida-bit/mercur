@@ -23,6 +23,9 @@ export const sellerMembersQueryKeys = queryKeysFactory(SELLER_MEMBERS_QUERY_KEY)
 const SELLER_INVITES_QUERY_KEY = "seller_invites" as const;
 export const sellerInvitesQueryKeys = queryKeysFactory(SELLER_INVITES_QUERY_KEY);
 
+/** A store's whole team; the section and the permission drawer share the entry. */
+export const STORE_MEMBERS_QUERY = { limit: 100, offset: 0 };
+
 export const useSeller = (
   id: string,
   query?: Omit<InferClientInput<typeof sdk.admin.sellers.$id.query>, "$id">,

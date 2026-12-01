@@ -34,6 +34,7 @@ export const PriceListConfigurationSection = ({
               actions: [
                 {
                   label: t("actions.edit"),
+                  permission: "price_lists:edit",
                   to: "configuration",
                   icon: <PencilSquare />,
                 },

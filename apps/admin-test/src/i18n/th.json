@@ -266,7 +266,8 @@
     "columns": {
       "rating": "คะแนน",
       "reference": "รายการที่รีวิว",
-      "customerNote": "หมายเหตุของลูกค้า"
+      "customerNote": "หมายเหตุของลูกค้า",
+      "sellerNote": "ตอบกลับ"
     }
   },
   "dashboard": {

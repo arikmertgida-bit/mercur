@@ -21,6 +21,7 @@
 export interface PermissionKeys {
     "sellers": true
     "sellers.approval": true
+    "sellers.payment_details": true
     "sellers.premium": true
     "members": true
     "members.invites": true

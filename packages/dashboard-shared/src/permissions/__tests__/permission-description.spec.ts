@@ -34,6 +34,13 @@ describe("formatRequiredPermissions", () => {
 })
 
 describe("formatNameList", () => {
+  // "unit" lists run the names together in these languages.
+  test("separates the names when no type is given", () => {
+    expect(formatNameList(["A", "B", "C"], "tr")).toBe("A, B ve C")
+    expect(formatNameList(["A", "B", "C"], "zhCN")).toBe("A、B和C")
+    expect(formatNameList(["A", "B", "C"], "ru")).toBe("A, B и C")
+  })
+
   test("uses the reader's list punctuation", () => {
     expect(formatNameList(["أ", "ب", "ج"], "ar", "conjunction")).toBe("أ وب وج")
     expect(formatNameList(["A", "B"], "tr", "conjunction")).toBe("A ve B")

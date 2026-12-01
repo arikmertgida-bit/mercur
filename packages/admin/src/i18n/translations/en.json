@@ -3020,7 +3020,80 @@
     "deleteUserWarning": "You are about to delete the user {{name}}. This action cannot be undone.",
     "deleteUserSuccess": "User {{name}} was successfully removed.",
     "invite": "Invite",
-    "inviteRolesTooltip": "If no role is selected, the user will be invited with a superuser role."
+    "inviteRolesTooltip": "If no role is selected, the user will be invited with a superuser role.",
+    "selectRole": "Select a role",
+    "inviteForm": {
+      "validation": {
+        "emailInvalid": "Please enter a valid email",
+        "roleRequired": "Please select a role"
+      }
+    },
+    "founder": "Founder",
+    "adminRoles": {
+      "administration": "Administration",
+      "support": "Support Team",
+      "catalog": "Catalog Team",
+      "accounting": "Accounting"
+    },
+    "permissions": {
+      "title": "Permissions",
+      "hint": "Tick what this member can see and do.",
+      "templateHint": "Choosing a role fills the boxes below; you can then change them.",
+      "administrationHint": "Administration can do everything except managing admin users and API keys.",
+      "custom": "Custom",
+      "area": "Area",
+      "rights": {
+        "view": "Can view",
+        "edit": "Can edit",
+        "manage": "Can delete"
+      },
+      "areas": {
+        "stores": "Stores",
+        "store_approval": "Store approval, suspension and closure",
+        "store_members": "Store members",
+        "orders": "Orders",
+        "returns": "Returns",
+        "refunds": "Refunds and payments",
+        "customers": "Customers",
+        "products": "Products",
+        "catalog": "Categories, collections, types and tags",
+        "requests": "Seller requests",
+        "inventory": "Inventory",
+        "shipping": "Shipping",
+        "price_lists": "Price Lists",
+        "promotions": "Promotions and campaigns",
+        "commissions": "Commission",
+        "payouts": "Payouts and store bank details",
+        "reviews": "Reviews",
+        "product_reports": "Product Reports",
+        "wishlists": "Wishlists",
+        "messages": "Messages",
+        "regions": "Regions and taxes",
+        "reasons": "Return and refund reasons",
+        "dashboard": "Dashboard summary"
+      },
+      "otherAreas": {
+        "users": "Users",
+        "apiKeys": "API keys",
+        "marketplace": "Marketplace settings",
+        "salesChannels": "Sales channels"
+      },
+      "administrationOnlyItem": "{{area}} (Administration role only)",
+      "founderOnlyItem": "{{area}} (founder only)",
+      "requiredBy": "Needed for: {{areas}}",
+      "summaryItem": "{{area}}: {{right}}",
+      "requiredItem": "{{area}} – {{right}}",
+      "edit": "Edit permissions",
+      "editDescription": "Change what {{email}} can see and do. Changes apply at once.",
+      "editSuccess": "Permissions of {{email}} were updated.",
+      "inviteSuccess": "Invite created for {{email}}.",
+      "notEditable": "The founder always has full access; these permissions cannot be changed.",
+      "notFound": "This member was not found. They may have been removed from the team.",
+      "validation": {
+        "required": "Select at least one permission."
+      },
+      "inviteHint": "Invite a new user to the admin panel."
+    }
   },
   "roles": {
     "domain": "Roles"
@@ -4179,6 +4252,29 @@
       "invite": {
         "resendSuccess": "Invite was successfully resent to {{email}}",
         "deleteSuccess": "Invite for {{email}} deleted"
+      },
+      "permissions": {
+        "view": "View permissions",
+        "description": "What {{email}} can see and do in this store. Only the store can change it."
+      },
+      "areas": {
+        "orders": "Orders",
+        "returns": "Returns",
+        "return_reason_requests": "Return reason requests",
+        "refunds": "Refunds and payments",
+        "customers": "Customers",
+        "products": "Products",
+        "catalog": "Categories, collections, types and tags",
+        "inventory": "Inventory",
+        "shipping": "Shipping",
+        "price_lists": "Price Lists",
+        "promotions": "Promotions and campaigns",
+        "commissions": "Commission",
+        "payouts": "Payouts and payout account",
+        "reviews": "Reviews",
+        "messages": "Messages and notifications",
+        "followers": "Followers",
+        "dashboard": "Dashboard summary"
       }
     },
     "edit": {
@@ -4431,7 +4527,8 @@
       "title": "Access Denied",
       "description": "You don't have permission to access this page.",
       "requiredPermission": "Required permission: {{permission}}",
-      "action": "You don't have permission to perform this action."
+      "action": "You don't have permission to perform this action.",
+      "grantHint": "The founder of the platform can grant this permission."
     },
     "requiredPermissions": {
       "title": "Required permissions",

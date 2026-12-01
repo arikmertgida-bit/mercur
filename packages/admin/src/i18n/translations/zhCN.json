@@ -3151,6 +3151,79 @@
     "status": {
       "active": "活跃",
       "pending": "处理中"
+    },
+    "selectRole": "选择一个角色",
+    "inviteForm": {
+      "validation": {
+        "emailInvalid": "请输入有效的邮箱地址",
+        "roleRequired": "请选择一个角色"
+      }
+    },
+    "founder": "创始人",
+    "adminRoles": {
+      "administration": "管理",
+      "support": "客服团队",
+      "catalog": "商品目录团队",
+      "accounting": "财务"
+    },
+    "permissions": {
+      "title": "权限",
+      "hint": "勾选该成员可以查看和操作的内容。",
+      "templateHint": "选择角色会自动勾选下方的复选框，之后可以修改。",
+      "administrationHint": "“管理”角色可以执行除管理后台用户和 API 密钥以外的所有操作。",
+      "custom": "自定义",
+      "area": "范围",
+      "rights": {
+        "view": "可查看",
+        "edit": "可编辑",
+        "manage": "可删除"
+      },
+      "areas": {
+        "stores": "店铺",
+        "store_approval": "店铺审核、暂停与关闭",
+        "store_members": "店铺成员",
+        "orders": "订单",
+        "returns": "退货",
+        "refunds": "退款与付款",
+        "customers": "客户",
+        "products": "商品",
+        "catalog": "分类、系列、类型和标签",
+        "requests": "卖家申请",
+        "inventory": "库存",
+        "shipping": "配送",
+        "price_lists": "价格列表",
+        "promotions": "促销与活动",
+        "commissions": "佣金",
+        "payouts": "结算与店铺银行信息",
+        "reviews": "评价",
+        "product_reports": "商品举报",
+        "wishlists": "心愿单",
+        "messages": "消息",
+        "regions": "地区与税费",
+        "reasons": "退货与退款原因",
+        "dashboard": "仪表板概览"
+      },
+      "otherAreas": {
+        "users": "用户",
+        "apiKeys": "API 密钥",
+        "marketplace": "市场设置",
+        "salesChannels": "销售渠道"
+      },
+      "administrationOnlyItem": "{{area}}（仅限“管理”角色）",
+      "founderOnlyItem": "{{area}}（仅限创始人）",
+      "requiredBy": "{{areas}} 需要此项",
+      "summaryItem": "{{area}}：{{right}}",
+      "requiredItem": "{{area}} – {{right}}",
+      "edit": "编辑权限",
+      "editDescription": "更改 {{email}} 可以查看和操作的内容。更改立即生效。",
+      "editSuccess": "已更新 {{email}} 的权限。",
+      "inviteSuccess": "已为 {{email}} 创建邀请。",
+      "notEditable": "创始人始终拥有全部权限，其权限无法更改。",
+      "notFound": "未找到该成员，可能已被移出团队。",
+      "validation": {
+        "required": "请至少选择一项权限。"
+      },
+      "inviteHint": "邀请新用户加入管理后台。"
     }
   },
   "roles": {
@@ -4280,6 +4353,29 @@
       "invite": {
         "resendSuccess": "邀请已成功重新发送至 {{email}}",
         "deleteSuccess": "已删除对 {{email}} 的邀请"
+      },
+      "permissions": {
+        "view": "查看权限",
+        "description": "{{email}} 在此店铺中可以查看和执行的操作。只有店铺本身可以更改。"
+      },
+      "areas": {
+        "orders": "订单",
+        "returns": "退货",
+        "return_reason_requests": "退货原因申请",
+        "refunds": "退款与付款",
+        "customers": "客户",
+        "products": "商品",
+        "catalog": "分类、系列、类型和标签",
+        "inventory": "库存",
+        "shipping": "配送",
+        "price_lists": "价格列表",
+        "promotions": "促销与活动",
+        "commissions": "佣金",
+        "payouts": "结算与结算账户",
+        "reviews": "评价",
+        "messages": "消息与通知",
+        "followers": "关注者",
+        "dashboard": "仪表板概览"
       }
     },
     "edit": {
@@ -4431,7 +4527,8 @@
       "title": "访问被拒绝",
       "description": "您无权访问此页面。",
       "requiredPermission": "所需权限：{{permission}}",
-      "action": "您无权执行此操作。"
+      "action": "您无权执行此操作。",
+      "grantHint": "平台创始人可以授予此权限。"
     },
     "requiredPermissions": {
       "title": "所需权限",

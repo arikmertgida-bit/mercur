@@ -266,7 +266,8 @@
     "columns": {
       "rating": "Įvertinimas",
       "reference": "Nuoroda",
-      "customerNote": "Kliento pastaba"
+      "customerNote": "Kliento pastaba",
+      "sellerNote": "Atsakymas"
     }
   },
   "dashboard": {

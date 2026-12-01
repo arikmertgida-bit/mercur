@@ -7,6 +7,11 @@ import {
   InferClientOutput,
 } from "@mercurjs/client";
 
+export const REVIEW_REFERENCE_LABEL_KEYS: Record<ReviewDTO["reference"], string> = {
+  product: "messages.product",
+  seller: "messages.store",
+};
+
 const REVIEWS_QUERY_KEY = "admin_reviews" as const;
 export const reviewsQueryKeys = queryKeysFactory(REVIEWS_QUERY_KEY);
 

@@ -10,6 +10,7 @@ import {
   StatusBadge,
   Text,
   Tooltip,
+  toast,
   usePrompt,
 } from "@medusajs/ui";
 import { createColumnHelper } from "@tanstack/react-table";
@@ -18,25 +19,33 @@ import { format } from "date-fns";
 import { useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { Trans, useTranslation } from "react-i18next";
-import * as zod from "zod";
+import {
+  PermissionAreasFields,
+  isolateLtr,
+} from "@mercurjs/dashboard-shared";
 import { ActionMenu } from "../../../../../components/common/action-menu/index.ts";
 import { Form } from "../../../../../components/common/form/index.ts";
 import { RouteFocusModal } from "../../../../../components/modals/index.ts";
 import { _DataTable } from "../../../../../components/table/data-table/index.ts";
 import { KeyboundForm } from "../../../../../components/utilities/keybound-form/keybound-form.tsx";
 import {
-  useCreateInvite,
+  useAdminPermissionAreas,
+  useInviteAdminUser,
+} from "../../../../../hooks/api/admin-team.tsx";
+import {
   useDeleteInvite,
   useInvites,
   useResendInvite,
 } from "../../../../../hooks/api/invites.tsx";
 import { useUserInviteTableQuery } from "../../../../../hooks/table/query/use-user-invite-table-query.tsx";
 import { useDataTable } from "../../../../../hooks/use-data-table.tsx";
-import { isFetchError } from "../../../../../lib/is-fetch-error.ts";
-
-const InviteUserSchema = zod.object({
-  email: zod.string().email(),
-});
+import { useDate } from "../../../../../hooks/use-date.tsx";
+import { AdminGrantCell } from "../../../common/admin-grant-cell.tsx";
+import {
+  ADMIN_ROLE_OPTIONS,
+  InviteAdminUserSchema,
+  adminGrants,
+} from "../../../common/admin-grants.ts";
 
 const PAGE_SIZE = 10;
 const PREFIX = "usr_invite";
@@ -53,11 +62,13 @@ const INVITE_URL = `${window.location.origin}${getBaseUrl()}/invite?token=`;
 
 export const InviteUserForm = () => {
   const { t } = useTranslation();
-  const form = useForm<zod.infer<typeof InviteUserSchema>>({
+  const form = useForm({
     defaultValues: {
       email: "",
+      role_id: "",
+      permissions: {},
     },
-    resolver: zodResolver(InviteUserSchema),
+    resolver: zodResolver(InviteAdminUserSchema),
   });
 
   const { raw, searchParams } = useUserInviteTableQuery({
@@ -85,25 +96,44 @@ export const InviteUserForm = () => {
     prefix: PREFIX,
   });
 
-  const { mutateAsync, isPending } = useCreateInvite();
+  const { mutateAsync, isPending } = useInviteAdminUser();
+  const areas = useAdminPermissionAreas();
 
-  const handleSubmit = form.handleSubmit(async (values) => {
-    try {
-      await mutateAsync({ email: values.email });
-      form.reset();
-    } catch (error) {
-      if (error instanceof Error && isFetchError(error) && error.status === 400) {
-        form.setError("root", {
-          type: "manual",
-          message: error.message,
-        });
+  const handleSubmit = form.handleSubmit(
+    async ({ email, role_id, permissions }) => {
+      if (!areas.data) {
         return;
       }
-    }
-  });
+
+      try {
+        await mutateAsync({
+          email,
+          role_id,
+          permissions: adminGrants.permissionsPayload(
+            role_id,
+            permissions,
+            areas.data,
+          ),
+        });
+        toast.success(
+          t("users.permissions.inviteSuccess", { email: isolateLtr(email) }),
+        );
+        form.reset();
+      } catch (error) {
+        form.setError("root", {
+          type: "manual",
+          message: error instanceof Error ? error.message : String(error),
+        });
+      }
+    },
+  );
 
   if (isError) {
     throw error;
+  }
+
+  if (areas.isError) {
+    throw areas.error;
   }
 
   return (
@@ -128,7 +158,7 @@ export const InviteUserForm = () => {
                   className="text-ui-fg-subtle"
                   data-testid="user-invite-form-hint"
                 >
-                  {t("users.inviteUserHint")}
+                  {t("users.permissions.inviteHint")}
                 </Text>
               </div>
 
@@ -147,7 +177,7 @@ export const InviteUserForm = () => {
                 className="flex flex-col gap-y-4"
                 data-testid="user-invite-form-email-section"
               >
-                <div className="grid grid-cols-2 gap-4">
+                <div className="flex flex-col gap-y-4">
                   <Form.Field
                     control={form.control}
                     name="email"
@@ -168,6 +198,13 @@ export const InviteUserForm = () => {
                       );
                     }}
                   />
+                  {areas.data && (
+                    <PermissionAreasFields
+                      data={areas.data}
+                      roles={ADMIN_ROLE_OPTIONS}
+                      grants={adminGrants}
+                    />
+                  )}
                 </div>
                 <div className="flex items-center justify-end">
                   <Button
@@ -175,6 +212,7 @@ export const InviteUserForm = () => {
                     variant="secondary"
                     type="submit"
                     isLoading={isPending}
+                    disabled={!areas.data}
                     data-testid="user-invite-form-send-invite-button"
                   >
                     {t("users.sendInvite")}
@@ -240,11 +278,19 @@ const InviteActions = ({ invite }: { invite: HttpTypes.AdminInvite }) => {
       return;
     }
 
-    await revokeAsync();
+    try {
+      await revokeAsync();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
+    }
   };
 
   const handleResend = async () => {
-    await resendAsync();
+    try {
+      await resendAsync();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
+    }
   };
 
   const handleCopyInviteLink = () => {
@@ -269,6 +315,7 @@ const InviteActions = ({ invite }: { invite: HttpTypes.AdminInvite }) => {
           actions: [
             {
               icon: <Link />,
+              permission: "users:edit",
               label: t("users.copyInviteLink"),
               onClick: handleCopyInviteLink,
             },
@@ -294,6 +341,7 @@ const columnHelper = createColumnHelper<HttpTypes.AdminInvite>();
 
 const useColumns = () => {
   const { t } = useTranslation();
+  const { locale } = useDate();
 
   return useMemo(
     () => [
@@ -302,6 +350,11 @@ const useColumns = () => {
         cell: ({ getValue }) => {
           return getValue();
         },
+      }),
+      columnHelper.display({
+        id: "role",
+        header: t("fields.role"),
+        cell: ({ row }) => <AdminGrantCell inviteId={row.original.id} />,
       }),
       columnHelper.accessor("accepted", {
         header: t("fields.status"),
@@ -316,6 +369,7 @@ const useColumns = () => {
                   date: format(
                     new Date(row.original.updated_at),
                     "dd MMM, yyyy",
+                    { locale },
                   ),
                 })}
               >
@@ -333,6 +387,7 @@ const useColumns = () => {
                   date: format(
                     new Date(row.original.expires_at),
                     "dd MMM, yyyy",
+                    { locale },
                   ),
                 })}
               >
@@ -350,16 +405,18 @@ const useColumns = () => {
                   i18nKey={"users.validFromUntil"}
                   components={[
                     <span key="from" className="font-medium" />,
-                    <span key="untill" className="font-medium" />,
+                    <span key="until" className="font-medium" />,
                   ]}
                   values={{
                     from: format(
                       new Date(row.original.created_at),
                       "dd MMM, yyyy",
+                      { locale },
                     ),
                     until: format(
                       new Date(row.original.expires_at),
                       "dd MMM, yyyy",
+                      { locale },
                     ),
                   }}
                 />
@@ -377,6 +434,6 @@ const useColumns = () => {
         cell: ({ row }) => <InviteActions invite={row.original} />,
       }),
     ],
-    [t],
+    [t, locale],
   );
 };

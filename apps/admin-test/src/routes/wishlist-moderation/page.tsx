@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { Container, Heading, Text, Table, usePrompt, toast } from "@medusajs/ui"
 import { Heart, Trash } from "@medusajs/icons"
-import { ActionMenu, NoRecords, RTL_TABLE_CLASSNAME } from "@mercurjs/dashboard-shared"
+import { ActionMenu, NoRecords, RTL_TABLE_CLASSNAME, getActiveIntlLocale } from "@mercurjs/dashboard-shared"
 
 import type { InferClientOutput } from "@mercurjs/client"
 
@@ -14,6 +14,11 @@ export const config = {
   translationNs: "wishlistModeration",
   icon: Heart,
   rank: 87,
+  permissions: ["wishlists:view"],
+}
+
+export const handle = {
+  permissions: "wishlists:view",
 }
 
 type WishlistRow = InferClientOutput<
@@ -114,7 +119,7 @@ const WishlistModerationPage = () => {
                 </Table.Cell>
                 <Table.Cell>
                   <Text size="small">
-                    {new Date(wishlist.created_at).toLocaleDateString()}
+                    {new Date(wishlist.created_at).toLocaleDateString(getActiveIntlLocale())}
                   </Text>
                 </Table.Cell>
                 <Table.Cell>
@@ -125,6 +130,7 @@ const WishlistModerationPage = () => {
                           {
                             label: t("actions.delete"),
                             icon: <Trash />,
+                            permission: "wishlists:manage",
                             onClick: () => handleDelete(wishlist),
                           },
                         ],

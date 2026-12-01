@@ -1,11 +1,13 @@
 import { Container, Heading, StatusBadge, Text } from "@medusajs/ui";
+import { useTranslation } from "react-i18next";
 
 import {
   SingleColumnPageSkeleton,
   SingleColumnPage,
+  getActiveIntlLocale,
   useRequiredParam,
 } from "@mercurjs/dashboard-shared";
-import { useReview, ReviewDTO } from "../../../hooks/api/reviews";
+import { REVIEW_REFERENCE_LABEL_KEYS, useReview, ReviewDTO } from "../../../hooks/api/reviews";
 
 const ratingColor = (rating: number) => {
   if (rating >= 4) return "green" as const;
@@ -13,7 +15,17 @@ const ratingColor = (rating: number) => {
   return "red" as const;
 };
 
+const formatDateTime = (value: string | Date): string =>
+  new Date(value).toLocaleDateString(getActiveIntlLocale(), {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
 const ReviewGeneralSection = ({ review }: { review: ReviewDTO }) => {
+  const { t } = useTranslation();
   return (
     <Container className="divide-y p-0">
       <div className="flex items-center justify-between px-6 py-4">
@@ -26,15 +38,15 @@ const ReviewGeneralSection = ({ review }: { review: ReviewDTO }) => {
       </div>
       <div className="text-ui-fg-subtle grid grid-cols-2 items-center px-6 py-4">
         <Text size="small" leading="compact" weight="plus">
-          Reference
+          {t("reviews.columns.reference")}
         </Text>
         <Text size="small" leading="compact">
-          {review.reference.charAt(0).toUpperCase() + review.reference.slice(1)}
+          {t(REVIEW_REFERENCE_LABEL_KEYS[review.reference])}
         </Text>
       </div>
       <div className="text-ui-fg-subtle grid grid-cols-2 items-start px-6 py-4">
         <Text size="small" leading="compact" weight="plus">
-          Customer Note
+          {t("reviews.columns.customerNote")}
         </Text>
         <Text size="small" leading="compact">
           {review.customer_note || "-"}
@@ -42,7 +54,7 @@ const ReviewGeneralSection = ({ review }: { review: ReviewDTO }) => {
       </div>
       <div className="text-ui-fg-subtle grid grid-cols-2 items-start px-6 py-4">
         <Text size="small" leading="compact" weight="plus">
-          Seller Note
+          {t("reviews.columns.sellerNote")}
         </Text>
         <Text size="small" leading="compact">
           {review.seller_note || "-"}
@@ -50,30 +62,18 @@ const ReviewGeneralSection = ({ review }: { review: ReviewDTO }) => {
       </div>
       <div className="text-ui-fg-subtle grid grid-cols-2 items-center px-6 py-4">
         <Text size="small" leading="compact" weight="plus">
-          Created At
+          {t("fields.createdAt")}
         </Text>
         <Text size="small" leading="compact">
-          {new Date(review.created_at).toLocaleDateString(undefined, {
-            year: "numeric",
-            month: "long",
-            day: "numeric",
-            hour: "2-digit",
-            minute: "2-digit",
-          })}
+          {formatDateTime(review.created_at)}
         </Text>
       </div>
       <div className="text-ui-fg-subtle grid grid-cols-2 items-center px-6 py-4">
         <Text size="small" leading="compact" weight="plus">
-          Updated At
+          {t("fields.updatedAt")}
         </Text>
         <Text size="small" leading="compact">
-          {new Date(review.updated_at).toLocaleDateString(undefined, {
-            year: "numeric",
-            month: "long",
-            day: "numeric",
-            hour: "2-digit",
-            minute: "2-digit",
-          })}
+          {formatDateTime(review.updated_at)}
         </Text>
       </div>
     </Container>
@@ -85,12 +85,12 @@ export const ReviewDetailPage = () => {
 
   const { review, isLoading, isError, error } = useReview(id);
 
-  if (isLoading || !review) {
-    return <SingleColumnPageSkeleton sections={1} />;
-  }
-
   if (isError) {
     throw error;
+  }
+
+  if (isLoading || !review) {
+    return <SingleColumnPageSkeleton sections={1} />;
   }
 
   return (
@@ -101,3 +101,7 @@ export const ReviewDetailPage = () => {
 };
 
 export default ReviewDetailPage;
+
+export const handle = {
+  permissions: "reviews:view",
+};

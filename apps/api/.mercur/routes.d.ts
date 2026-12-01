@@ -525,6 +525,7 @@ export type Routes = {
             vendorSupportConversations: typeof import("../src/api/admin/custom/vendor-support-conversations/route");
         };
         dashboard: typeof import("../src/api/admin/dashboard/route");
+        memberPermissionAreas: typeof import("../src/api/admin/member-permission-areas/route");
         productReports: typeof import("../src/api/admin/product-reports/route") & {
             $id: typeof import("../src/api/admin/product-reports/[id]/route");
         };

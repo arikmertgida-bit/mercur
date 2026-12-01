@@ -1,44 +1,53 @@
-import { Checkbox, Table, Text } from "@medusajs/ui";
-import { formatNameList, RTL_TABLE_CLASSNAME } from "@mercurjs/dashboard-shared";
-import type { MemberAreaPermissions, PermissionRight } from "@mercurjs/types";
-import { useTranslation } from "react-i18next";
+import { Checkbox, Table, Text } from "@medusajs/ui"
+import type {
+  MemberAreaPermissions,
+  PermissionRight,
+} from "@mercurjs/types/permissions"
+import type { ReactElement } from "react"
+import { useTranslation } from "react-i18next"
 
-import type { MemberPermissionArea } from "@hooks/api";
-
+import { RTL_TABLE_CLASSNAME } from "../lib/rtl-table"
+import { formatNameList } from "../permissions/permission-description"
 import {
-  MEMBER_PERMISSION_COLUMNS,
+  PERMISSION_AREA_COLUMNS,
   isRightAvailable,
   isRightChecked,
   isRightLocked,
   requiredRights,
-  toggleMemberRight,
-} from "./member-permissions";
+  toggleAreaRight,
+  type PermissionArea,
+} from "./permission-areas"
 
-export const MEMBER_RIGHT_LABEL_KEYS: Record<PermissionRight, string> = {
+export const PERMISSION_RIGHT_LABEL_KEYS: Record<PermissionRight, string> = {
   view: "users.permissions.rights.view",
   edit: "users.permissions.rights.edit",
   manage: "users.permissions.rights.manage",
-};
+}
 
-export const memberAreaLabelKey = (areaId: string): string =>
-  `users.permissions.areas.${areaId}`;
+/** Where a panel keeps the names of its areas, unless it says otherwise. */
+export const DEFAULT_AREA_LABEL_PREFIX = "users.permissions.areas"
 
-type MemberPermissionsTableProps = {
-  areas: MemberPermissionArea[];
-  value: MemberAreaPermissions;
-  onChange: (value: MemberAreaPermissions) => void;
+export type PermissionAreasTableProps = {
+  areas: PermissionArea[]
+  value: MemberAreaPermissions
+  /** Left out, the table only shows the boxes. */
+  onChange?: (value: MemberAreaPermissions) => void
   /** Administration: every box checked and locked. */
-  disabled?: boolean;
-};
+  disabled?: boolean
+  areaLabelPrefix?: string
+}
 
-export const MemberPermissionsTable = ({
+export const PermissionAreasTable = ({
   areas,
   value,
   onChange,
   disabled = false,
-}: MemberPermissionsTableProps) => {
-  const { t, i18n } = useTranslation();
-  const required = requiredRights(value, areas);
+  areaLabelPrefix = DEFAULT_AREA_LABEL_PREFIX,
+}: PermissionAreasTableProps): ReactElement => {
+  const { t, i18n } = useTranslation()
+  const readOnly = !onChange
+  const required = requiredRights(value, areas)
+  const labelOf = (id: string): string => t(`${areaLabelPrefix}.${id}`)
 
   return (
     <div className="shadow-elevation-card-rest bg-ui-bg-base overflow-x-auto rounded-lg">
@@ -48,17 +57,20 @@ export const MemberPermissionsTable = ({
             <Table.HeaderCell className="text-start">
               {t("users.permissions.area")}
             </Table.HeaderCell>
-            {MEMBER_PERMISSION_COLUMNS.map((column) => (
-              <Table.HeaderCell key={column} className="w-px whitespace-nowrap text-center">
-                {t(MEMBER_RIGHT_LABEL_KEYS[column])}
+            {PERMISSION_AREA_COLUMNS.map((column) => (
+              <Table.HeaderCell
+                key={column}
+                className="w-px whitespace-nowrap text-center"
+              >
+                {t(PERMISSION_RIGHT_LABEL_KEYS[column])}
               </Table.HeaderCell>
             ))}
           </Table.Row>
         </Table.Header>
         <Table.Body>
           {areas.map((area) => {
-            const areaLabel = t(memberAreaLabelKey(area.id));
-            const requiredBy = required.get(area.id)?.requiredBy ?? [];
+            const label = labelOf(area.id)
+            const requiredBy = required.get(area.id)?.requiredBy ?? []
 
             return (
               <Table.Row
@@ -67,9 +79,9 @@ export const MemberPermissionsTable = ({
               >
                 <Table.Cell className="py-2">
                   <Text size="small" leading="compact" weight="plus">
-                    {areaLabel}
+                    {label}
                   </Text>
-                  {requiredBy.length > 0 && !disabled && (
+                  {requiredBy.length > 0 && !disabled && !readOnly && (
                     <Text
                       size="xsmall"
                       className="text-ui-fg-subtle"
@@ -77,15 +89,14 @@ export const MemberPermissionsTable = ({
                     >
                       {t("users.permissions.requiredBy", {
                         areas: formatNameList(
-                          requiredBy.map((id) => t(memberAreaLabelKey(id))),
-                          i18n.language,
-                          "unit",
+                          requiredBy.map(labelOf),
+                          i18n.language
                         ),
                       })}
                     </Text>
                   )}
                 </Table.Cell>
-                {MEMBER_PERMISSION_COLUMNS.map((column) => {
+                {PERMISSION_AREA_COLUMNS.map((column) => {
                   if (!isRightAvailable(area, column)) {
                     return (
                       <Table.Cell key={column} className="text-center">
@@ -93,11 +104,11 @@ export const MemberPermissionsTable = ({
                           –
                         </span>
                       </Table.Cell>
-                    );
+                    )
                   }
 
                   const locked =
-                    disabled || isRightLocked(required, area.id, column);
+                    readOnly || disabled || isRightLocked(required, area.id, column)
 
                   return (
                     <Table.Cell key={column} className="text-center">
@@ -105,29 +116,29 @@ export const MemberPermissionsTable = ({
                         <Checkbox
                           checked={disabled || isRightChecked(value, area.id, column)}
                           disabled={locked}
-                          aria-label={`${areaLabel}: ${t(MEMBER_RIGHT_LABEL_KEYS[column])}`}
+                          aria-label={`${label}: ${t(PERMISSION_RIGHT_LABEL_KEYS[column])}`}
                           data-testid={`member-permissions-row-${area.id}-${column}`}
                           onCheckedChange={(checked) =>
-                            onChange(
-                              toggleMemberRight(
+                            onChange?.(
+                              toggleAreaRight(
                                 value,
                                 areas,
                                 area.id,
                                 column,
-                                checked === true,
-                              ),
+                                checked === true
+                              )
                             )
                           }
                         />
                       </div>
                     </Table.Cell>
-                  );
+                  )
                 })}
               </Table.Row>
-            );
+            )
           })}
         </Table.Body>
       </Table>
     </div>
-  );
-};
+  )
+}

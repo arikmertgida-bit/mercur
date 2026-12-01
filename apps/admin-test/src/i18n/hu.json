@@ -266,7 +266,8 @@
     "columns": {
       "rating": "Értékelés",
       "reference": "Hivatkozás",
-      "customerNote": "Vásárlói megjegyzés"
+      "customerNote": "Vásárlói megjegyzés",
+      "sellerNote": "Válasz"
     }
   },
   "dashboard": {

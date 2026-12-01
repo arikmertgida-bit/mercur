@@ -1,8 +1,10 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query"
 import { Heading } from "@medusajs/ui"
 import { useTranslation } from "react-i18next"
-import { client } from "../../lib/client"
-import { AdminUserMeSchema, type AdminUserMe } from "../../lib/messenger/schemas"
+import {
+  resolveSupportSession,
+  type SupportSession,
+} from "../../lib/messenger/support-identity"
 import { MessengerAdminProvider } from "../../providers/messenger-provider/MessengerAdminProvider"
 import { MessengerAdminInbox } from "./components/MessengerAdminInbox"
 import { MessagesIcon } from "./components/MessagesIcon"
@@ -12,17 +14,17 @@ export const config = {
   translationNs: "messages",
   icon: MessagesIcon,
   rank: 90,
+  permissions: ["messages:edit"],
 }
 
-function useAdminMe(): UseQueryResult<AdminUserMe, Error> {
+export const handle = {
+  permissions: "messages:edit",
+}
+
+function useSupportSession(): UseQueryResult<SupportSession, Error> {
   return useQuery({
-    queryKey: ["admin-me"],
-    queryFn: async (): Promise<AdminUserMe> => {
-      const raw = await client.admin.users.me.query({})
-      const parsed = AdminUserMeSchema.safeParse(raw)
-      if (!parsed.success) throw new Error("Unexpected response shape from /admin/users/me")
-      return parsed.data
-    },
+    queryKey: ["admin-support-session"],
+    queryFn: () => resolveSupportSession(),
     staleTime: 60_000,
     retry: false,
   })
@@ -30,8 +32,8 @@ function useAdminMe(): UseQueryResult<AdminUserMe, Error> {
 
 export default function MessagesPage(): React.JSX.Element {
   const { t } = useTranslation()
-  const { data, isLoading } = useAdminMe()
-  const adminId = data?.user?.id ?? null
+  const { data, isLoading } = useSupportSession()
+  const identity = data?.identity ?? null
 
   return (
     <div className="flex flex-col overflow-hidden px-6 pt-6 pb-0 h-[calc(100vh-57px)]">
@@ -41,9 +43,9 @@ export default function MessagesPage(): React.JSX.Element {
           <div className="flex h-full items-center justify-center text-ui-fg-muted text-sm">
             <div className="w-6 h-6 border-2 border-ui-border-interactive border-t-transparent rounded-full animate-spin" />
           </div>
-        ) : adminId ? (
-          <MessengerAdminProvider adminId={adminId}>
-            <MessengerAdminInbox adminId={adminId} />
+        ) : identity ? (
+          <MessengerAdminProvider identity={identity}>
+            <MessengerAdminInbox adminId={identity.supportId} />
           </MessengerAdminProvider>
         ) : (
           <div className="flex h-full items-center justify-center text-ui-fg-muted text-sm">

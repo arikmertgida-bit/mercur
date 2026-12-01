@@ -266,7 +266,8 @@
     "columns": {
       "rating": "امتیاز",
       "reference": "مرجع",
-      "customerNote": "یادداشت مشتری"
+      "customerNote": "یادداشت مشتری",
+      "sellerNote": "پاسخ"
     }
   },
   "dashboard": {

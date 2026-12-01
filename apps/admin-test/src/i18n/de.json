@@ -266,7 +266,8 @@
     "columns": {
       "rating": "Sternebewertung",
       "reference": "Referenz",
-      "customerNote": "Kundenhinweis"
+      "customerNote": "Kundenhinweis",
+      "sellerNote": "Antwort"
     }
   },
   "dashboard": {

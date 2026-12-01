@@ -3151,7 +3151,80 @@
         "description": "Keine Benutzer entsprechen den aktuellen Filterkriterien."
       }
     },
-    "deleteUserSuccess": "Benutzer {{name}} wurde erfolgreich entfernt."
+    "deleteUserSuccess": "Benutzer {{name}} wurde erfolgreich entfernt.",
+    "selectRole": "Rolle auswählen",
+    "inviteForm": {
+      "validation": {
+        "emailInvalid": "Bitte geben Sie eine gültige E-Mail-Adresse ein",
+        "roleRequired": "Bitte wählen Sie eine Rolle aus"
+      }
+    },
+    "founder": "Gründer",
+    "adminRoles": {
+      "administration": "Verwaltung",
+      "support": "Support-Team",
+      "catalog": "Katalog-Team",
+      "accounting": "Buchhaltung"
+    },
+    "permissions": {
+      "title": "Berechtigungen",
+      "hint": "Wählen Sie aus, was dieses Mitglied sehen und tun darf.",
+      "templateHint": "Die Auswahl einer Rolle füllt die Kästchen unten aus; danach können Sie sie ändern.",
+      "administrationHint": "Die Verwaltung darf alles außer Admin-Benutzer und API-Schlüssel verwalten.",
+      "custom": "Individuell",
+      "area": "Bereich",
+      "rights": {
+        "view": "Darf ansehen",
+        "edit": "Darf bearbeiten",
+        "manage": "Darf löschen"
+      },
+      "areas": {
+        "stores": "Shops",
+        "store_approval": "Freigabe, Sperrung und Schließung von Shops",
+        "store_members": "Shop-Mitglieder",
+        "orders": "Bestellungen",
+        "returns": "Retouren",
+        "refunds": "Erstattungen und Zahlungen",
+        "customers": "Kunden",
+        "products": "Produkte",
+        "catalog": "Kategorien, Kollektionen, Typen und Tags",
+        "requests": "Anfragen der Verkäufer",
+        "inventory": "Lagerbestand",
+        "shipping": "Versand",
+        "price_lists": "Preislisten",
+        "promotions": "Werbeaktionen und Kampagnen",
+        "commissions": "Provision",
+        "payouts": "Auszahlungen und Bankdaten der Shops",
+        "reviews": "Bewertungen",
+        "product_reports": "Produktmeldungen",
+        "wishlists": "Wunschlisten",
+        "messages": "Nachrichten",
+        "regions": "Regionen und Steuern",
+        "reasons": "Rückgabe- und Erstattungsgründe",
+        "dashboard": "Dashboard-Übersicht"
+      },
+      "otherAreas": {
+        "users": "Benutzer",
+        "apiKeys": "API-Schlüssel",
+        "marketplace": "Marktplatz-Einstellungen",
+        "salesChannels": "Vertriebskanäle"
+      },
+      "administrationOnlyItem": "{{area}} (nur Rolle Verwaltung)",
+      "founderOnlyItem": "{{area}} (nur Gründer)",
+      "requiredBy": "Erforderlich für: {{areas}}",
+      "summaryItem": "{{area}}: {{right}}",
+      "requiredItem": "{{area}} – {{right}}",
+      "edit": "Berechtigungen bearbeiten",
+      "editDescription": "Ändern Sie, was {{email}} sehen und tun darf. Änderungen gelten sofort.",
+      "editSuccess": "Die Berechtigungen von {{email}} wurden aktualisiert.",
+      "inviteSuccess": "Einladung für {{email}} wurde erstellt.",
+      "notEditable": "Der Gründer hat immer vollen Zugriff; seine Berechtigungen können nicht geändert werden.",
+      "notFound": "Dieses Mitglied wurde nicht gefunden. Es wurde möglicherweise aus dem Team entfernt.",
+      "validation": {
+        "required": "Wählen Sie mindestens eine Berechtigung aus."
+      },
+      "inviteHint": "Laden Sie einen neuen Benutzer in das Admin-Panel ein."
+    }
   },
   "roles": {
     "domain": "Rollen"
@@ -4280,6 +4353,29 @@
       "invite": {
         "resendSuccess": "Einladung wurde erfolgreich erneut an {{email}} gesendet",
         "deleteSuccess": "Einladung für {{email}} gelöscht"
+      },
+      "permissions": {
+        "view": "Berechtigungen ansehen",
+        "description": "Was {{email}} in diesem Shop sehen und tun kann. Nur der Shop selbst kann das ändern."
+      },
+      "areas": {
+        "orders": "Bestellungen",
+        "returns": "Retouren",
+        "return_reason_requests": "Anfragen zu Rückgabegründen",
+        "refunds": "Erstattungen und Zahlungen",
+        "customers": "Kunden",
+        "products": "Produkte",
+        "catalog": "Kategorien, Kollektionen, Typen und Tags",
+        "inventory": "Lagerbestand",
+        "shipping": "Versand",
+        "price_lists": "Preislisten",
+        "promotions": "Werbeaktionen und Kampagnen",
+        "commissions": "Provision",
+        "payouts": "Auszahlungen und Auszahlungskonto",
+        "reviews": "Bewertungen",
+        "messages": "Nachrichten und Benachrichtigungen",
+        "followers": "Follower",
+        "dashboard": "Dashboard-Übersicht"
       }
     },
     "edit": {
@@ -4431,7 +4527,8 @@
       "title": "Zugriff verweigert",
       "description": "Sie haben keine Berechtigung, auf diese Seite zuzugreifen.",
       "requiredPermission": "Erforderliche Berechtigung: {{permission}}",
-      "action": "Sie haben keine Berechtigung, diesen Vorgang auszuführen."
+      "action": "Sie haben keine Berechtigung, diesen Vorgang auszuführen.",
+      "grantHint": "Diese Berechtigung kann der Gründer der Plattform erteilen."
     },
     "requiredPermissions": {
       "title": "Erforderliche Berechtigungen",

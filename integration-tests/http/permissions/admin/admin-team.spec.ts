@@ -304,8 +304,9 @@ medusaIntegrationTestRunner({
       })
 
       it("gives nothing without a grant, closes unknown routes and drops deleted users", async () => {
-        const plain = await api.post("/admin/invites", { email: EMAIL }, adminHeaders)
-        const accepted = await accept(plain.data.invite.id)
+        const userModule = container.resolve<IUserModuleService>(Modules.USER)
+        const plain = await userModule.createInvites({ email: EMAIL })
+        const accepted = await accept(plain.id)
         userId = accepted.data.user.id
         headers = signFor(userId, "unused")
         await expectChecks([
@@ -321,6 +322,38 @@ medusaIntegrationTestRunner({
         await expectChecks([["get", "/admin/orders", true]])
         await api.delete(`/admin/users/${userId}`, adminHeaders)
         await expectChecks([["get", "/admin/orders", false]])
+      })
+
+      it("invites only with rights; the rightless Medusa invite is closed", async () => {
+        const closed = await failure(
+          api.post("/admin/invites", { email: EMAIL }, adminHeaders)
+        )
+        expect(closed.status).toBe(404)
+        expect((await api.get("/admin/invites", adminHeaders)).data.invites).toEqual([])
+
+        const inviteId = await invite({ role_id: SUPPORT })
+        const resent = await api.post(`/admin/invites/${inviteId}/resend`, {}, adminHeaders)
+        expect(resent.data.invite.id).toBe(inviteId)
+        const grants = await api.get("/admin/admin-grants", adminHeaders)
+        expect(grants.data.grants).toEqual([
+          { user_id: null, invite_id: inviteId, role_id: SUPPORT, permissions: null },
+        ])
+      })
+
+      it("shows a store member's own boxes to whoever may see the members", async () => {
+        const sellerId = seller.seller.id
+        const table = await api.get("/admin/member-permission-areas", adminHeaders)
+        expect(table.data.areas).toHaveLength(17)
+
+        const members = await api.get(`/admin/sellers/${sellerId}/members`, adminHeaders)
+        expect(members.data.seller_members).toEqual([
+          expect.objectContaining({ is_owner: true, custom_permissions: null }),
+        ])
+
+        await join({ role_id: SUPPORT })
+        await expectChecks([["get", "/admin/member-permission-areas", true]])
+        await api.post(`/admin/admin-grants/${userId}`, { role_id: ACCOUNTING }, adminHeaders)
+        await expectChecks([["get", "/admin/member-permission-areas", false]])
       })
 
       it("accepts an invite only for the invited e-mail", async () => {

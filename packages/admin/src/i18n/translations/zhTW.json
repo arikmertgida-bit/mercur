@@ -3151,6 +3151,79 @@
     "status": {
       "active": "使用中",
       "pending": "待處理"
+    },
+    "selectRole": "選擇角色",
+    "inviteForm": {
+      "validation": {
+        "emailInvalid": "請輸入有效的電子郵件",
+        "roleRequired": "請選擇角色"
+      }
+    },
+    "founder": "創辦人",
+    "adminRoles": {
+      "administration": "行政管理",
+      "support": "客服團隊",
+      "catalog": "商品目錄團隊",
+      "accounting": "會計"
+    },
+    "permissions": {
+      "title": "權限",
+      "hint": "勾選此成員可以檢視和操作的內容。",
+      "templateHint": "選擇角色會自動勾選下方的核取方塊，之後可再修改。",
+      "administrationHint": "「行政管理」角色可以執行除管理後台使用者與 API 金鑰以外的所有操作。",
+      "custom": "自訂",
+      "area": "範圍",
+      "rights": {
+        "view": "可檢視",
+        "edit": "可編輯",
+        "manage": "可刪除"
+      },
+      "areas": {
+        "stores": "商店",
+        "store_approval": "商店審核、暫停與關閉",
+        "store_members": "商店成員",
+        "orders": "訂單",
+        "returns": "退貨",
+        "refunds": "退款與付款",
+        "customers": "顧客",
+        "products": "商品",
+        "catalog": "分類、系列、類型和標籤",
+        "requests": "賣家申請",
+        "inventory": "庫存",
+        "shipping": "配送",
+        "price_lists": "價格清單",
+        "promotions": "促銷與活動",
+        "commissions": "佣金",
+        "payouts": "撥款與商店銀行資料",
+        "reviews": "評價",
+        "product_reports": "商品檢舉",
+        "wishlists": "願望清單",
+        "messages": "訊息",
+        "regions": "區域與稅金",
+        "reasons": "退貨與退款原因",
+        "dashboard": "儀表板總覽"
+      },
+      "otherAreas": {
+        "users": "使用者",
+        "apiKeys": "API 金鑰",
+        "marketplace": "市集設定",
+        "salesChannels": "銷售管道"
+      },
+      "administrationOnlyItem": "{{area}}（僅限「行政管理」角色）",
+      "founderOnlyItem": "{{area}}（僅限創辦人）",
+      "requiredBy": "{{areas}} 需要此項",
+      "summaryItem": "{{area}}：{{right}}",
+      "requiredItem": "{{area}} – {{right}}",
+      "edit": "編輯權限",
+      "editDescription": "變更 {{email}} 可以檢視和操作的內容。變更會立即生效。",
+      "editSuccess": "已更新 {{email}} 的權限。",
+      "inviteSuccess": "已為 {{email}} 建立邀請。",
+      "notEditable": "創辦人一律擁有完整權限，其權限無法變更。",
+      "notFound": "找不到此成員，可能已被移出團隊。",
+      "validation": {
+        "required": "請至少選擇一項權限。"
+      },
+      "inviteHint": "邀請新使用者加入管理後台。"
     }
   },
   "roles": {
@@ -4280,6 +4353,29 @@
       "invite": {
         "resendSuccess": "邀請已成功重新傳送至 {{email}}",
         "deleteSuccess": "已刪除對 {{email}} 的邀請"
+      },
+      "permissions": {
+        "view": "檢視權限",
+        "description": "{{email}} 在此商店中可以檢視與執行的操作。只有商店本身可以變更。"
+      },
+      "areas": {
+        "orders": "訂單",
+        "returns": "退貨",
+        "return_reason_requests": "退貨原因申請",
+        "refunds": "退款與付款",
+        "customers": "顧客",
+        "products": "商品",
+        "catalog": "分類、系列、類型和標籤",
+        "inventory": "庫存",
+        "shipping": "配送",
+        "price_lists": "價格清單",
+        "promotions": "促銷與活動",
+        "commissions": "佣金",
+        "payouts": "撥款與撥款帳戶",
+        "reviews": "評價",
+        "messages": "訊息與通知",
+        "followers": "追蹤者",
+        "dashboard": "儀表板總覽"
       }
     },
     "edit": {
@@ -4431,7 +4527,8 @@
       "title": "拒絕存取",
       "description": "您沒有存取此頁面的權限。",
       "requiredPermission": "所需權限：{{permission}}",
-      "action": "您沒有執行此操作的權限。"
+      "action": "您沒有執行此操作的權限。",
+      "grantHint": "平台創辦人可以授予此權限。"
     },
     "requiredPermissions": {
       "title": "所需權限",

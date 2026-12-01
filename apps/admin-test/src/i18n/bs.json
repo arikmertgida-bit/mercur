@@ -266,7 +266,8 @@
     "columns": {
       "rating": "Ocjena",
       "reference": "Referenca",
-      "customerNote": "Napomena kupca"
+      "customerNote": "Napomena kupca",
+      "sellerNote": "Odgovor"
     }
   },
   "dashboard": {

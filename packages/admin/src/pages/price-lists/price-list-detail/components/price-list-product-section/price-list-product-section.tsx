@@ -120,11 +120,13 @@ export const PriceListProductSection = ({
               actions: [
                 {
                   label: t("priceLists.products.actions.addProducts"),
+                  permission: "price_lists:edit",
                   to: "products/add",
                   icon: <Plus />,
                 },
                 {
                   label: t("priceLists.products.actions.editPrices"),
+                  permission: "price_lists:edit",
                   to: "products/edit",
                   icon: <PencilSquare />,
                   disabled: count === 0,

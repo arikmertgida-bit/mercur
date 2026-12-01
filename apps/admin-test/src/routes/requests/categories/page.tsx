@@ -8,9 +8,11 @@ export const config: RouteConfig = {
   label: "categories.navLabel",
   translationNs: "requests",
   nested: "/requests",
+  permissions: ["requests:view"],
 };
 
 export const handle = {
+  permissions: "requests:view",
   breadcrumb: () => i18n.t("requests.categories.navLabel"),
 };
 

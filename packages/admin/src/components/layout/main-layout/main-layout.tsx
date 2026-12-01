@@ -45,6 +45,7 @@ import menuItemsModule from "virtual:mercur/menu-items";
 import {
   applyNavOverrides,
   groupNavItems,
+  keepReachableNavItems,
   type NavItemGroup,
   useExtension,
   usePermissions,
@@ -124,17 +125,15 @@ const useSidebarRoutes = () => {
 
   const customMenuItems = getMenuItemsByType(visibleMenuItems, "main");
 
-  const routesWithNested = applyNavOverrides(
-    coreRoutes.map(toCoreNavItem),
-    navOverrides,
-  )
-    .filter(canReach)
-    .map((route) => ({
-      ...route,
-      items: addNestedItems(route.to, visibleMenuItems, route.items)?.filter(
-        canReach,
-      ),
-    }));
+  const routesWithNested = keepReachableNavItems(
+    applyNavOverrides(coreRoutes.map(toCoreNavItem), navOverrides).map(
+      (route) => ({
+        ...route,
+        items: addNestedItems(route.to, visibleMenuItems, route.items),
+      }),
+    ),
+    canReach,
+  );
 
   const toNavItem = (item: (typeof customMenuItems)[number]) => ({
     label: item.label,
@@ -171,7 +170,7 @@ const useSidebarRoutes = () => {
       ...pinnedCustomRoutes,
       ...routesWithNested.map((route) => ({
         ...route,
-        group: groupById.get(route.id),
+        group: groupById.get(navId(route.to)),
       })),
       ...trailingCustomRoutes,
     ],

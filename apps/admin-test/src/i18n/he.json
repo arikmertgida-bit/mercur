@@ -266,7 +266,8 @@
     "columns": {
       "rating": "דירוג",
       "reference": "מזהה יחוס",
-      "customerNote": "הערת לקוח"
+      "customerNote": "הערת לקוח",
+      "sellerNote": "תגובה"
     }
   },
   "dashboard": {

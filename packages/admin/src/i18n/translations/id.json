@@ -3151,6 +3151,79 @@
     "status": {
       "active": "Aktif",
       "pending": "Tertunda"
+    },
+    "selectRole": "Pilih peran",
+    "inviteForm": {
+      "validation": {
+        "emailInvalid": "Silakan masukkan email yang valid",
+        "roleRequired": "Silakan pilih peran"
+      }
+    },
+    "founder": "Pendiri",
+    "adminRoles": {
+      "administration": "Administrasi",
+      "support": "Tim Dukungan",
+      "catalog": "Tim Katalog",
+      "accounting": "Akuntansi"
+    },
+    "permissions": {
+      "title": "Izin",
+      "hint": "Centang apa yang dapat dilihat dan dilakukan anggota ini.",
+      "templateHint": "Memilih peran akan mengisi kotak di bawah; setelah itu Anda dapat mengubahnya.",
+      "administrationHint": "Administrasi dapat melakukan semuanya kecuali mengelola pengguna admin dan kunci API.",
+      "custom": "Kustom",
+      "area": "Area",
+      "rights": {
+        "view": "Dapat melihat",
+        "edit": "Dapat mengedit",
+        "manage": "Dapat menghapus"
+      },
+      "areas": {
+        "stores": "Toko",
+        "store_approval": "Persetujuan, penangguhan, dan penutupan toko",
+        "store_members": "Anggota toko",
+        "orders": "Pesanan",
+        "returns": "Retur",
+        "refunds": "Pengembalian dana dan pembayaran",
+        "customers": "Pelanggan",
+        "products": "Produk",
+        "catalog": "Kategori, koleksi, tipe, dan tag",
+        "requests": "Permintaan penjual",
+        "inventory": "Stok",
+        "shipping": "Pengiriman",
+        "price_lists": "Daftar harga",
+        "promotions": "Promosi dan kampanye",
+        "commissions": "Komisi",
+        "payouts": "Pencairan dana dan data bank toko",
+        "reviews": "Ulasan",
+        "product_reports": "Laporan produk",
+        "wishlists": "Daftar keinginan",
+        "messages": "Pesan",
+        "regions": "Wilayah dan pajak",
+        "reasons": "Alasan pengembalian barang dan dana",
+        "dashboard": "Ringkasan dasbor"
+      },
+      "otherAreas": {
+        "users": "Pengguna",
+        "apiKeys": "Kunci API",
+        "marketplace": "Pengaturan marketplace",
+        "salesChannels": "Saluran penjualan"
+      },
+      "administrationOnlyItem": "{{area}} (hanya peran Administrasi)",
+      "founderOnlyItem": "{{area}} (hanya pendiri)",
+      "requiredBy": "Diperlukan untuk: {{areas}}",
+      "summaryItem": "{{area}}: {{right}}",
+      "requiredItem": "{{area}} – {{right}}",
+      "edit": "Edit izin",
+      "editDescription": "Ubah apa yang dapat dilihat dan dilakukan {{email}}. Perubahan langsung berlaku.",
+      "editSuccess": "Izin {{email}} telah diperbarui.",
+      "inviteSuccess": "Undangan untuk {{email}} telah dibuat.",
+      "notEditable": "Pendiri selalu memiliki akses penuh; izinnya tidak dapat diubah.",
+      "notFound": "Anggota ini tidak ditemukan. Mungkin sudah dihapus dari tim.",
+      "validation": {
+        "required": "Pilih setidaknya satu izin."
+      },
+      "inviteHint": "Undang pengguna baru ke panel admin."
     }
   },
   "roles": {
@@ -4280,6 +4353,29 @@
       "invite": {
         "resendSuccess": "Undangan berhasil dikirim ulang ke {{email}}",
         "deleteSuccess": "Undangan untuk {{email}} dihapus"
+      },
+      "permissions": {
+        "view": "Lihat izin",
+        "description": "Apa yang dapat dilihat dan dilakukan {{email}} di toko ini. Hanya toko yang dapat mengubahnya."
+      },
+      "areas": {
+        "orders": "Pesanan",
+        "returns": "Retur",
+        "return_reason_requests": "Permintaan alasan retur",
+        "refunds": "Pengembalian dana dan pembayaran",
+        "customers": "Pelanggan",
+        "products": "Produk",
+        "catalog": "Kategori, koleksi, tipe, dan tag",
+        "inventory": "Stok",
+        "shipping": "Pengiriman",
+        "price_lists": "Daftar harga",
+        "promotions": "Promosi dan kampanye",
+        "commissions": "Komisi",
+        "payouts": "Pencairan dana dan akun pencairan",
+        "reviews": "Ulasan",
+        "messages": "Pesan dan notifikasi",
+        "followers": "Pengikut",
+        "dashboard": "Ringkasan dasbor"
       }
     },
     "edit": {
@@ -4431,7 +4527,8 @@
       "title": "Akses ditolak",
       "description": "Anda tidak memiliki izin untuk mengakses halaman ini.",
       "requiredPermission": "Izin yang diperlukan: {{permission}}",
-      "action": "Anda tidak memiliki izin untuk melakukan tindakan ini."
+      "action": "Anda tidak memiliki izin untuk melakukan tindakan ini.",
+      "grantHint": "Pendiri platform dapat memberikan izin ini."
     },
     "requiredPermissions": {
       "title": "Izin yang diperlukan",

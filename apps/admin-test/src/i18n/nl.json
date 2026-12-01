@@ -266,7 +266,8 @@
     "columns": {
       "rating": "Beoordeling",
       "reference": "Onderwerp",
-      "customerNote": "Klantnotitie"
+      "customerNote": "Klantnotitie",
+      "sellerNote": "Antwoord"
     }
   },
   "dashboard": {

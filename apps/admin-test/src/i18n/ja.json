@@ -266,7 +266,8 @@
     "columns": {
       "rating": "評価",
       "reference": "レビュー対象",
-      "customerNote": "顧客メモ"
+      "customerNote": "顧客メモ",
+      "sellerNote": "返信"
     }
   },
   "dashboard": {

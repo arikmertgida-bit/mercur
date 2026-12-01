@@ -6,7 +6,7 @@ import { ReactNode } from "react"
 import { FormProvider, useForm, useWatch } from "react-hook-form"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import type { MemberPermissionAreas } from "../../../../../hooks/api"
+import type { PermissionAreas } from "@mercurjs/dashboard-shared"
 import {
   MemberPermissionsFields,
   type MemberPermissionsFormValues,
@@ -17,7 +17,7 @@ vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string): string => key, i18n: { language: "tr" } }),
 }))
 
-const DATA: MemberPermissionAreas = {
+const DATA: PermissionAreas = {
   areas: [
     { id: "orders", max_right: "manage", requires: [] },
     { id: "returns", max_right: "manage", requires: [{ from: "view", area: "orders", right: "view" }] },

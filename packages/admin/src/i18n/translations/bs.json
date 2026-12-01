@@ -3187,6 +3187,79 @@
     "status": {
       "active": "Aktivno",
       "pending": "Na čekanju"
+    },
+    "selectRole": "Odaberite ulogu",
+    "inviteForm": {
+      "validation": {
+        "emailInvalid": "Unesite ispravan email",
+        "roleRequired": "Odaberite ulogu"
+      }
+    },
+    "founder": "Osnivač",
+    "adminRoles": {
+      "administration": "Administracija",
+      "support": "Tim podrške",
+      "catalog": "Tim za katalog",
+      "accounting": "Računovodstvo"
+    },
+    "permissions": {
+      "title": "Ovlaštenja",
+      "hint": "Označite šta ovaj član može vidjeti i raditi.",
+      "templateHint": "Odabir uloge popunjava polja ispod; zatim ih možete promijeniti.",
+      "administrationHint": "Administracija može sve osim upravljanja administratorskim korisnicima i API ključevima.",
+      "custom": "Prilagođeno",
+      "area": "Oblast",
+      "rights": {
+        "view": "Može vidjeti",
+        "edit": "Može uređivati",
+        "manage": "Može brisati"
+      },
+      "areas": {
+        "stores": "Prodavnice",
+        "store_approval": "Odobravanje, suspenzija i zatvaranje prodavnica",
+        "store_members": "Članovi prodavnice",
+        "orders": "Narudžbe",
+        "returns": "Povrati",
+        "refunds": "Povrati novca i plaćanja",
+        "customers": "Kupci",
+        "products": "Proizvodi",
+        "catalog": "Kategorije, kolekcije, tipovi i oznake",
+        "requests": "Zahtjevi prodavača",
+        "inventory": "Zalihe",
+        "shipping": "Dostava",
+        "price_lists": "Cjenovni popisi",
+        "promotions": "Promocije i kampanje",
+        "commissions": "Provizija",
+        "payouts": "Isplate i bankovni podaci prodavnice",
+        "reviews": "Recenzije",
+        "product_reports": "Prijave proizvoda",
+        "wishlists": "Liste želja",
+        "messages": "Poruke",
+        "regions": "Regije i porezi",
+        "reasons": "Razlozi povrata i povrata novca",
+        "dashboard": "Sažetak kontrolne table"
+      },
+      "otherAreas": {
+        "users": "Korisnici",
+        "apiKeys": "API ključevi",
+        "marketplace": "Postavke tržišta",
+        "salesChannels": "Prodajni kanali"
+      },
+      "administrationOnlyItem": "{{area}} (samo uloga Administracija)",
+      "founderOnlyItem": "{{area}} (samo osnivač)",
+      "requiredBy": "Potrebno za: {{areas}}",
+      "summaryItem": "{{area}}: {{right}}",
+      "requiredItem": "{{area}} – {{right}}",
+      "edit": "Uredi ovlaštenja",
+      "editDescription": "Promijenite šta {{email}} može vidjeti i raditi. Promjene važe odmah.",
+      "editSuccess": "Ovlaštenja za {{email}} su ažurirana.",
+      "inviteSuccess": "Pozivnica za {{email}} je kreirana.",
+      "notEditable": "Osnivač uvijek ima potpun pristup; njegove dozvole se ne mogu mijenjati.",
+      "notFound": "Ovaj član nije pronađen. Možda je uklonjen iz tima.",
+      "validation": {
+        "required": "Odaberite barem jedno ovlaštenje."
+      },
+      "inviteHint": "Pozovite novog korisnika u administratorski panel."
     }
   },
   "roles": {
@@ -4332,6 +4405,29 @@
       "invite": {
         "resendSuccess": "Pozivnica je uspješno ponovo poslana na {{email}}",
         "deleteSuccess": "Pozivnica za {{email}} je obrisana"
+      },
+      "permissions": {
+        "view": "Prikaži dozvole",
+        "description": "Šta {{email}} može vidjeti i raditi u ovoj prodavnici. To može promijeniti samo prodavnica."
+      },
+      "areas": {
+        "orders": "Narudžbe",
+        "returns": "Povrati",
+        "return_reason_requests": "Zahtjevi za razloge povrata",
+        "refunds": "Povrati novca i plaćanja",
+        "customers": "Kupci",
+        "products": "Proizvodi",
+        "catalog": "Kategorije, kolekcije, tipovi i oznake",
+        "inventory": "Zalihe",
+        "shipping": "Dostava",
+        "price_lists": "Cjenovni popisi",
+        "promotions": "Promocije i kampanje",
+        "commissions": "Provizija",
+        "payouts": "Isplate i račun za isplate",
+        "reviews": "Recenzije",
+        "messages": "Poruke i obavještenja",
+        "followers": "Pratioci",
+        "dashboard": "Sažetak kontrolne table"
       }
     },
     "edit": {
@@ -4483,7 +4579,8 @@
       "title": "Pristup odbijen",
       "description": "Nemate dozvolu za pristup ovoj stranici.",
       "requiredPermission": "Potrebna dozvola: {{permission}}",
-      "action": "Nemate dozvolu za izvršavanje ove radnje."
+      "action": "Nemate dozvolu za izvršavanje ove radnje.",
+      "grantHint": "Ovu dozvolu može dati osnivač platforme."
     },
     "requiredPermissions": {
       "title": "Potrebne dozvole",

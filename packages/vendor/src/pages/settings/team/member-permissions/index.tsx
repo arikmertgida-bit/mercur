@@ -1,11 +1,9 @@
 import { Button, Heading, Text } from "@medusajs/ui";
-import { useRequiredParam } from "@mercurjs/dashboard-shared";
+import { isolateLtr, useRequiredParam } from "@mercurjs/dashboard-shared";
 import { useTranslation } from "react-i18next";
 
 import { RouteDrawer } from "@components/modals";
 import { useMe, useMemberPermissionAreas, useSellerMembers } from "@hooks/api";
-
-import { isolateLtr } from "../common/member-permissions";
 
 import { EditMemberPermissionsForm } from "./_components/edit-member-permissions-form";
 

@@ -3151,7 +3151,80 @@
         "description": "現在のフィルター条件に一致するユーザーがありません。"
       }
     },
-    "deleteUserSuccess": "ユーザー {{name}} を削除しました。"
+    "deleteUserSuccess": "ユーザー {{name}} を削除しました。",
+    "selectRole": "ロールを選択",
+    "inviteForm": {
+      "validation": {
+        "emailInvalid": "有効なメールアドレスを入力してください",
+        "roleRequired": "ロールを選択してください"
+      }
+    },
+    "founder": "創業者",
+    "adminRoles": {
+      "administration": "管理",
+      "support": "サポートチーム",
+      "catalog": "カタログチーム",
+      "accounting": "経理"
+    },
+    "permissions": {
+      "title": "権限",
+      "hint": "このメンバーが閲覧・操作できる内容を選択してください。",
+      "templateHint": "役割を選ぶと下のチェックボックスが入力されます。その後変更できます。",
+      "administrationHint": "「管理」は、管理ユーザーとAPIキーの管理を除くすべての操作ができます。",
+      "custom": "カスタム",
+      "area": "項目",
+      "rights": {
+        "view": "閲覧可",
+        "edit": "編集可",
+        "manage": "削除可"
+      },
+      "areas": {
+        "stores": "ストア",
+        "store_approval": "ストアの承認・停止・閉鎖",
+        "store_members": "ストアのメンバー",
+        "orders": "注文",
+        "returns": "返品",
+        "refunds": "返金と支払い",
+        "customers": "顧客",
+        "products": "商品",
+        "catalog": "カテゴリ・コレクション・タイプ・タグ",
+        "requests": "出品者のリクエスト",
+        "inventory": "在庫",
+        "shipping": "配送",
+        "price_lists": "価格リスト",
+        "promotions": "プロモーションとキャンペーン",
+        "commissions": "手数料",
+        "payouts": "振込とストアの銀行情報",
+        "reviews": "レビュー",
+        "product_reports": "商品の通報",
+        "wishlists": "ウィッシュリスト",
+        "messages": "メッセージ",
+        "regions": "地域と税金",
+        "reasons": "返品・返金の理由",
+        "dashboard": "ダッシュボード概要"
+      },
+      "otherAreas": {
+        "users": "ユーザー",
+        "apiKeys": "APIキー",
+        "marketplace": "マーケットプレイス設定",
+        "salesChannels": "販売チャネル"
+      },
+      "administrationOnlyItem": "{{area}}（「管理」ロールのみ）",
+      "founderOnlyItem": "{{area}}（創業者のみ）",
+      "requiredBy": "{{areas}} に必要です",
+      "summaryItem": "{{area}}：{{right}}",
+      "requiredItem": "{{area}} – {{right}}",
+      "edit": "権限を編集",
+      "editDescription": "{{email}} が閲覧・操作できる内容を変更します。変更はすぐに反映されます。",
+      "editSuccess": "{{email}} の権限を更新しました。",
+      "inviteSuccess": "{{email}} への招待を作成しました。",
+      "notEditable": "創業者は常にすべての権限を持ち、その権限は変更できません。",
+      "notFound": "このメンバーが見つかりません。チームから削除された可能性があります。",
+      "validation": {
+        "required": "権限を1つ以上選択してください。"
+      },
+      "inviteHint": "管理画面に新しいユーザーを招待します。"
+    }
   },
   "roles": {
     "domain": "役割"
@@ -4280,6 +4353,29 @@
       "invite": {
         "resendSuccess": "{{email}} に招待を再送信しました",
         "deleteSuccess": "{{email}} への招待を削除しました"
+      },
+      "permissions": {
+        "view": "権限を表示",
+        "description": "{{email}} がこのストアで閲覧・操作できる内容です。変更できるのはストアだけです。"
+      },
+      "areas": {
+        "orders": "注文",
+        "returns": "返品",
+        "return_reason_requests": "返品理由のリクエスト",
+        "refunds": "返金と支払い",
+        "customers": "顧客",
+        "products": "商品",
+        "catalog": "カテゴリ・コレクション・タイプ・タグ",
+        "inventory": "在庫",
+        "shipping": "配送",
+        "price_lists": "価格リスト",
+        "promotions": "プロモーションとキャンペーン",
+        "commissions": "手数料",
+        "payouts": "振込と振込口座",
+        "reviews": "レビュー",
+        "messages": "メッセージと通知",
+        "followers": "フォロワー",
+        "dashboard": "ダッシュボード概要"
       }
     },
     "edit": {
@@ -4431,7 +4527,8 @@
       "title": "アクセスが拒否されました",
       "description": "このページにアクセスする権限がありません。",
       "requiredPermission": "必要な権限：{{permission}}",
-      "action": "この操作を実行する権限がありません。"
+      "action": "この操作を実行する権限がありません。",
+      "grantHint": "この権限は、プラットフォームの創業者が付与できます。"
     },
     "requiredPermissions": {
       "title": "必要な権限",

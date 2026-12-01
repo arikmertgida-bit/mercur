@@ -58,6 +58,7 @@ export const adminMembersQueryConfig = {
         "id",
         "is_owner",
         "role_id",
+        "custom_permissions",
         "member.*",
         "created_at",
       ])

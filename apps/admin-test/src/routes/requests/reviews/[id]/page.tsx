@@ -15,6 +15,7 @@ import {
   ImageLightbox,
   SingleColumnPageSkeleton,
   SingleColumnPage,
+  useCan,
   useRequiredParam,
 } from "@mercurjs/dashboard-shared";
 
@@ -24,6 +25,7 @@ import {
 } from "../../../../hooks/api/review-reports";
 
 export const handle = {
+  permissions: "reviews:view",
   breadcrumb: () => i18n.t("requests.reviews.navLabel"),
 };
 
@@ -46,6 +48,7 @@ const AdminReviewReportDetailPage = () => {
   const id = useRequiredParam("id");
   const { t } = useTranslation();
   const dialog = usePrompt();
+  const canResolve = useCan("reviews", "edit");
 
   const { report, isLoading, isError, error } = useReviewReport(id);
   const { mutateAsync: resolve, isPending } = useResolveReviewReport(id);
@@ -55,12 +58,12 @@ const AdminReviewReportDetailPage = () => {
   );
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
-  if (isLoading || !report) {
-    return <SingleColumnPageSkeleton sections={3} />;
-  }
-
   if (isError) {
     throw error;
+  }
+
+  if (isLoading || !report) {
+    return <SingleColumnPageSkeleton sections={3} />;
   }
 
   const handleDelete = async () => {
@@ -169,7 +172,7 @@ const AdminReviewReportDetailPage = () => {
         </Container>
       )}
 
-      {report.status === "pending" && (
+      {report.status === "pending" && canResolve && (
         <Container className="divide-y p-0">
           <div className="flex items-center justify-between px-6 py-4">
             <Heading level="h2">{t("requests.reviews.detail.resolveHeading")}</Heading>

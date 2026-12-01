@@ -3187,7 +3187,80 @@
         "description": "Aucun utilisateur ne correspond aux critères de filtre actuels."
       }
     },
-    "deleteUserSuccess": "L'utilisateur {{name}} a été supprimé avec succès."
+    "deleteUserSuccess": "L'utilisateur {{name}} a été supprimé avec succès.",
+    "selectRole": "Sélectionner un rôle",
+    "inviteForm": {
+      "validation": {
+        "emailInvalid": "Veuillez saisir un e-mail valide",
+        "roleRequired": "Veuillez sélectionner un rôle"
+      }
+    },
+    "founder": "Fondateur",
+    "adminRoles": {
+      "administration": "Administration",
+      "support": "Équipe support",
+      "catalog": "Équipe catalogue",
+      "accounting": "Comptabilité"
+    },
+    "permissions": {
+      "title": "Autorisations",
+      "hint": "Cochez ce que ce membre peut voir et faire.",
+      "templateHint": "Choisir un rôle remplit les cases ci-dessous ; vous pouvez ensuite les modifier.",
+      "administrationHint": "L'Administration peut tout faire, sauf gérer les utilisateurs admin et les clés API.",
+      "custom": "Personnalisé",
+      "area": "Domaine",
+      "rights": {
+        "view": "Peut voir",
+        "edit": "Peut modifier",
+        "manage": "Peut supprimer"
+      },
+      "areas": {
+        "stores": "Boutiques",
+        "store_approval": "Approbation, suspension et fermeture des boutiques",
+        "store_members": "Membres de la boutique",
+        "orders": "Commandes",
+        "returns": "Retours",
+        "refunds": "Remboursements et paiements",
+        "customers": "Clients",
+        "products": "Produits",
+        "catalog": "Catégories, collections, types et tags",
+        "requests": "Demandes des vendeurs",
+        "inventory": "Stock",
+        "shipping": "Livraison",
+        "price_lists": "Listes de prix",
+        "promotions": "Promotions et campagnes",
+        "commissions": "Commission",
+        "payouts": "Versements et coordonnées bancaires de la boutique",
+        "reviews": "Avis",
+        "product_reports": "Signalements de produits",
+        "wishlists": "Listes de souhaits",
+        "messages": "Messages",
+        "regions": "Régions et taxes",
+        "reasons": "Motifs de retour et de remboursement",
+        "dashboard": "Résumé du tableau de bord"
+      },
+      "otherAreas": {
+        "users": "Utilisateurs",
+        "apiKeys": "Clés API",
+        "marketplace": "Paramètres du marketplace",
+        "salesChannels": "Canaux de vente"
+      },
+      "administrationOnlyItem": "{{area}} (rôle Administration uniquement)",
+      "founderOnlyItem": "{{area}} (fondateur uniquement)",
+      "requiredBy": "Nécessaire pour : {{areas}}",
+      "summaryItem": "{{area}} : {{right}}",
+      "requiredItem": "{{area}} – {{right}}",
+      "edit": "Modifier les autorisations",
+      "editDescription": "Modifiez ce que {{email}} peut voir et faire. Les changements s'appliquent immédiatement.",
+      "editSuccess": "Les autorisations de {{email}} ont été mises à jour.",
+      "inviteSuccess": "Invitation créée pour {{email}}.",
+      "notEditable": "Le fondateur a toujours un accès complet ; ses autorisations ne peuvent pas être modifiées.",
+      "notFound": "Ce membre est introuvable. Il a peut-être été retiré de l'équipe.",
+      "validation": {
+        "required": "Sélectionnez au moins une autorisation."
+      },
+      "inviteHint": "Invitez un nouvel utilisateur dans le panneau d'administration."
+    }
   },
   "roles": {
     "domain": "Rôles"
@@ -4332,6 +4405,29 @@
       "invite": {
         "resendSuccess": "L'invitation a été renvoyée avec succès à {{email}}",
         "deleteSuccess": "Invitation pour {{email}} supprimée"
+      },
+      "permissions": {
+        "view": "Voir les autorisations",
+        "description": "Ce que {{email}} peut voir et faire dans cette boutique. Seule la boutique peut le modifier."
+      },
+      "areas": {
+        "orders": "Commandes",
+        "returns": "Retours",
+        "return_reason_requests": "Demandes de motifs de retour",
+        "refunds": "Remboursements et paiements",
+        "customers": "Clients",
+        "products": "Produits",
+        "catalog": "Catégories, collections, types et tags",
+        "inventory": "Stock",
+        "shipping": "Livraison",
+        "price_lists": "Listes de prix",
+        "promotions": "Promotions et campagnes",
+        "commissions": "Commission",
+        "payouts": "Versements et compte de versement",
+        "reviews": "Avis",
+        "messages": "Messages et notifications",
+        "followers": "Abonnés",
+        "dashboard": "Résumé du tableau de bord"
       }
     },
     "edit": {
@@ -4483,7 +4579,8 @@
       "title": "Accès refusé",
       "description": "Vous n'avez pas l'autorisation d'accéder à cette page.",
       "requiredPermission": "Autorisation requise : {{permission}}",
-      "action": "Vous n'avez pas l'autorisation d'effectuer cette action."
+      "action": "Vous n'avez pas l'autorisation d'effectuer cette action.",
+      "grantHint": "Le fondateur de la plateforme peut accorder cette autorisation."
     },
     "requiredPermissions": {
       "title": "Autorisations requises",

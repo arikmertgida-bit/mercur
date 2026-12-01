@@ -171,7 +171,9 @@ const Root = ({ children }: { children?: ReactNode }) => {
         <WidgetZone id="stores.detail.side" data={seller}>
           <StoreAddressSection seller={seller} />
           <StoreCompanyDetailsSection seller={seller} />
-          <StorePaymentDetailsSection seller={seller} />
+          {can("sellers.payment_details") && (
+            <StorePaymentDetailsSection seller={seller} />
+          )}
         </WidgetZone>
       </TwoColumnPage.Sidebar>
     </TwoColumnPage>

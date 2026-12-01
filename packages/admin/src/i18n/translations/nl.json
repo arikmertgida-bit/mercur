@@ -3151,6 +3151,79 @@
     "status": {
       "active": "Actief",
       "pending": "In behandeling"
+    },
+    "selectRole": "Selecteer een rol",
+    "inviteForm": {
+      "validation": {
+        "emailInvalid": "Voer een geldig e-mailadres in",
+        "roleRequired": "Selecteer een rol"
+      }
+    },
+    "founder": "Oprichter",
+    "adminRoles": {
+      "administration": "Beheer",
+      "support": "Ondersteuningsteam",
+      "catalog": "Catalogusteam",
+      "accounting": "Boekhouding"
+    },
+    "permissions": {
+      "title": "Rechten",
+      "hint": "Vink aan wat dit lid mag zien en doen.",
+      "templateHint": "Een rol kiezen vult de vakjes hieronder in; daarna kunt u ze wijzigen.",
+      "administrationHint": "Beheer kan alles behalve adminaccounts en API-sleutels beheren.",
+      "custom": "Aangepast",
+      "area": "Onderdeel",
+      "rights": {
+        "view": "Mag bekijken",
+        "edit": "Mag bewerken",
+        "manage": "Mag verwijderen"
+      },
+      "areas": {
+        "stores": "Winkels",
+        "store_approval": "Winkels goedkeuren, opschorten en sluiten",
+        "store_members": "Winkelleden",
+        "orders": "Bestellingen",
+        "returns": "Retouren",
+        "refunds": "Terugbetalingen en betalingen",
+        "customers": "Klanten",
+        "products": "Producten",
+        "catalog": "Categorieën, collecties, typen en tags",
+        "requests": "Aanvragen van verkopers",
+        "inventory": "Voorraad",
+        "shipping": "Verzending",
+        "price_lists": "Prijslijsten",
+        "promotions": "Promoties en campagnes",
+        "commissions": "Commissie",
+        "payouts": "Uitbetalingen en bankgegevens van de winkel",
+        "reviews": "Beoordelingen",
+        "product_reports": "Productmeldingen",
+        "wishlists": "Verlanglijstjes",
+        "messages": "Berichten",
+        "regions": "Regio's en belastingen",
+        "reasons": "Redenen voor retour en terugbetaling",
+        "dashboard": "Dashboardoverzicht"
+      },
+      "otherAreas": {
+        "users": "Gebruikers",
+        "apiKeys": "API-sleutels",
+        "marketplace": "Marketplace-instellingen",
+        "salesChannels": "Verkoopkanalen"
+      },
+      "administrationOnlyItem": "{{area}} (alleen rol Beheer)",
+      "founderOnlyItem": "{{area}} (alleen oprichter)",
+      "requiredBy": "Nodig voor: {{areas}}",
+      "summaryItem": "{{area}}: {{right}}",
+      "requiredItem": "{{area}} – {{right}}",
+      "edit": "Rechten bewerken",
+      "editDescription": "Wijzig wat {{email}} mag zien en doen. Wijzigingen gelden direct.",
+      "editSuccess": "De rechten van {{email}} zijn bijgewerkt.",
+      "inviteSuccess": "Uitnodiging voor {{email}} aangemaakt.",
+      "notEditable": "De oprichter heeft altijd volledige toegang; deze rechten kunnen niet worden gewijzigd.",
+      "notFound": "Dit lid is niet gevonden. Mogelijk is het uit het team verwijderd.",
+      "validation": {
+        "required": "Selecteer minstens één recht."
+      },
+      "inviteHint": "Nodig een nieuwe gebruiker uit voor het adminpaneel."
     }
   },
   "roles": {
@@ -4280,6 +4353,29 @@
       "invite": {
         "resendSuccess": "Uitnodiging is succesvol opnieuw verzonden naar {{email}}",
         "deleteSuccess": "Uitnodiging voor {{email}} verwijderd"
+      },
+      "permissions": {
+        "view": "Rechten bekijken",
+        "description": "Wat {{email}} in deze winkel kan zien en doen. Alleen de winkel kan dit wijzigen."
+      },
+      "areas": {
+        "orders": "Bestellingen",
+        "returns": "Retouren",
+        "return_reason_requests": "Verzoeken om retourredenen",
+        "refunds": "Terugbetalingen en betalingen",
+        "customers": "Klanten",
+        "products": "Producten",
+        "catalog": "Categorieën, collecties, typen en tags",
+        "inventory": "Voorraad",
+        "shipping": "Verzending",
+        "price_lists": "Prijslijsten",
+        "promotions": "Promoties en campagnes",
+        "commissions": "Commissie",
+        "payouts": "Uitbetalingen en uitbetalingsrekening",
+        "reviews": "Beoordelingen",
+        "messages": "Berichten en meldingen",
+        "followers": "Volgers",
+        "dashboard": "Dashboardoverzicht"
       }
     },
     "edit": {
@@ -4431,7 +4527,8 @@
       "title": "Toegang geweigerd",
       "description": "U hebt geen toestemming om deze pagina te openen.",
       "requiredPermission": "Vereiste toestemming: {{permission}}",
-      "action": "U hebt geen toestemming om deze actie uit te voeren."
+      "action": "U hebt geen toestemming om deze actie uit te voeren.",
+      "grantHint": "De oprichter van het platform kan deze toestemming geven."
     },
     "requiredPermissions": {
       "title": "Vereiste toestemmingen",

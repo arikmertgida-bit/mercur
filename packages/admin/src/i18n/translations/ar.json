@@ -3295,6 +3295,79 @@
     "status": {
       "active": "نشط",
       "pending": "قيد الانتظار"
+    },
+    "selectRole": "اختر دورًا",
+    "inviteForm": {
+      "validation": {
+        "emailInvalid": "يرجى إدخال بريد إلكتروني صالح",
+        "roleRequired": "يرجى اختيار دور"
+      }
+    },
+    "founder": "المؤسس",
+    "adminRoles": {
+      "administration": "الإدارة",
+      "support": "فريق الدعم",
+      "catalog": "فريق الكتالوج",
+      "accounting": "المحاسبة"
+    },
+    "permissions": {
+      "title": "الصلاحيات",
+      "hint": "حدّد ما يمكن لهذا العضو رؤيته وفعله.",
+      "templateHint": "اختيار دور يملأ المربعات أدناه، ويمكنك تغييرها بعد ذلك.",
+      "administrationHint": "يمكن لدور الإدارة القيام بكل شيء ما عدا إدارة مستخدمي لوحة التحكم ومفاتيح API.",
+      "custom": "مخصّص",
+      "area": "المجال",
+      "rights": {
+        "view": "يمكنه العرض",
+        "edit": "يمكنه التعديل",
+        "manage": "يمكنه الحذف"
+      },
+      "areas": {
+        "stores": "المتاجر",
+        "store_approval": "الموافقة على المتاجر وتعليقها وإغلاقها",
+        "store_members": "أعضاء المتجر",
+        "orders": "الطلبات",
+        "returns": "المرتجعات",
+        "refunds": "المبالغ المستردة والمدفوعات",
+        "customers": "العملاء",
+        "products": "المنتجات",
+        "catalog": "الفئات والمجموعات والأنواع والوسوم",
+        "requests": "طلبات البائعين",
+        "inventory": "المخزون",
+        "shipping": "الشحن",
+        "price_lists": "قوائم الأسعار",
+        "promotions": "العروض الترويجية والحملات",
+        "commissions": "العمولة",
+        "payouts": "المستحقات والبيانات المصرفية للمتجر",
+        "reviews": "التقييمات",
+        "product_reports": "بلاغات المنتجات",
+        "wishlists": "قوائم الرغبات",
+        "messages": "الرسائل",
+        "regions": "المناطق والضرائب",
+        "reasons": "أسباب الإرجاع والاسترداد",
+        "dashboard": "ملخص لوحة التحكم"
+      },
+      "otherAreas": {
+        "users": "المستخدمين",
+        "apiKeys": "مفاتيح API",
+        "marketplace": "إعدادات السوق",
+        "salesChannels": "قنوات البيع"
+      },
+      "administrationOnlyItem": "{{area}} (لدور الإدارة فقط)",
+      "founderOnlyItem": "{{area}} (للمؤسس فقط)",
+      "requiredBy": "مطلوب لـ: {{areas}}",
+      "summaryItem": "{{area}}: {{right}}",
+      "requiredItem": "{{area}} – {{right}}",
+      "edit": "تعديل الصلاحيات",
+      "editDescription": "غيّر ما يمكن لـ {{email}} رؤيته وفعله. تسري التغييرات فورًا.",
+      "editSuccess": "تم تحديث صلاحيات {{email}}.",
+      "inviteSuccess": "تم إنشاء دعوة لـ {{email}}.",
+      "notEditable": "يتمتع المؤسس دائمًا بصلاحيات كاملة، ولا يمكن تغيير صلاحياته.",
+      "notFound": "لم يتم العثور على هذا العضو. ربما تمت إزالته من الفريق.",
+      "validation": {
+        "required": "اختر صلاحية واحدة على الأقل."
+      },
+      "inviteHint": "ادعُ مستخدمًا جديدًا إلى لوحة الإدارة."
     }
   },
   "roles": {
@@ -4488,6 +4561,29 @@
       "invite": {
         "resendSuccess": "تمت إعادة إرسال الدعوة إلى {{email}} بنجاح",
         "deleteSuccess": "تم حذف دعوة {{email}}"
+      },
+      "permissions": {
+        "view": "عرض الصلاحيات",
+        "description": "ما يمكن لـ {{email}} رؤيته وفعله في هذا المتجر. لا يمكن تغييره إلا من المتجر نفسه."
+      },
+      "areas": {
+        "orders": "الطلبات",
+        "returns": "المرتجعات",
+        "return_reason_requests": "طلبات أسباب الإرجاع",
+        "refunds": "المبالغ المستردة والمدفوعات",
+        "customers": "العملاء",
+        "products": "المنتجات",
+        "catalog": "الفئات والمجموعات والأنواع والوسوم",
+        "inventory": "المخزون",
+        "shipping": "الشحن",
+        "price_lists": "قوائم الأسعار",
+        "promotions": "العروض الترويجية والحملات",
+        "commissions": "العمولة",
+        "payouts": "المستحقات وحساب المستحقات",
+        "reviews": "التقييمات",
+        "messages": "الرسائل والإشعارات",
+        "followers": "المتابعون",
+        "dashboard": "ملخص لوحة التحكم"
       }
     },
     "edit": {
@@ -4639,7 +4735,8 @@
       "title": "تم رفض الوصول",
       "description": "ليس لديك صلاحية للوصول إلى هذه الصفحة.",
       "requiredPermission": "الصلاحية المطلوبة: {{permission}}",
-      "action": "ليس لديك صلاحية لتنفيذ هذا الإجراء."
+      "action": "ليس لديك صلاحية لتنفيذ هذا الإجراء.",
+      "grantHint": "يمكن لمؤسس المنصة منح هذه الصلاحية."
     },
     "requiredPermissions": {
       "title": "الصلاحيات المطلوبة",

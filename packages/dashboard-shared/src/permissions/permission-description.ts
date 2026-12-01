@@ -54,7 +54,7 @@ export const formatRequiredPermissions = (
 export const formatNameList = (
   names: string[],
   language: string,
-  type: "conjunction" | "disjunction" | "unit" = "unit"
+  type: "conjunction" | "disjunction" = "conjunction"
 ): string => {
   try {
     return new Intl.ListFormat(toLocaleTag(language), { type }).format(names)

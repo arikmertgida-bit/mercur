@@ -266,7 +266,8 @@
     "columns": {
       "rating": "Evaluare",
       "reference": "Referință",
-      "customerNote": "Notă client"
+      "customerNote": "Notă client",
+      "sellerNote": "Răspuns"
     }
   },
   "dashboard": {

@@ -3151,6 +3151,79 @@
     "status": {
       "active": "Aktív",
       "pending": "Függőben"
+    },
+    "selectRole": "Válasszon szerepkört",
+    "inviteForm": {
+      "validation": {
+        "emailInvalid": "Kérjük, adjon meg érvényes e-mail-címet",
+        "roleRequired": "Kérjük, válasszon szerepkört"
+      }
+    },
+    "founder": "Alapító",
+    "adminRoles": {
+      "administration": "Adminisztráció",
+      "support": "Ügyfélszolgálati csapat",
+      "catalog": "Katalóguscsapat",
+      "accounting": "Könyvelés"
+    },
+    "permissions": {
+      "title": "Jogosultságok",
+      "hint": "Jelölje be, mit láthat és tehet ez a tag.",
+      "templateHint": "A szerepkör kiválasztása kitölti az alábbi mezőket; utána módosíthatja őket.",
+      "administrationHint": "Az Adminisztráció mindent megtehet, kivéve az adminfelhasználók és az API-kulcsok kezelését.",
+      "custom": "Egyéni",
+      "area": "Terület",
+      "rights": {
+        "view": "Megtekintheti",
+        "edit": "Szerkesztheti",
+        "manage": "Törölheti"
+      },
+      "areas": {
+        "stores": "Áruházak",
+        "store_approval": "Áruházak jóváhagyása, felfüggesztése és bezárása",
+        "store_members": "Áruház tagjai",
+        "orders": "Rendelések",
+        "returns": "Visszaküldések",
+        "refunds": "Visszatérítések és fizetések",
+        "customers": "Vásárlók",
+        "products": "Termékek",
+        "catalog": "Kategóriák, kollekciók, típusok és címkék",
+        "requests": "Eladói kérelmek",
+        "inventory": "Készlet",
+        "shipping": "Szállítás",
+        "price_lists": "Árlisták",
+        "promotions": "Promóciók és kampányok",
+        "commissions": "Jutalék",
+        "payouts": "Kifizetések és az áruház bankadatai",
+        "reviews": "Értékelések",
+        "product_reports": "Termékbejelentések",
+        "wishlists": "Kívánságlisták",
+        "messages": "Üzenetek",
+        "regions": "Régiók és adók",
+        "reasons": "Visszaküldési és visszatérítési okok",
+        "dashboard": "Irányítópult-összefoglaló"
+      },
+      "otherAreas": {
+        "users": "Felhasználók",
+        "apiKeys": "API-kulcsok",
+        "marketplace": "Piactér beállításai",
+        "salesChannels": "Értékesítési csatornák"
+      },
+      "administrationOnlyItem": "{{area}} (csak Adminisztráció szerepkör)",
+      "founderOnlyItem": "{{area}} (csak az alapító)",
+      "requiredBy": "Szükséges ehhez: {{areas}}",
+      "summaryItem": "{{area}}: {{right}}",
+      "requiredItem": "{{area}} – {{right}}",
+      "edit": "Jogosultságok szerkesztése",
+      "editDescription": "Módosítsa, mit láthat és tehet {{email}}. A változások azonnal érvénybe lépnek.",
+      "editSuccess": "{{email}} jogosultságai frissültek.",
+      "inviteSuccess": "Meghívó létrehozva a következő címre: {{email}}.",
+      "notEditable": "Az alapító mindig teljes hozzáféréssel rendelkezik; jogosultságai nem módosíthatók.",
+      "notFound": "Ez a tag nem található. Lehet, hogy eltávolították a csapatból.",
+      "validation": {
+        "required": "Válasszon legalább egy jogosultságot."
+      },
+      "inviteHint": "Hívjon meg új felhasználót az adminfelületre."
     }
   },
   "roles": {
@@ -4280,6 +4353,29 @@
       "invite": {
         "resendSuccess": "A meghívó sikeresen újraküldve ide: {{email}}",
         "deleteSuccess": "A(z) {{email}} meghívója törölve"
+      },
+      "permissions": {
+        "view": "Jogosultságok megtekintése",
+        "description": "Mit láthat és tehet {{email}} ebben az áruházban. Csak az áruház módosíthatja."
+      },
+      "areas": {
+        "orders": "Rendelések",
+        "returns": "Visszaküldések",
+        "return_reason_requests": "Visszaküldési okokra vonatkozó kérések",
+        "refunds": "Visszatérítések és fizetések",
+        "customers": "Vásárlók",
+        "products": "Termékek",
+        "catalog": "Kategóriák, kollekciók, típusok és címkék",
+        "inventory": "Készlet",
+        "shipping": "Szállítás",
+        "price_lists": "Árlisták",
+        "promotions": "Promóciók és kampányok",
+        "commissions": "Jutalék",
+        "payouts": "Kifizetések és kifizetési számla",
+        "reviews": "Értékelések",
+        "messages": "Üzenetek és értesítések",
+        "followers": "Követők",
+        "dashboard": "Irányítópult-összefoglaló"
       }
     },
     "edit": {
@@ -4431,7 +4527,8 @@
       "title": "Hozzáférés megtagadva",
       "description": "Nincs jogosultsága az oldal eléréséhez.",
       "requiredPermission": "Szükséges jogosultság: {{permission}}",
-      "action": "Nincs jogosultsága a művelet végrehajtásához."
+      "action": "Nincs jogosultsága a művelet végrehajtásához.",
+      "grantHint": "Ezt a jogosultságot a platform alapítója adhatja meg."
     },
     "requiredPermissions": {
       "title": "Szükséges jogosultságok",

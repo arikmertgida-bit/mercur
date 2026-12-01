@@ -266,7 +266,8 @@
     "columns": {
       "rating": "Valutazione",
       "reference": "Riferimento",
-      "customerNote": "Nota del cliente"
+      "customerNote": "Nota del cliente",
+      "sellerNote": "Risposta"
     }
   },
   "dashboard": {

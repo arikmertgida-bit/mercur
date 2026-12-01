@@ -3151,6 +3151,79 @@
     "status": {
       "active": "Aktif",
       "pending": "Beklemede"
+    },
+    "selectRole": "Bir rol seçin",
+    "inviteForm": {
+      "validation": {
+        "emailInvalid": "Lütfen geçerli bir e-posta girin",
+        "roleRequired": "Lütfen bir rol seçin"
+      }
+    },
+    "founder": "Kurucu",
+    "adminRoles": {
+      "administration": "Yönetici",
+      "support": "Destek Ekibi",
+      "catalog": "Katalog Ekibi",
+      "accounting": "Muhasebe"
+    },
+    "permissions": {
+      "title": "Yetkiler",
+      "hint": "Bu üyenin neleri görebileceğini ve yapabileceğini işaretleyin.",
+      "templateHint": "Rol seçilince aşağıdaki kutucuklar dolar; sonra değiştirebilirsiniz.",
+      "administrationHint": "Yönetici; admin kullanıcıları ve API anahtarları dışında her şeyi yapabilir.",
+      "custom": "Özel",
+      "area": "Alan",
+      "rights": {
+        "view": "Görebilir",
+        "edit": "Düzenleyebilir",
+        "manage": "Silebilir"
+      },
+      "areas": {
+        "stores": "Mağazalar",
+        "store_approval": "Mağaza onayı, askıya alma ve kapatma",
+        "store_members": "Mağaza üyeleri",
+        "orders": "Siparişler",
+        "returns": "İadeler",
+        "refunds": "Para iadesi ve ödeme",
+        "customers": "Müşteriler",
+        "products": "Ürünler",
+        "catalog": "Kategori, koleksiyon, tür ve etiket",
+        "requests": "Satıcı talepleri",
+        "inventory": "Stok",
+        "shipping": "Kargo",
+        "price_lists": "Fiyat Listeleri",
+        "promotions": "Promosyon ve kampanya",
+        "commissions": "Komisyon",
+        "payouts": "Hakediş ve mağaza ödeme bilgisi",
+        "reviews": "Yorumlar",
+        "product_reports": "Ürün Şikayetleri",
+        "wishlists": "İstek Listeleri",
+        "messages": "Mesajlar",
+        "regions": "Bölge ve vergi",
+        "reasons": "İade ve para iadesi nedenleri",
+        "dashboard": "Ana sayfa özeti"
+      },
+      "otherAreas": {
+        "users": "Kullanıcılar",
+        "apiKeys": "API anahtarları",
+        "marketplace": "Pazar yeri ayarları",
+        "salesChannels": "Satış kanalları"
+      },
+      "administrationOnlyItem": "{{area}} (yalnız Yönetici rolü)",
+      "founderOnlyItem": "{{area}} (yalnız kurucu)",
+      "requiredBy": "Şunun için gerekli: {{areas}}",
+      "summaryItem": "{{area}}: {{right}}",
+      "requiredItem": "{{area}} – {{right}}",
+      "edit": "Yetkileri düzenle",
+      "editDescription": "{{email}} kişisinin neleri görebileceğini ve yapabileceğini değiştirin. Değişiklik hemen geçerli olur.",
+      "editSuccess": "{{email}} kişisinin yetkileri güncellendi.",
+      "inviteSuccess": "{{email}} için davet oluşturuldu.",
+      "notEditable": "Kurucu her zaman tam yetkilidir; yetkileri değiştirilemez.",
+      "notFound": "Bu üye bulunamadı. Ekipten çıkarılmış olabilir.",
+      "validation": {
+        "required": "En az bir yetki seçin."
+      },
+      "inviteHint": "Admin paneline yeni bir kullanıcı davet edin."
     }
   },
   "roles": {
@@ -4280,6 +4353,29 @@
       "invite": {
         "resendSuccess": "Davet {{email}} adresine başarıyla yeniden gönderildi",
         "deleteSuccess": "{{email}} için davet silindi"
+      },
+      "permissions": {
+        "view": "Yetkileri görüntüle",
+        "description": "{{email}} kişisinin bu mağazada neleri görebildiği ve yapabildiği. Yalnız mağaza değiştirebilir."
+      },
+      "areas": {
+        "orders": "Siparişler",
+        "returns": "İadeler",
+        "return_reason_requests": "İade nedeni talebi",
+        "refunds": "Para iadesi ve ödeme",
+        "customers": "Müşteriler",
+        "products": "Ürünler",
+        "catalog": "Kategori, koleksiyon, tür ve etiket",
+        "inventory": "Stok",
+        "shipping": "Kargo",
+        "price_lists": "Fiyat Listeleri",
+        "promotions": "Promosyon ve kampanya",
+        "commissions": "Komisyon",
+        "payouts": "Hakediş ve ödeme hesabı",
+        "reviews": "Yorumlar",
+        "messages": "Mesajlar ve bildirimler",
+        "followers": "Takipçiler",
+        "dashboard": "Ana sayfa özeti"
       }
     },
     "edit": {
@@ -4431,7 +4527,8 @@
       "title": "Erişim Reddedildi",
       "description": "Bu sayfaya erişim yetkiniz yok.",
       "requiredPermission": "Gerekli yetki: {{permission}}",
-      "action": "Bu işlemi gerçekleştirme yetkiniz yok."
+      "action": "Bu işlemi gerçekleştirme yetkiniz yok.",
+      "grantHint": "Bu yetkiyi platformun kurucusu verebilir."
     },
     "requiredPermissions": {
       "title": "Gerekli yetkiler",

@@ -266,7 +266,8 @@
     "columns": {
       "rating": "Puan",
       "reference": "Referans",
-      "customerNote": "Müşteri Notu"
+      "customerNote": "Müşteri Notu",
+      "sellerNote": "Yanıt"
     }
   },
   "dashboard": {

@@ -3187,7 +3187,80 @@
         "description": "Nessun utente corrisponde ai criteri di filtro attuali."
       }
     },
-    "deleteUserSuccess": "L'utente {{name}} è stato rimosso con successo."
+    "deleteUserSuccess": "L'utente {{name}} è stato rimosso con successo.",
+    "selectRole": "Seleziona un ruolo",
+    "inviteForm": {
+      "validation": {
+        "emailInvalid": "Inserisci un'email valida",
+        "roleRequired": "Seleziona un ruolo"
+      }
+    },
+    "founder": "Fondatore",
+    "adminRoles": {
+      "administration": "Amministrazione",
+      "support": "Team di supporto",
+      "catalog": "Team catalogo",
+      "accounting": "Contabilità"
+    },
+    "permissions": {
+      "title": "Autorizzazioni",
+      "hint": "Seleziona cosa questo membro può vedere e fare.",
+      "templateHint": "La scelta di un ruolo compila le caselle qui sotto; poi puoi modificarle.",
+      "administrationHint": "L'Amministrazione può fare tutto tranne gestire gli utenti admin e le chiavi API.",
+      "custom": "Personalizzato",
+      "area": "Area",
+      "rights": {
+        "view": "Può vedere",
+        "edit": "Può modificare",
+        "manage": "Può eliminare"
+      },
+      "areas": {
+        "stores": "Negozi",
+        "store_approval": "Approvazione, sospensione e chiusura dei negozi",
+        "store_members": "Membri del negozio",
+        "orders": "Ordini",
+        "returns": "Resi",
+        "refunds": "Rimborsi e pagamenti",
+        "customers": "Clienti",
+        "products": "Prodotti",
+        "catalog": "Categorie, collezioni, tipi e tag",
+        "requests": "Richieste dei venditori",
+        "inventory": "Magazzino",
+        "shipping": "Spedizione",
+        "price_lists": "Liste prezzi",
+        "promotions": "Promozioni e campagne",
+        "commissions": "Commissione",
+        "payouts": "Versamenti e dati bancari del negozio",
+        "reviews": "Recensioni",
+        "product_reports": "Segnalazioni prodotti",
+        "wishlists": "Liste dei desideri",
+        "messages": "Messaggi",
+        "regions": "Regioni e imposte",
+        "reasons": "Motivi di reso e di rimborso",
+        "dashboard": "Riepilogo della dashboard"
+      },
+      "otherAreas": {
+        "users": "Utenti",
+        "apiKeys": "Chiavi API",
+        "marketplace": "Impostazioni marketplace",
+        "salesChannels": "Canali di vendita"
+      },
+      "administrationOnlyItem": "{{area}} (solo ruolo Amministrazione)",
+      "founderOnlyItem": "{{area}} (solo il fondatore)",
+      "requiredBy": "Necessario per: {{areas}}",
+      "summaryItem": "{{area}}: {{right}}",
+      "requiredItem": "{{area}} – {{right}}",
+      "edit": "Modifica autorizzazioni",
+      "editDescription": "Cambia cosa {{email}} può vedere e fare. Le modifiche valgono subito.",
+      "editSuccess": "Le autorizzazioni di {{email}} sono state aggiornate.",
+      "inviteSuccess": "Invito creato per {{email}}.",
+      "notEditable": "Il fondatore ha sempre accesso completo; i suoi permessi non possono essere modificati.",
+      "notFound": "Questo membro non è stato trovato. Potrebbe essere stato rimosso dal team.",
+      "validation": {
+        "required": "Seleziona almeno un'autorizzazione."
+      },
+      "inviteHint": "Invita un nuovo utente nel pannello di amministrazione."
+    }
   },
   "roles": {
     "domain": "Ruoli"
@@ -4332,6 +4405,29 @@
       "invite": {
         "resendSuccess": "L'invito è stato reinviato con successo a {{email}}",
         "deleteSuccess": "Invito per {{email}} eliminato"
+      },
+      "permissions": {
+        "view": "Visualizza permessi",
+        "description": "Cosa può vedere e fare {{email}} in questo negozio. Solo il negozio può modificarlo."
+      },
+      "areas": {
+        "orders": "Ordini",
+        "returns": "Resi",
+        "return_reason_requests": "Richieste di motivi di reso",
+        "refunds": "Rimborsi e pagamenti",
+        "customers": "Clienti",
+        "products": "Prodotti",
+        "catalog": "Categorie, collezioni, tipi e tag",
+        "inventory": "Magazzino",
+        "shipping": "Spedizione",
+        "price_lists": "Liste prezzi",
+        "promotions": "Promozioni e campagne",
+        "commissions": "Commissione",
+        "payouts": "Versamenti e conto per i versamenti",
+        "reviews": "Recensioni",
+        "messages": "Messaggi e notifiche",
+        "followers": "Follower",
+        "dashboard": "Riepilogo della dashboard"
       }
     },
     "edit": {
@@ -4483,7 +4579,8 @@
       "title": "Accesso negato",
       "description": "Non hai il permesso di accedere a questa pagina.",
       "requiredPermission": "Permesso richiesto: {{permission}}",
-      "action": "Non hai il permesso di eseguire questa azione."
+      "action": "Non hai il permesso di eseguire questa azione.",
+      "grantHint": "Questo permesso può essere concesso dal fondatore della piattaforma."
     },
     "requiredPermissions": {
       "title": "Permessi richiesti",

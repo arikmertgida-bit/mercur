@@ -266,7 +266,8 @@
     "columns": {
       "rating": "Hodnocení",
       "reference": "Reference",
-      "customerNote": "Poznámka zákazníka"
+      "customerNote": "Poznámka zákazníka",
+      "sellerNote": "Odpověď"
     }
   },
   "dashboard": {
