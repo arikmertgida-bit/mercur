@@ -7,6 +7,7 @@ import { PublishMessageEventInput } from "../../../modules/messaging/types/mutat
 export const publishMessageEventStep = createStep(
   "publish-message-event",
   async (input: PublishMessageEventInput, { container }) => {
+    let published = false
     try {
       const redisService = container.resolve<MessagingRedisModuleService>(MESSAGING_REDIS_MODULE)
 
@@ -20,10 +21,11 @@ export const publishMessageEventStep = createStep(
         message_id: input.message_id ?? null,
         unread_count: input.unread_count ?? null,
       })
+      published = true
     } catch {
       // Redis publish is best-effort — client catches up via Last-Event-ID
     }
 
-    return new StepResponse(undefined)
+    return new StepResponse({ published })
   }
 )

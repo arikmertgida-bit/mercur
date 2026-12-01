@@ -11,6 +11,7 @@ import { describe, expect, it } from "vitest"
 const SRC_DIRS = [
   fileURLToPath(new URL("../../", import.meta.url)),
   fileURLToPath(new URL("../../../../../apps/vendor/src/", import.meta.url)),
+  fileURLToPath(new URL("../../../../registry/src/", import.meta.url)),
 ]
 
 export const findLateOptionSpreads = (

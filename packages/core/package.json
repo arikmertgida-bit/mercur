@@ -18,7 +18,7 @@
       "default": "./.medusa/server/src/with-mercur.js"
     },
     "./_generated": {
-      "types": "./.mercur/routes.d.ts"
+      "types": "./.medusa/server/.mercur/routes.d.ts"
     },
     "./package.json": "./package.json",
     "./workflows": "./.medusa/server/src/workflows/index.js",
@@ -47,10 +47,11 @@
     "medusa-v2"
   ],
   "scripts": {
-    "build": "bun ./node_modules/@mercurjs/cli/dist/index.js codegen && rm -rf .medusa && tsc --declaration --outDir .medusa/server && bun run copy:patches",
+    "build": "bun ./node_modules/@mercurjs/cli/dist/index.js codegen && rm -rf .medusa && tsc --declaration --outDir .medusa/server && bun run copy:patches && bun run copy:route-types",
     "copy:patches": "mkdir -p .medusa/server/src/patches/patches && cp src/patches/patches/*.patch .medusa/server/src/patches/patches/",
+    "copy:route-types": "mkdir -p .medusa/server/.mercur && cp .mercur/routes.d.ts .medusa/server/.mercur/",
     "dev": "medusa plugin:develop",
-    "prepublishOnly": "tsc --declaration --outDir .medusa/server && bun run copy:patches"
+    "prepublishOnly": "tsc --declaration --outDir .medusa/server && bun run copy:patches && bun run copy:route-types"
   },
   "devDependencies": {
     "@medusajs/core-flows": "2.21.2",

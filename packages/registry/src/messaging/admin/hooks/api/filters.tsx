@@ -55,12 +55,12 @@ export const useCreateFilter = (
   const queryClient = useQueryClient()
 
   return useMutation({
+    ...options,
     mutationFn: (payload) => adminMessagesApi.filters.mutate(payload),
     onSuccess: (data, variables, context) => {
       queryClient.invalidateQueries({ queryKey: [FILTERS_KEY] })
       options?.onSuccess?.(data, variables, context)
     },
-    ...options,
   })
 }
 
@@ -75,13 +75,13 @@ export const useUpdateFilter = (
   const queryClient = useQueryClient()
 
   return useMutation({
+    ...options,
     mutationFn: (payload) =>
       adminMessagesApi.filters.$id.mutate({ $id: id, ...payload }),
     onSuccess: (data, variables, context) => {
       queryClient.invalidateQueries({ queryKey: [FILTERS_KEY] })
       options?.onSuccess?.(data, variables, context)
     },
-    ...options,
   })
 }
 
@@ -91,12 +91,12 @@ export const useDeleteFilter = (
   const queryClient = useQueryClient()
 
   return useMutation({
+    ...options,
     mutationFn: (id: string) => adminMessagesApi.filters.$id.delete({ $id: id }),
     onSuccess: (data, variables, context) => {
       queryClient.invalidateQueries({ queryKey: [FILTERS_KEY] })
       options?.onSuccess?.(data, variables, context)
     },
-    ...options,
   })
 }
 

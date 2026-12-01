@@ -2,7 +2,6 @@ import {
   AuthenticatedMedusaRequest,
   MedusaResponse,
 } from "@medusajs/framework"
-import { MedusaError } from "@medusajs/framework/utils"
 
 import { MESSAGING_FILTERS_MODULE } from "../../../../modules/messaging-filters"
 import type MessagingFiltersModuleService from "../../../../modules/messaging-filters/service"
@@ -35,14 +34,6 @@ export const POST = async (
   res: MedusaResponse
 ) => {
   const { match_type, pattern, description, is_enabled } = req.validatedBody
-
-  // Custom rules cannot use regex match type
-  if (match_type === "regex") {
-    throw new MedusaError(
-      MedusaError.Types.INVALID_DATA,
-      "Regex match type is reserved for built-in rules only"
-    )
-  }
 
   const { result: rule } = await createFilterRuleWorkflow.run({
     container: req.scope,

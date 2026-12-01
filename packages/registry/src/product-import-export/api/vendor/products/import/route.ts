@@ -7,7 +7,7 @@ import { MedusaError } from "@medusajs/framework/utils"
 import { importSellerProductsWorkflow } from "../../../../workflows/import-seller-products"
 import { fetchSellerByAuthActorId } from "../helpers/helpers"
 
-type ImportProductRequest = AuthenticatedMedusaRequest<{ file: Express.Multer.File }> & {
+type ImportProductRequest = AuthenticatedMedusaRequest & {
   file?: Express.Multer.File
 }
 

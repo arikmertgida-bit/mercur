@@ -18,13 +18,11 @@ export const blockCustomerStep = createStep(
       return new StepResponse(existing[0], null)
     }
 
-    const [block] = await service.createChatBlocks([
-      {
-        customer_id: input.customer_id,
-        blocked_by: input.blocked_by,
-        reason: input.reason ?? null,
-      },
-    ])
+    const block = await service.createChatBlocks({
+      customer_id: input.customer_id,
+      blocked_by: input.blocked_by,
+      reason: input.reason ?? null,
+    })
 
     return new StepResponse(block, block.id)
   },

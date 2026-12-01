@@ -1,3 +1,5 @@
+import { logger } from '@medusajs/framework/logger'
+
 import MeilisearchModuleService from '../modules/meilisearch/service'
 import { IndexType } from '../modules/meilisearch/types'
 
@@ -26,7 +28,7 @@ jest.mock('meilisearch', () => ({
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
 function makeService(options: { host?: string; apiKey?: string } = {}) {
-  return new MeilisearchModuleService(null, {
+  return new MeilisearchModuleService({ logger }, {
     host: options.host ?? 'http://localhost:7700',
     apiKey: options.apiKey ?? 'masterKey',
   })
@@ -54,19 +56,19 @@ describe('MeilisearchModuleService', () => {
   describe('constructor', () => {
     it('throws when host is missing', () => {
       expect(() =>
-        new MeilisearchModuleService(null, { host: '', apiKey: 'key' } as any)
+        new MeilisearchModuleService({ logger }, { host: '', apiKey: 'key' } as any)
       ).toThrow('[meilisearch block] Missing required environment variables: MEILISEARCH_HOST')
     })
 
     it('throws when apiKey is missing', () => {
       expect(() =>
-        new MeilisearchModuleService(null, { host: 'http://localhost:7700', apiKey: '' } as any)
+        new MeilisearchModuleService({ logger }, { host: 'http://localhost:7700', apiKey: '' } as any)
       ).toThrow('[meilisearch block] Missing required environment variables: MEILISEARCH_API_KEY')
     })
 
     it('throws listing both when both are missing', () => {
       expect(() =>
-        new MeilisearchModuleService(null, {} as any)
+        new MeilisearchModuleService({ logger }, {} as any)
       ).toThrow('MEILISEARCH_HOST, MEILISEARCH_API_KEY')
     })
 

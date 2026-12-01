@@ -80,7 +80,7 @@ export const useExportProducts = (
   >
 ) => {
   return useMutation({
-    mutationFn: () => client.vendor.products.export.mutate(),
     ...options,
+    mutationFn: () => client.vendor.products.export.mutate(),
   })
 }

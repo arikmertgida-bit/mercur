@@ -13,7 +13,9 @@ type Permissioned = {
   requireAll?: boolean
 }
 
-type DisableableAction = Permissioned & {
+type PermissionedAction = Permissioned & { label: string }
+
+type DisableState = {
   disabled?: boolean
   disabledTooltip?: string | ReactNode
 }
@@ -23,14 +25,11 @@ type DisableableAction = Permissioned & {
  * the tooltip. The action stays visible so the menu doesn't change shape
  * between roles.
  */
-export const applyActionPermissions = <
-  TAction extends DisableableAction,
-  TGroup extends { actions: TAction[] },
->(
-  groups: TGroup[],
+export const applyActionPermissions = <TAction extends PermissionedAction>(
+  groups: { actions: TAction[] }[],
   checks: PermissionChecks | null,
   deniedTooltip: string
-): TGroup[] =>
+): { actions: (TAction & DisableState)[] }[] =>
   groups.map((group) => ({
     ...group,
     actions: group.actions.map((action) =>

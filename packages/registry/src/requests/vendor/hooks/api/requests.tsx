@@ -110,6 +110,7 @@ export const useCreateVendorRequest = <T extends RequestType>(
   const queryClient = useQueryClient();
 
   return useMutation({
+    ...options,
     mutationFn: (payload: VendorCreateRequestPayload[T]) =>
       createRequest[type](payload),
     onSuccess: (data, variables, context) => {
@@ -118,6 +119,5 @@ export const useCreateVendorRequest = <T extends RequestType>(
       });
       options?.onSuccess?.(data, variables, context);
     },
-    ...options,
   });
 };

@@ -3,26 +3,25 @@ import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import { MESSAGING_MODULE } from "../../../modules/messaging"
 import type MessagingModuleService from "../../../modules/messaging/service"
 import { UnblockCustomerInput } from "../../../modules/messaging/types/mutations"
-import { ChatBlockDTO } from "../../../modules/messaging/types/common"
 
 export const unblockCustomerStep = createStep(
   "unblock-customer",
   async (input: UnblockCustomerInput, { container }) => {
     const service = container.resolve<MessagingModuleService>(MESSAGING_MODULE)
 
-    const existing = await service.listChatBlocks(
+    const [existing] = await service.listChatBlocks(
       { customer_id: input.customer_id },
       { take: 1 }
     )
 
-    if (existing.length === 0) {
+    if (!existing) {
       return new StepResponse(null, null)
     }
 
-    await service.deleteChatBlocks([existing[0].id])
-    return new StepResponse(null, existing[0])
+    await service.deleteChatBlocks([existing.id])
+    return new StepResponse(null, existing)
   },
-  async (deletedBlock: ChatBlockDTO | null, { container }) => {
+  async (deletedBlock, { container }) => {
     if (!deletedBlock) return
 
     const service = container.resolve<MessagingModuleService>(MESSAGING_MODULE)

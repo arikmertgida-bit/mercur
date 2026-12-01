@@ -10,18 +10,27 @@ export const productsQueryKeys = queryKeysFactory(PRODUCTS_QUERY_KEY)
 type ImportProductsResponse = { summary: { created: number } }
 type ExportProductsResponse = { url: string }
 
+// The browser sets the multipart boundary itself; a hand-written
+// `Content-Type` header has none and the server can't read the file.
+export const importProductsFile = (file: File): Promise<ImportProductsResponse> => {
+  const body = new FormData()
+  body.append("file", file)
+
+  return client.vendor.products.import.mutate({ fetchOptions: { body } })
+}
+
 export const useImportProducts = (
   options?: UseMutationOptions<ImportProductsResponse, ClientError, File>
 ) => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: async (file: File) => client.vendor.products.import.mutate({file, fetchOptions: {headers:{'Content-Type': 'multipart/form-data'}}}),
+    ...options,
+    mutationFn: importProductsFile,
     onSuccess: (data, variables, context) => {
       queryClient.invalidateQueries({ queryKey: productsQueryKeys.lists() })
       options?.onSuccess?.(data, variables, context)
     },
-    ...options,
   })
 }
 
@@ -29,11 +38,8 @@ export const useExportProducts = (
   options?: UseMutationOptions<ExportProductsResponse, ClientError, void>
 ) => {
   return useMutation({
+    ...options,
     mutationFn: async () =>
       client.vendor.products.export.mutate(),
-    onSuccess: (data, variables, context) => {
-      options?.onSuccess?.(data, variables, context)
-    },
-    ...options,
   })
 }

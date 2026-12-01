@@ -1,5 +1,3 @@
-import { describe, it, expect } from "vitest"
-
 /**
  * Integration tests for the chat-block API routes.
  *
@@ -140,11 +138,11 @@ async function adminUnblockCustomer(
   customerId: string
 ): Promise<RouteResult> {
   // Simulate DELETE /admin/messages/chat-blocks/:customer_id
-  const existing = await service.listChatBlocks({ customer_id: customerId }, { take: 1 })
-  if (existing.length === 0) {
+  const [existing] = await service.listChatBlocks({ customer_id: customerId }, { take: 1 })
+  if (!existing) {
     return { status: 200, body: { success: true } }
   }
-  await service.deleteChatBlocks([existing[0].id])
+  await service.deleteChatBlocks([existing.id])
   return { status: 200, body: { success: true } }
 }
 
@@ -210,12 +208,11 @@ async function vendorSendMessage(
   conversationId: string
 ): Promise<RouteResult> {
   // Simulate POST /vendor/messages/:id (block check before sending)
-  const conversations = await service.listConversations({ id: conversationId, seller_id: sellerId })
-  if (conversations.length === 0) {
+  const [conv] = await service.listConversations({ id: conversationId, seller_id: sellerId })
+  if (!conv) {
     return { status: 404, body: { type: "not_found", message: "Conversation not found" } }
   }
 
-  const conv = conversations[0]
   const blocked = await service.checkBuyersBlocked([conv.buyer_id])
   if (blocked.has(conv.buyer_id)) {
     return {
@@ -233,12 +230,11 @@ async function vendorGetConversation(
   conversationId: string
 ): Promise<RouteResult> {
   // Simulate GET /vendor/messages/:id (includes is_buyer_blocked)
-  const conversations = await service.listConversations({ id: conversationId, seller_id: sellerId })
-  if (conversations.length === 0) {
+  const [conv] = await service.listConversations({ id: conversationId, seller_id: sellerId })
+  if (!conv) {
     return { status: 404, body: { type: "not_found", message: "Conversation not found" } }
   }
 
-  const conv = conversations[0]
   const blockedSet = await service.checkBuyersBlocked([conv.buyer_id])
 
   return {

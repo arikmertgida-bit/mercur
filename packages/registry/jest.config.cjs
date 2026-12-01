@@ -11,8 +11,12 @@ module.exports = {
     ],
   },
   testEnvironment: "node",
-  moduleFileExtensions: ["js", "ts", "json"],
-  testMatch: ["**/__tests__/**/*.unit.spec.[jt]s"],
+  moduleFileExtensions: ["js", "ts", "tsx", "json"],
+  testMatch: ["**/__tests__/**/*.spec.[jt]s"],
+  // The client ships ESM only (.mjs), which Jest cannot require().
+  moduleNameMapper: {
+    "^@mercurjs/client$": "<rootDir>/../client/src/index.ts",
+  },
   modulePathIgnorePatterns: ["dist/"],
   transformIgnorePatterns: [
     // bun hoists deps under node_modules/.bun/<pkg>/node_modules/<pkg>/... —

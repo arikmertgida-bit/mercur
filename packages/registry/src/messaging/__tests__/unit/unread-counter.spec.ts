@@ -1,5 +1,3 @@
-import { describe, it, expect } from "vitest"
-
 /**
  * Tests for unread counter logic.
  * The actual counter operations happen in MessagingModuleService.createMessageAtomic()
