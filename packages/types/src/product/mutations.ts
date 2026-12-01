@@ -162,6 +162,11 @@ export type ProductAttributeBatchUpdate = {
    * `add` / `remove` delta. Mutually exclusive with `add` / `remove`.
    */
   value_ids?: string[]
+  /**
+   * The value names in the order the product shows them. Only honoured for
+   * product-scoped axes — a catalog attribute keeps its catalog order.
+   */
+  order?: string[]
   /** The new free-form scalar for `text` / `unit` / `toggle` attributes. */
   value?: string | number | boolean
 }

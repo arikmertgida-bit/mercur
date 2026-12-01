@@ -179,11 +179,12 @@ const useSidebarRoutes = () => {
 };
 
 // First sidebar entry the actor can open, in sidebar order. Falls back to the
-// profile page, which needs no permission.
+// settings, which land on the first page open there (the profile needs no
+// permission).
 export const useLandingRoute = () => {
   const { ungrouped, groups } = useSidebarRoutes();
   const first = [...ungrouped, ...groups.flatMap((group) => group.items)][0];
-  return first?.to ?? "/settings/profile";
+  return first?.to ?? "/settings";
 };
 
 const MainSidebar = () => {

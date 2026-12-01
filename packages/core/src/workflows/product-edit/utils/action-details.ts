@@ -84,6 +84,7 @@ const ProductAttributeBatchUpdateSchema: z.ZodType<ProductAttributeBatchUpdate> 
       .optional(),
     remove: z.array(z.string()).optional(),
     value_ids: z.array(z.string()).optional(),
+    order: z.array(z.string()).optional(),
     value: AttributeScalarSchema.optional(),
   })
 

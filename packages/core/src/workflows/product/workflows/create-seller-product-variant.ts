@@ -18,12 +18,18 @@ import { z } from "zod"
 
 import { associateSellersWithInventoryItemStep } from "../../inventory-item/steps"
 import { parseGraphRows } from "../../../utils/graph-rows"
+import { withNextVariantRanks } from "../utils/next-variant-ranks"
 
 const VariantInventoryRowSchema = z.object({
   id: z.string(),
   inventory_items: z
     .array(z.object({ inventory_item_id: z.string() }).nullable())
     .nullish(),
+})
+
+const VariantRankRowSchema = z.object({
+  product_id: z.string().nullable(),
+  variant_rank: z.number().nullable(),
 })
 
 export type SellerProductVariantInput = {
@@ -52,12 +58,25 @@ export const createSellerProductVariantWorkflow = createWorkflow(
   (
     input: WorkflowData<CreateSellerProductVariantWorkflowInput>
   ): WorkflowResponse<{ ids: string[] }> => {
+    const { data: existingVariants } = useQueryGraphStep({
+      entity: "product_variant",
+      fields: ["product_id", "variant_rank"],
+      filters: transform({ input }, ({ input }) => ({
+        product_id: input.variants.flatMap(({ variant }) =>
+          variant.product_id ? [variant.product_id] : []
+        ),
+      })),
+    }).config({ name: "mercur-seller-variant-existing-ranks" })
+
     const created = createProductVariantsWorkflow.runAsStep({
-      input: transform({ input }, ({ input }) => ({
-        product_variants: input.variants.map(({ variant }) => ({
-          ...variant,
-          manage_inventory: true,
-        })),
+      input: transform({ input, existingVariants }, ({ input, existingVariants }) => ({
+        product_variants: withNextVariantRanks(
+          input.variants.map(({ variant }) => ({
+            ...variant,
+            manage_inventory: true,
+          })),
+          parseGraphRows(VariantRankRowSchema, existingVariants)
+        ),
         additional_data: input.additional_data,
       })),
     })

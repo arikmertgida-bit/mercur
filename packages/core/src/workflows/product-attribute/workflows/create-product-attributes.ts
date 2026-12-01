@@ -30,6 +30,7 @@ import { ProductAttributeWorkflowEvents } from "../events"
 import {
   createProductAttributesStep,
   createProductAttributeValuesStep,
+  syncProductOptionValuesStep,
 } from "../steps"
 
 export type CreateProductAttributesWorkflowInput = {
@@ -125,7 +126,13 @@ export const createProductAttributesWorkflow: ReturnWorkflow<
       },
     )
 
-    createProductAttributeValuesStep(valueInputs)
+    const createdValues = createProductAttributeValuesStep(valueInputs)
+
+    syncProductOptionValuesStep(
+      transform({ attributes, createdValues }, ({ attributes }) => ({
+        attribute_ids: attributes.map((attribute) => attribute.id),
+      })),
+    )
 
     const categoryLinks = transform(
       { input, attributes },

@@ -10,6 +10,8 @@ import {
 import { z } from "zod"
 
 import { parseGraphRows } from "../../utils/graph-rows"
+import { compareRankedNames } from "../../utils/option-value-order"
+import { sortProductOptions, type SortableProduct } from "./product-option-order"
 
 const SELECT_TYPES = new Set<AttributeType>([
   AttributeType.SINGLE_SELECT,
@@ -19,7 +21,7 @@ const SELECT_TYPES = new Set<AttributeType>([
 const byRank = (
   a: WrappedProductAttributeValueDTO,
   b: WrappedProductAttributeValueDTO,
-) => (a.rank ?? 0) - (b.rank ?? 0)
+): number => compareRankedNames(a, b)
 
 const toValue = (
   v: Pick<ProductAttributeValueDTO, "id" | "name" | "rank">,
@@ -34,7 +36,7 @@ const AttributeValuesRowSchema = z.object({
 
 // Callers pass admin/store/vendor product DTOs, each with many more fields than
 // these — only these attribute-related fields are ever read or written here.
-export type AttributableProduct = {
+export type AttributableProduct = SortableProduct & {
   scoped_attributes?: ProductAttributeDTO[]
   product_attribute_values?: ProductAttributeValueDTO[]
   attributes?: WrappedProductAttributeDTO[]
@@ -111,6 +113,27 @@ export function wrapProductWithProductAttributes(
   }
 }
 
+/** The position of each product option: that of the attribute it mirrors. */
+const optionPositionsOf = (product: AttributableProduct): Map<string, number> => {
+  const optionIdByAttribute = new Map<string, string>()
+  for (const scoped of product.scoped_attributes ?? []) {
+    if (scoped.product_option_id) {
+      optionIdByAttribute.set(scoped.id, scoped.product_option_id)
+    }
+  }
+  for (const value of product.product_attribute_values ?? []) {
+    if (value.attribute?.product_option_id) {
+      optionIdByAttribute.set(value.attribute.id, value.attribute.product_option_id)
+    }
+  }
+  return new Map(
+    (product.attributes ?? []).flatMap((attribute, position) => {
+      const optionId = optionIdByAttribute.get(attribute.id)
+      return optionId ? [[optionId, position] as const] : []
+    }),
+  )
+}
+
 /**
  * A global (non-scoped) attribute can only reach its full value set through
  * `product_attribute_values.attribute.values` — a cross-link 2-hop chained
@@ -123,6 +146,7 @@ export async function enrichProductAttributes(
 ): Promise<void> {
   wrapProductWithProductAttributes(products)
   if (!products?.length) return
+  sortProductOptions(products, optionPositionsOf)
 
   const missingIds = new Set<string>()
   for (const product of products) {

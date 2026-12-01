@@ -47,6 +47,29 @@ describe("subscribeVariantsToAttributes", () => {
     expect(titles()).toEqual(["Standard", "Deluxe"])
   })
 
+  test("follows the value order and never repeats a rank", () => {
+    const { form, titles } = setup()
+    const ranks = () => form.getValues("variants").map((v) => v.variant_rank)
+
+    form.setValue("attributes", [customAxis("Size", ["S", "M", "L"])])
+    form.setValue("variants.2.sku", "kept-l")
+
+    form.setValue("attributes.0.values", ["S", "L"])
+    form.setValue("attributes.0.values", ["S", "L", "XL"])
+    expect(titles()).toEqual(["S", "L", "XL"])
+    expect(ranks()).toEqual([0, 1, 2])
+
+    form.setValue("attributes.0.values", ["XS", "S", "M", "L"])
+    expect(titles()).toEqual(["XS", "S", "M", "L"])
+    expect(ranks()).toEqual([0, 1, 2, 3])
+    expect(form.getValues("variants").map((v) => v.sku)).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      "kept-l",
+    ])
+  })
+
   test("builds the full permutation table for a second axis", () => {
     const { form, titles } = setup()
 

@@ -5,6 +5,7 @@ import {
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils";
 import { HttpTypes } from "@mercurjs/types";
 
+import { sortProductOptions } from "../../../../utils";
 import { AdminGetSellerProductsParamsType } from "../../validators";
 
 export const GET = async (
@@ -41,6 +42,8 @@ export const GET = async (
     },
     pagination: req.queryConfig.pagination,
   });
+
+  sortProductOptions(products);
 
   res.json({
     products,

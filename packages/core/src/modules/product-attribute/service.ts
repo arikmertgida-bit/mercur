@@ -30,6 +30,20 @@ type UpsertProductAttributeValueInput = UpsertProductAttributeValueDTO & {
   attribute_id: string
 }
 
+/** Hands out ranks per group: the given one, otherwise the next free one. */
+const nextRankCounter = (
+  existing: [group: string, rank: number][],
+): ((group: string, given?: number) => number) => {
+  const lastRanks = new Map<string, number>()
+  const remember = (group: string, rank: number): number => {
+    lastRanks.set(group, Math.max(lastRanks.get(group) ?? -1, rank))
+    return rank
+  }
+  existing.forEach(([group, rank]) => remember(group, rank))
+  return (group, given) =>
+    remember(group, given ?? (lastRanks.get(group) ?? -1) + 1)
+}
+
 /**
  * TypeScript cannot apply a decorator (`@InjectManager`/`@InjectTransactionManager`,
  * required here for Medusa's DB session handling) to a method with public
@@ -67,7 +81,9 @@ class ProductAttributeModuleService extends MedusaService({
     data: Omit<CreateProductAttributeDTO, "values">[],
     sharedContext?: Context,
   ): Promise<ProductAttributeDTO[]> {
-    const input = data.map((attribute) => {
+    const input = (
+      await this.withAttributeRanks(data, sharedContext)
+    ).map((attribute) => {
       this.validateHandle_(attribute)
 
       if (!attribute.handle && !attribute.product_id && attribute.name) {
@@ -132,6 +148,69 @@ class ProductAttributeModuleService extends MedusaService({
     }
 
     return super.updateProductAttributes(data, sharedContext)
+  }
+
+  /**
+   * The axes a product gets on its own are shown in the order they were
+   * entered, so one without a rank goes after the product's other ones.
+   */
+  private async withAttributeRanks<
+    TAttribute extends { product_id?: string | null; rank?: number },
+  >(data: TAttribute[], sharedContext?: Context): Promise<TAttribute[]> {
+    const productIds = data.flatMap((attribute) =>
+      attribute.product_id && attribute.rank === undefined
+        ? [attribute.product_id]
+        : [],
+    )
+    if (!productIds.length) {
+      return data
+    }
+    const existing = await this.listProductAttributes(
+      { product_id: Array.from(new Set(productIds)) },
+      { select: ["id", "product_id", "rank"] },
+      sharedContext,
+    )
+    const nextRank = nextRankCounter(
+      existing.map((attribute) => [attribute.product_id ?? "", attribute.rank]),
+    )
+    return data.map((attribute) =>
+      attribute.product_id
+        ? { ...attribute, rank: nextRank(attribute.product_id, attribute.rank) }
+        : attribute,
+    )
+  }
+
+  /** A select value without a rank goes after the attribute's other values. */
+  private async withValueRanks<
+    TValue extends { attribute_id: string; rank?: number },
+  >(
+    data: TValue[],
+    attributeById: Map<string, { type: string }>,
+    sharedContext?: Context,
+  ): Promise<TValue[]> {
+    const isRanked = (value: TValue): boolean =>
+      ProductAttributeModuleService.VALUE_TYPES.has(
+        attributeById.get(value.attribute_id)?.type ?? "",
+      )
+    const attributeIds = data.flatMap((value) =>
+      value.rank === undefined && isRanked(value) ? [value.attribute_id] : [],
+    )
+    if (!attributeIds.length) {
+      return data
+    }
+    const existing = await this.listProductAttributeValues(
+      { attribute_id: Array.from(new Set(attributeIds)) },
+      { select: ["id", "attribute_id", "rank"] },
+      sharedContext,
+    )
+    const nextRank = nextRankCounter(
+      existing.map((value) => [value.attribute_id ?? "", value.rank]),
+    )
+    return data.map((value) =>
+      isRanked(value)
+        ? { ...value, rank: nextRank(value.attribute_id, value.rank) }
+        : value,
+    )
   }
 
   private static readonly VALUE_TYPES = new Set<string>([
@@ -309,7 +388,9 @@ class ProductAttributeModuleService extends MedusaService({
       AttributeType.MULTI_SELECT,
     ])
 
-    const input = data.map((value) => {
+    const input = (
+      await this.withValueRanks(data, attributeById, sharedContext)
+    ).map((value) => {
       this.validateHandle_(value)
 
       const attribute = attributeById.get(value.attribute_id)

@@ -211,7 +211,8 @@ export const productEditUpdateAttributesWorkflow: ReturnWorkflow<
             removesNothing &&
             scalarUnchanged &&
             selectionUnchanged &&
-            update.title === undefined
+            update.title === undefined &&
+            update.order === undefined
           ) {
             continue
           }

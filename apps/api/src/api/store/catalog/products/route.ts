@@ -4,7 +4,7 @@ import { ContainerRegistrationKeys, QueryContext } from '@medusajs/framework/uti
 
 import { hydrateOrderedProducts } from '../../../../lib/catalog-hydration'
 import { loadCatalogPromotionPricing } from '../../../../lib/catalog-promotions'
-import { toFacetDistribution } from '../../../../lib/facet-distribution'
+import { loadFacetOrder, toFacetDistribution } from '../../../../lib/facet-distribution'
 import { toStringArray } from '../../../../lib/query-params'
 import { resolveRegionByCountryCode } from '../../../../lib/resolve-region'
 import { searchProducts } from '../../../../lib/search/meilisearch-client'
@@ -84,6 +84,7 @@ export const GET = async (
     offset,
     limit,
     facetDistribution: toFacetDistribution(searchResult.facets),
+    facetOrder: await loadFacetOrder(query, searchResult.facets),
     // Collection/Type facet values, unlike size/color, need an id distinct
     // from their display label (filtering happens by collection_id/type_id,
     // not by title) — so they're carried as their own {id,label,count}[]

@@ -4,7 +4,7 @@ import { ContainerRegistrationKeys, MedusaError, QueryContext } from '@medusajs/
 
 import { hydrateOrderedProducts } from '../../../../../lib/catalog-hydration'
 import { loadCatalogPromotionPricing } from '../../../../../lib/catalog-promotions'
-import { toFacetDistribution } from '../../../../../lib/facet-distribution'
+import { loadFacetOrder, toFacetDistribution } from '../../../../../lib/facet-distribution'
 import { toStringArray } from '../../../../../lib/query-params'
 import { resolveRegionByCountryCode } from '../../../../../lib/resolve-region'
 import { getSellerCategories } from '../../../../../lib/seller-categories'
@@ -111,6 +111,7 @@ export const GET = async (
     limit,
     ...(categories ? { categories } : {}),
     facetDistribution: toFacetDistribution(searchResult.facets),
+    facetOrder: await loadFacetOrder(query, searchResult.facets),
     collectionFacets: searchResult.facets?.collections ?? [],
     typeFacets: searchResult.facets?.types ?? [],
     promotions: promotionsByProductId,

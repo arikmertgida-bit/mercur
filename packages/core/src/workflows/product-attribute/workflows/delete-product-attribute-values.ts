@@ -18,6 +18,7 @@ import { AttributeType } from "@mercurjs/types"
 import { ProductAttributeValueWorkflowEvents } from "../events"
 import {
   deleteProductAttributeValuesStep,
+  syncProductOptionValuesStep,
   validateProductAttributeValuesNotLinkedStep,
 } from "../steps"
 
@@ -114,10 +115,18 @@ export const deleteProductAttributeValuesWorkflow: ReturnWorkflow<
       },
     )
 
-    when(
+    const optionValuesSynced = when(
       { optionValuesSync },
       ({ optionValuesSync }) => optionValuesSync.should,
     ).then(() => updateProductOptionsStep(optionValuesSync.stepInput))
+
+    // The option is rewritten by value name above; put the ranks back on it.
+    syncProductOptionValuesStep(
+      transform(
+        { attributeFilter, optionValuesSynced },
+        ({ attributeFilter }) => ({ attribute_ids: attributeFilter.ids }),
+      ),
+    )
 
     emitEventStep({
       eventName: ProductAttributeValueWorkflowEvents.DELETED,

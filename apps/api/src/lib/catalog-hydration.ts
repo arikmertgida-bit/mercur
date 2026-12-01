@@ -1,5 +1,6 @@
 import type { Query } from '@medusajs/framework'
 import { QueryContext } from '@medusajs/framework/utils'
+import { sortProductOptions } from '@mercurjs/core/api/utils/product-option-order'
 import { z } from 'zod'
 
 import { parseRows } from './graph-schemas'
@@ -186,6 +187,9 @@ export async function hydrateOrderedProducts(
         : {}),
     }),
   ])
+
+  sortProductOptions(decorationRows)
+  sortProductOptions(variantRows)
 
   const variantsById = new Map(
     parseRows(ProductVariantsOnlyRowSchema, variantRows).map(

@@ -8,6 +8,8 @@ import { createProductsWorkflow } from "@mercurjs/core/workflows"
 import { validateProductsToImportStep } from "../steps/validate-products-to-import"
 import { validateImportShippingProfilesStep } from "../steps/validate-import-shipping-profiles"
 import { validateImportImagesStep } from "../steps/validate-import-images"
+import { normalizeImportText } from "../normalize-import-text"
+import { resolveImportAttributesStep } from "../steps/resolve-import-attributes"
 
 type ImportSellerProductsWorkflowInput = {
   file_content: string
@@ -17,7 +19,10 @@ type ImportSellerProductsWorkflowInput = {
 export const importSellerProductsWorkflow = createWorkflow(
   "import-seller-products",
   function (input: ImportSellerProductsWorkflowInput) {
-    const parsedProducts = parseProductCsvStep(input.file_content)
+    const csvProducts = parseProductCsvStep(input.file_content)
+    const parsedProducts = transform({ csvProducts }, ({ csvProducts }) =>
+      normalizeImportText(csvProducts)
+    )
 
     validateProductsToImportStep({ products: parsedProducts })
     validateImportShippingProfilesStep({
@@ -29,10 +34,14 @@ export const importSellerProductsWorkflow = createWorkflow(
       seller_id: input.seller_id,
     })
 
+    const importProducts = resolveImportAttributesStep({
+      products: parsedProducts,
+    })
+
     const productsInput = transform(
-      { parsedProducts, input },
-      ({ parsedProducts, input }) => ({
-        products: parsedProducts.map((product) => ({
+      { importProducts, input },
+      ({ importProducts, input }) => ({
+        products: importProducts.map((product) => ({
           ...product,
           status: product.status || "draft",
           seller_ids: [input.seller_id],

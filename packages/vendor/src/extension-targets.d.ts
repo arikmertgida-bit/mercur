@@ -131,6 +131,7 @@ declare module "@mercurjs/dashboard-sdk" {
     "reservations": true
     "returns": true
     "settings/locations": true
+    "settings/locations/shipping-profiles": true
     "settings/product-tags": true
     "settings/product-types": true
     "settings/profile": true

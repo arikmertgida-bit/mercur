@@ -128,8 +128,12 @@ const EditScopedAttributeForm = ({
       const remove = currentValues
         .filter((v) => !newNames.includes(v.name))
         .map((v) => v.id)
+      const isSameOrder =
+        newNames.length === currentValues.length &&
+        newNames.every((name, index) => name === currentValues[index].name)
+      const order = isSameOrder ? undefined : newNames
       payload = {
-        update: [{ id: attribute.id, title, add, remove }],
+        update: [{ id: attribute.id, title, add, remove, order }],
       }
     } else {
       const value = Array.isArray(data.values)

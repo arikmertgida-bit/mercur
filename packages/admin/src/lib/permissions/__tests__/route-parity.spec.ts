@@ -41,6 +41,24 @@ describe("sidebar and route map agree", () => {
     }
   )
 
+  // A link without a permission is shown to everyone.
+  test("every settings menu link has a permission", () => {
+    const layout = fs.readFileSync(
+      path.resolve(
+        __dirname,
+        "../../../components/layout/settings-layout/settings-layout.tsx"
+      ),
+      "utf-8"
+    )
+    const links = [...layout.matchAll(/to: "(\/settings\/[^"]+)"/g)].map(
+      (match) => match[1]
+    )
+    expect(links.length).toBeGreaterThan(5)
+    expect(links.filter((link) => !ROUTE_PERMISSIONS[link])).toEqual(
+      ["/settings/profile"]
+    )
+  })
+
   test("the nav map declares at least one gated section", () => {
     expect(Object.keys(ROUTE_PERMISSIONS).length).toBeGreaterThan(0)
   })

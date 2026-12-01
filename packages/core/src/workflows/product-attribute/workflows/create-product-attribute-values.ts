@@ -22,6 +22,7 @@ import {
 import { ProductAttributeValueWorkflowEvents } from "../events"
 import {
   createProductAttributeValuesStep,
+  syncProductOptionValuesStep,
 } from "../steps"
 
 export type CreateProductAttributeValuesWorkflowInput = {
@@ -119,6 +120,12 @@ export const createProductAttributeValuesWorkflow: ReturnWorkflow<
     )
 
     const values = createProductAttributeValuesStep(valueInputs)
+
+    syncProductOptionValuesStep(
+      transform({ input, values }, ({ input }) => ({
+        attribute_ids: [input.attribute_id],
+      })),
+    )
 
     emitEventStep({
       eventName: ProductAttributeValueWorkflowEvents.CREATED,

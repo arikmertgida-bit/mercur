@@ -27,6 +27,7 @@ import {
   type VariantImageLinks,
 } from "../steps"
 import { associateSellersWithInventoryItemStep } from "../../inventory-item/steps"
+import { withNextVariantRanks } from "../../product/utils/next-variant-ranks"
 import { applyProductAttributeChangeActionsWorkflow } from "./apply-product-attribute-change-actions"
 import { parseGraphRow, parseGraphRows } from "../../../utils/graph-rows"
 import { JsonSnapshot } from "../../../utils/json-schema"
@@ -45,6 +46,11 @@ import {
   VariantRemoveDetailsSchema,
   VariantUpdateDetailsSchema,
 } from "../utils/action-details"
+
+const VariantRankRowSchema = z.object({
+  product_id: z.string().nullable(),
+  variant_rank: z.number().nullable(),
+})
 
 const CreatedVariantInventoryRowSchema = z.object({
   id: z.string(),
@@ -258,15 +264,31 @@ export const applyProductChangeActionsWorkflow: ReturnWorkflow<
     const createdVariants = when(
       { buckets },
       ({ buckets }) => buckets.variantCreates.length > 0,
-    ).then(() =>
-      createProductVariantsWorkflow.runAsStep({
-        input: transform({ buckets }, ({ buckets }) => ({
-          product_variants: buckets.variantCreates.map(
-            ({ inventory: _inventory, ...variant }) => variant,
+    ).then(() => {
+      const { data: existingVariants } = useQueryGraphStep({
+        entity: "product_variant",
+        fields: ["product_id", "variant_rank"],
+        filters: transform({ buckets }, ({ buckets }) => ({
+          product_id: buckets.variantCreates.map(
+            (variant) => variant.product_id,
           ),
         })),
-      }),
-    )
+      }).config({ name: "pc-existing-variant-ranks" })
+
+      return createProductVariantsWorkflow.runAsStep({
+        input: transform(
+          { buckets, existingVariants },
+          ({ buckets, existingVariants }) => ({
+            product_variants: withNextVariantRanks(
+              buckets.variantCreates.map(
+                ({ inventory: _inventory, ...variant }) => variant,
+              ),
+              parseGraphRows(VariantRankRowSchema, existingVariants),
+            ),
+          }),
+        ),
+      })
+    })
 
     const createdVariantStock = when(
       { buckets },

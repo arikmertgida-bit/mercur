@@ -2061,11 +2061,11 @@
       "noExistingItemsAddedLabel": "Henüz mevcut ürün eklenmedi",
       "chooseRegionTooltip": "Önce bir bölge seçin",
       "useExistingCustomerLabel": "Mevcut müşteriyi kullan",
-      "addShippingMethodsAction": "teslimat yöntemlerini ekle",
+      "addShippingMethodsAction": "Teslimat yöntemlerini ekle",
       "unitPriceOverrideLabel": "Birim fiyat geçersiz kılma",
-      "shippingOptionLabel": "teslimat seçeneği",
+      "shippingOptionLabel": "Teslimat seçeneği",
       "shippingOptionHint": "Taslak sipariş için teslimat seçeneğini seçin.",
-      "shippingPriceOverrideLabel": "teslimat fiyatı geçersiz kılma",
+      "shippingPriceOverrideLabel": "Teslimat fiyatı geçersiz kılma",
       "shippingPriceOverrideHint": "Taslak sipariş için teslimat fiyatını geçersiz kılın.",
       "sendNotificationLabel": "Bildirim gönder",
       "sendNotificationHint": "Taslak sipariş oluşturulduğunda müşteriye bir bildirim gönderin."
@@ -2283,20 +2283,20 @@
     }
   },
   "shippingProfile": {
-    "domain": "teslimat Profilleri",
+    "domain": "Teslimat Profilleri",
     "subtitle": "Benzer teslimat gereksinimlerine sahip ürünleri profillere gruplandırın.",
     "create": {
-      "header": "teslimat Profili Oluştur",
+      "header": "Teslimat Profili Oluştur",
       "hint": "Benzer teslimat gereksinimlerine sahip ürünleri gruplandırmak için yeni bir teslimat profili oluşturun.",
-      "successToast": "teslimat profili {{name}} başarıyla oluşturuldu."
+      "successToast": "Teslimat profili {{name}} başarıyla oluşturuldu."
     },
     "delete": {
-      "title": "teslimat Profilini Sil",
-      "description": "teslimat profili {{name}} silinmek üzere. Bu işlem geri alınamaz.",
-      "successToast": "teslimat profili {{name}} başarıyla silindi."
+      "title": "Teslimat Profilini Sil",
+      "description": "Teslimat profili {{name}} silinmek üzere. Bu işlem geri alınamaz.",
+      "successToast": "Teslimat profili {{name}} başarıyla silindi."
     },
     "tooltip": {
-      "type": "teslimat profili türünü girin, örneğin: Ağır, Aşırı Büyük, Sadece teslimat, vb."
+      "type": "Teslimat profili türünü girin, örneğin: Ağır, Aşırı Büyük, Sadece teslimat, vb."
     }
   },
   "taxRegions": {
@@ -2479,7 +2479,7 @@
           "productTag": "Ürün etiketi",
           "productType": "Ürün türü",
           "customerGroup": "Müşteri grubu",
-          "shippingOption": "teslimat seçeneği"
+          "shippingOption": "Teslimat seçeneği"
         },
         "modal": {
           "header": "Hedef ekle"

@@ -27,6 +27,7 @@ import {
 import {
   createProductAttributesStep,
   createProductAttributeValuesStep,
+  syncProductOptionValuesStep,
 } from "../steps"
 import { attributesById } from "../utils/graph-rows"
 
@@ -85,7 +86,7 @@ export const addProductAttributesToProductWorkflow = createWorkflow(
             inlineAxisOptions.push({
               title: ref.title,
               is_exclusive: true,
-              values: ref.values ?? [],
+              values: Array.from(new Set(ref.values ?? [])),
             })
           }
         })
@@ -160,11 +161,19 @@ export const addProductAttributesToProductWorkflow = createWorkflow(
               const attributeId = inlineAttrs[attrIdx].id
               if (ref.is_variant_axis) {
                 const optionIdx = optionsPlan.optionIdxByKey[key(i, j)]
-                for (const ov of inlineOptions[optionIdx].values ?? []) {
+                const optionValueIds = new Map(
+                  (inlineOptions[optionIdx].values ?? []).map((ov) => [
+                    ov.value,
+                    ov.id,
+                  ]),
+                )
+                // The seller's order, not the one Medusa returns the new
+                // option values in: the ranks are assigned from it.
+                for (const name of new Set(ref.values ?? [])) {
                   rows.push({
-                    name: ov.value,
+                    name,
                     attribute_id: attributeId,
-                    product_option_value_id: ov.id,
+                    product_option_value_id: optionValueIds.get(name) ?? null,
                   })
                   // The formatter reads the selected axis subset from the
                   // product_attribute_value_link pivot (native options populate
@@ -201,6 +210,12 @@ export const addProductAttributesToProductWorkflow = createWorkflow(
     )
 
     const createdValues = createProductAttributeValuesStep(valuePlan.rows)
+
+    syncProductOptionValuesStep(
+      transform({ inlineAttrs, createdValues }, ({ inlineAttrs }) => ({
+        attribute_ids: inlineAttrs.map((attribute) => attribute.id),
+      })),
+    )
 
     const optionPairs = transform(
       { items, attributesQuery, optionsPlan, inlineOptions },

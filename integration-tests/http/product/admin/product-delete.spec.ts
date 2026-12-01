@@ -94,6 +94,35 @@ medusaIntegrationTestRunner({
         await expectAdminNotFound(product.id)
       })
 
+      it("deletes the attributes the product had on its own, not the others", async () => {
+        const axis = (title: string) => ({
+          title,
+          type: "multi_select" as const,
+          values: ["S", "M"],
+          is_variant_axis: true,
+        })
+        const doomed = await createVendorProduct(api, sellerHeaders, {
+          title: `Delete Scoped ${Date.now()}`,
+          attributes: [axis("Doomed size")],
+          variants: [{ title: "S", options: { "Doomed size": "S" } }],
+        })
+        await createVendorProduct(api, sellerHeaders, {
+          title: `Keep Scoped ${Date.now()}`,
+          attributes: [axis("Kept size")],
+          variants: [{ title: "S", options: { "Kept size": "S" } }],
+        })
+
+        await api.delete(`/vendor/products/${doomed.id}`, sellerHeaders)
+
+        const query = container.resolve(ContainerRegistrationKeys.QUERY)
+        const { data: attributes } = await query.graph({
+          entity: "product_attribute",
+          fields: ["name", "values.name"],
+          filters: { name: ["Doomed size", "Kept size"] },
+        })
+        expect(attributes.map((attribute) => attribute.name)).toEqual(["Kept size"])
+      })
+
       it("leaves other products untouched", async () => {
         const doomed = await createVendorProduct(api, sellerHeaders, {
           title: `Delete Doomed ${Date.now()}`,

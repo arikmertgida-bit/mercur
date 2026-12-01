@@ -166,6 +166,8 @@ declare module "@mercurjs/dashboard-sdk" {
     "settings/attributes": true
     "settings/commissions": true
     "settings/locations": true
+    "settings/locations/shipping-option-types": true
+    "settings/locations/shipping-profiles": true
     "settings/marketplace": true
     "settings/product-tags": true
     "settings/product-types": true

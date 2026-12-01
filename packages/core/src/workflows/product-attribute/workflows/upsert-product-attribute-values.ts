@@ -19,6 +19,7 @@ import {
 } from "@mercurjs/types"
 
 import type ProductAttributeModuleService from "../../../modules/product-attribute/service"
+import { syncProductOptionValuesStep } from "../steps"
 
 export type UpsertProductAttributeValuesWorkflowInput = {
   attribute_id: string
@@ -36,7 +37,6 @@ type UpsertCompensateInput = {
   previousValues: ProductAttributeValueDTO[]
 }
 
-// Known gap: rename-in-place does not re-sync the mirrored option.
 const upsertProductAttributeValuesStep = createStep(
   upsertProductAttributeValuesStepId,
   async (data: UpsertStepInput, { container }) => {
@@ -114,8 +114,9 @@ export const upsertProductAttributeValuesWorkflow = createWorkflow(
     })
 
     // Global variant-axis attributes back a shared Medusa ProductOption. Values
-    // added or renamed through this endpoint must be mirrored onto it, otherwise
-    // variant create fails with "Option value X does not exist for option Y".
+    // added through this endpoint must be mirrored onto it, otherwise variant
+    // create fails with "Option value X does not exist for option Y". A renamed
+    // value keeps its option value; `syncProductOptionValuesStep` renames that.
     const mirroredOption = when({ attributeQuery }, ({ attributeQuery }) => {
       const attribute = attributeQuery.data
       return (
@@ -132,6 +133,7 @@ export const upsertProductAttributeValuesWorkflow = createWorkflow(
             (v: { name: string }) => v.name,
           )
           const incoming = input.values
+            .filter((v) => !v.id)
             .map((v) => v.name)
             .filter((name): name is string => !!name)
           return {
@@ -155,9 +157,8 @@ export const upsertProductAttributeValuesWorkflow = createWorkflow(
           ]),
         )
         return input.values.map((v) => {
-          const product_option_value_id = v.name
-            ? idByValue.get(v.name)
-            : undefined
+          const product_option_value_id =
+            v.name && !v.id ? idByValue.get(v.name) : undefined
           return {
             ...v,
             attribute_id: input.attribute_id,
@@ -168,6 +169,12 @@ export const upsertProductAttributeValuesWorkflow = createWorkflow(
     )
 
     const values = upsertProductAttributeValuesStep(rows)
+
+    syncProductOptionValuesStep(
+      transform({ input, values }, ({ input }) => ({
+        attribute_ids: [input.attribute_id],
+      })),
+    )
 
     return new WorkflowResponse(values)
   },

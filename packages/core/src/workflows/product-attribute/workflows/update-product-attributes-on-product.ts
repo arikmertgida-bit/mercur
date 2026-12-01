@@ -26,6 +26,8 @@ import {
 import {
   createProductAttributeValuesStep,
   detachProductOptionValuesFromProductStep,
+  orderProductAttributeValuesStep,
+  syncProductOptionValuesStep,
   updateProductAttributeValuesStep,
 } from "../steps"
 import { createProductAttributeValuesWorkflow } from "./create-product-attribute-values"
@@ -455,6 +457,30 @@ export const updateProductAttributesOnProductWorkflow = createWorkflow(
       createRemoteLinkStep(exclusiveAddLinks).config({
         name: "upd-pa-exclusive-add-links",
       }),
+    )
+
+    const orderPlan = transform(
+      { attributesQuery, resolvedUpdate, createdExclusiveValues },
+      ({ attributesQuery, resolvedUpdate }) => {
+        const attrsById = attributesById(attributesQuery.data)
+        return resolvedUpdate.flatMap((ref) => {
+          const attr = attrsById.get(ref.id)
+          return ref.order?.length && isAxis(attr) && attr.product_id
+            ? [{ attribute_id: ref.id, names: ref.order }]
+            : []
+        })
+      },
+    )
+
+    const ordered = when(
+      { orderPlan },
+      ({ orderPlan }) => orderPlan.length > 0,
+    ).then(() => orderProductAttributeValuesStep({ orders: orderPlan }))
+
+    syncProductOptionValuesStep(
+      transform({ orderPlan, ordered }, ({ orderPlan }) => ({
+        attribute_ids: orderPlan.map((order) => order.attribute_id),
+      })),
     )
 
     const renamePlan = transform(

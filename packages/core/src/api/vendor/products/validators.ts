@@ -437,6 +437,7 @@ const VendorBatchAttributeUpdate = z
       .optional(),
     remove: z.array(z.string()).optional(),
     value_ids: z.array(z.string()).optional(),
+    order: z.array(z.string()).optional(),
     value: VendorBatchAttributeScalar.optional(),
   })
   .strict()

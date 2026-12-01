@@ -13,6 +13,7 @@ import {
   type NavGroup,
   type NavGroupItem,
   applyNavGroups,
+  keepReachableNavItems,
   useExtension,
   usePermissions,
 } from "@mercurjs/dashboard-shared";
@@ -98,6 +99,12 @@ const useSettingRoutes = (): INavItem[] => {
       {
         label: t("stockLocations.domain"),
         to: "/settings/locations",
+        items: [
+          {
+            label: t("stockLocations.sidebar.shippingProfiles.label"),
+            to: "/settings/locations/shipping-profiles",
+          },
+        ],
       },
     ],
     [t],
@@ -142,7 +149,7 @@ const useSettingsGroups = (): NavGroup[] => {
           {
             id: "general",
             label: t("app.nav.settings.general"),
-            items: routes.filter(canReach).map(toGroupItem),
+            items: keepReachableNavItems(routes, canReach).map(toGroupItem),
           },
         ],
         extensionNavItems,

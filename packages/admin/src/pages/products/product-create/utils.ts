@@ -269,43 +269,39 @@ export const generateVariantsFromAttributes = (
 
   const permutations = getPermutations(variantAxes)
 
-  // Preserve existing variants that still match a permutation
-  const newVariants = currentVariants.reduce<typeof currentVariants>((acc, variant) => {
+  // Every existing variant keeps its data on the first permutation it still
+  // matches.
+  const keptVariants = new Map<string, (typeof currentVariants)[number]>()
+  for (const variant of currentVariants) {
     const opts = variant.options
-    if (!opts || Object.keys(opts).length === 0) return acc
+    if (!opts || Object.keys(opts).length === 0) continue
 
     const match = permutations.find((perm) =>
       Object.keys(opts).every((key) => opts[key] === perm[key])
     )
-    if (match) {
-      acc.push({
-        ...variant,
-        title: Object.values(match).join(" / "),
-        options: match,
-        is_default: false,
-      })
-    }
-    return acc
-  }, [])
-
-  // Add new permutations not yet in the list
-  const usedSet = new Set(
-    newVariants.map((v) => JSON.stringify(v.options))
-  )
-  for (const perm of permutations) {
-    if (!usedSet.has(JSON.stringify(perm))) {
-      newVariants.push({
-        title: Object.values(perm).join(" / "),
-        options: perm,
-        should_create: true,
-        variant_rank: newVariants.length,
-        prices: {},
-        inventory: {},
-      })
+    const key = JSON.stringify(match)
+    if (match && !keptVariants.has(key)) {
+      keptVariants.set(key, variant)
     }
   }
 
-  return newVariants
+  // Variants follow the order of the values, whenever a value was added, and
+  // no two of them share a rank.
+  return permutations.map((options, variant_rank) => {
+    const title = Object.values(options).join(" / ")
+    const kept = keptVariants.get(JSON.stringify(options))
+    if (kept) {
+      return { ...kept, title, options, variant_rank, is_default: false }
+    }
+    return {
+      title,
+      options,
+      should_create: true,
+      variant_rank,
+      prices: {},
+      inventory: {},
+    }
+  })
 }
 
 type VariantSyncForm = Pick<
