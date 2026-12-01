@@ -2753,20 +2753,6 @@
         }
       }
     },
-    "productDetailInfoWidget": {
-      "type": "object",
-      "properties": {
-        "title": {
-          "type": "string"
-        },
-        "description": {
-          "type": "string"
-        },
-        "fallbackTitle": {
-          "type": "string"
-        }
-      }
-    },
     "providers": {
       "type": "object",
       "properties": {

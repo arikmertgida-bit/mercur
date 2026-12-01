@@ -956,11 +956,6 @@
       "lowStock": "Χαμηλό απόθεμα"
     }
   },
-  "productDetailInfoWidget": {
-    "title": "Επέκταση",
-    "description": "Γραφικό στοιχείο για {{title}} ({{id}}).",
-    "fallbackTitle": "αυτό το προϊόν"
-  },
   "providers": {
     "tokens": {
       "system": "Σύστημα",

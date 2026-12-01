@@ -14,8 +14,8 @@
     "range": "Raspon",
     "search": "Pretraga",
     "of": "od",
-    "results": "rezultati",
-    "pages": "stranice",
+    "results": "rezultata",
+    "pages": "stranica",
     "next": "Sljedeće",
     "prev": "Prethodno",
     "is": "je",
@@ -964,11 +964,6 @@
       "lowStock": "Niska zaliha"
     },
     "variantCount_few": "{{count}} varijante"
-  },
-  "productDetailInfoWidget": {
-    "title": "Ekstenzija",
-    "description": "Vidžet za {{title}} ({{id}}).",
-    "fallbackTitle": "ovaj proizvod"
   },
   "providers": {
     "tokens": {

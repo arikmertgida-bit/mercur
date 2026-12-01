@@ -92,6 +92,31 @@ medusaIntegrationTestRunner({
         (await api.post(`/admin/products`, createPayload(), adminHeaders)).data
           .product
 
+      const createProductWithAxis = async () => {
+        const payload = createPayload()
+        return (
+          await api.post(
+            `/admin/products`,
+            {
+              ...payload,
+              attributes: [
+                {
+                  title: "Renk",
+                  type: "multi_select",
+                  values: ["Siyah", "Beyaz"],
+                  is_variant_axis: true,
+                },
+              ],
+              variants: payload.variants.map((variant) => ({
+                ...variant,
+                options: { Renk: "Siyah" },
+              })),
+            },
+            adminHeaders
+          )
+        ).data.product
+      }
+
       const errorOf = async (request: Promise<unknown>) => {
         const error = await request.catch((e) => e)
         return {
@@ -240,13 +265,14 @@ medusaIntegrationTestRunner({
         })
 
         it("adds a variant whose stock belongs to the product's seller", async () => {
-          const product = await createProduct()
+          const product = await createProductWithAxis()
 
           const foreign = await errorOf(
             api.post(
               `/admin/products/${product.id}/variants`,
               {
                 title: "Second",
+                options: { Renk: "Beyaz" },
                 prices: [{ amount: 50, currency_code: "usd" }],
                 inventory: [{ location_id: sellerB.locationId, quantity: 1 }],
               },
@@ -260,6 +286,7 @@ medusaIntegrationTestRunner({
             `/admin/products/${product.id}/variants`,
             {
               title: "Second",
+              options: { Renk: "Beyaz" },
               sku: `SKU2-${counter}`,
               prices: [{ amount: 50, currency_code: "usd" }],
               inventory: [{ location_id: sellerA.locationId, quantity: 3 }],

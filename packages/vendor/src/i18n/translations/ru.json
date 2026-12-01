@@ -974,11 +974,6 @@
       "lowStock": "Низкий запас"
     }
   },
-  "productDetailInfoWidget": {
-    "title": "Расширение",
-    "description": "Виджет для {{title}} ({{id}}).",
-    "fallbackTitle": "этого товара"
-  },
   "providers": {
     "tokens": {
       "system": "Система",

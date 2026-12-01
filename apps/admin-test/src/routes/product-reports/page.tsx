@@ -12,7 +12,7 @@ import {
   toast,
 } from "@medusajs/ui"
 import { ExclamationCircle, Trash, CheckCircleSolid, EyeSlash } from "@medusajs/icons"
-import { ActionMenu, NoRecords, RTL_TABLE_CLASSNAME } from "@mercurjs/dashboard-shared"
+import { ActionMenu, LocalizedTablePagination, NoRecords, RTL_TABLE_CLASSNAME } from "@mercurjs/dashboard-shared"
 
 import type { InferClientOutput } from "@mercurjs/client"
 
@@ -249,7 +249,7 @@ const ProductReportsPage = () => {
       )}
 
       {count > PAGE_SIZE ? (
-        <Table.Pagination
+        <LocalizedTablePagination
           count={count}
           pageSize={PAGE_SIZE}
           pageIndex={offset / PAGE_SIZE}

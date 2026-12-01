@@ -483,7 +483,7 @@ const useDataTableTranslations = () => {
   const toolbarTranslations = {
     clearAll: t("actions.clearAll"),
     sort: t("filters.sortLabel"),
-    columns: "Columns",
+    columns: t("dataGrid.columns.view"),
   };
 
   return {

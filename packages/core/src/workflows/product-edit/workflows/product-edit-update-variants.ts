@@ -14,6 +14,8 @@ import {
   JsonValue,
 } from "@mercurjs/types"
 
+import { z } from "zod"
+
 import {
   isJsonObject,
   type JsonSnapshot,
@@ -25,6 +27,7 @@ import {
   validateNoPendingProductChangeStep,
   validateVariantsBelongToProductStep,
 } from "../steps"
+import { validateVariantsDistinguishableStep } from "../../product/steps"
 import { stageProductChangeWorkflow } from "./stage-product-change"
 
 export type ProductEditVariantAddOperation = {
@@ -56,6 +59,8 @@ export type ProductEditUpdateVariantsWorkflowInput = {
 
 export const productEditUpdateVariantsWorkflowId =
   "product-edit-update-variants"
+
+const VariantOptionsSchema = z.record(z.string(), z.string()).nullish()
 
 const NON_EDITABLE_VARIANT_FIELDS = new Set(["manage_inventory"])
 
@@ -107,6 +112,24 @@ export const productEditUpdateVariantsWorkflow: ReturnWorkflow<
       transform({ input, variantIdsToValidate }, ({ input, variantIdsToValidate }) => ({
         product_id: input.product_id,
         variant_ids: variantIdsToValidate,
+      })),
+    )
+
+    validateVariantsDistinguishableStep(
+      transform({ input }, ({ input }) => ({
+        products: [
+          {
+            product_id: input.product_id,
+            added: input.operations.flatMap((op) =>
+              op.type === "add"
+                ? [{ options: VariantOptionsSchema.parse(op.variant.options) }]
+                : [],
+            ),
+            removed_variant_ids: input.operations.flatMap((op) =>
+              op.type === "remove" ? [op.variant_id] : [],
+            ),
+          },
+        ],
       })),
     )
 

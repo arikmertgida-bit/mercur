@@ -219,8 +219,8 @@ export type CreateProductDTO = Omit<UpstreamCreateProductDTO, "options"> & {
    * attributes become native (shared or exclusive) `ProductOption`s that
    * variants bind to via their `options` name-map.
    *
-   * Callers do NOT pass native `options`: the wrapper seeds a default option so
-   * the product is creatable, and axis attributes add the real options.
+   * Callers do NOT pass native `options`: axis attributes add the options, and a
+   * product without an axis has none.
    */
   attributes?: ProductAttributeBatchAdd[]
 }

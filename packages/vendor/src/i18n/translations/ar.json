@@ -14,8 +14,8 @@
     "range": "نطاق",
     "search": "بحث",
     "of": "من",
-    "results": "نتائج",
-    "pages": "صفحات",
+    "results": "نتيجة",
+    "pages": "صفحة",
     "next": "التالي",
     "prev": "السابق",
     "is": "هو",
@@ -991,11 +991,6 @@
     "variantCount_two": "متغيران",
     "variantCount_few": "{{count}} متغيرات",
     "variantCount_many": "{{count}} متغيرًا"
-  },
-  "productDetailInfoWidget": {
-    "title": "الإضافة",
-    "description": "أداة لـ {{title}} ({{id}}).",
-    "fallbackTitle": "هذا المنتج"
   },
   "providers": {
     "tokens": {

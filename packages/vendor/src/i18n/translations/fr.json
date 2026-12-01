@@ -14,7 +14,7 @@
     "apply": "Appliquer",
     "range": "Plage",
     "search": "Rechercher",
-    "of": "de",
+    "of": "sur",
     "results": "résultats",
     "pages": "pages",
     "next": "Suivant",
@@ -964,11 +964,6 @@
       "lowStock": "Stock faible"
     },
     "variantCount_many": "{{count}} variantes"
-  },
-  "productDetailInfoWidget": {
-    "title": "Extension",
-    "description": "Widget pour {{title}} ({{id}}).",
-    "fallbackTitle": "ce produit"
   },
   "providers": {
     "tokens": {

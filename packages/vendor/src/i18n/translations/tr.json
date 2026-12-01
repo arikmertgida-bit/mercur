@@ -13,9 +13,9 @@
     "apply": "Uygula",
     "range": "Aralık",
     "search": "Ara",
-    "of": "arasında",
-    "results": "sonuçlar",
-    "pages": "sayfalar",
+    "of": "/",
+    "results": "sonuç",
+    "pages": "sayfa",
     "next": "Sonraki",
     "prev": "Önceki",
     "is": "olduğunda",
@@ -960,11 +960,6 @@
       "noChanges": "Kaydedilecek değişiklik yok.",
       "success": "Ürünler başarıyla güncellendi."
     }
-  },
-  "productDetailInfoWidget": {
-    "title": "Uzantı",
-    "description": "{{title}} ({{id}}) için widget.",
-    "fallbackTitle": "bu ürün"
   },
   "providers": {
     "tokens": {

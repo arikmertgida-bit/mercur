@@ -1,16 +1,8 @@
 import { createFormControl } from "react-hook-form"
-import { beforeAll, describe, expect, test } from "vitest"
+import { describe, expect, test } from "vitest"
 
-import { i18n } from "../../../../components/utilities/i18n/i18n"
-import en from "../../../../i18n/translations/en.json"
 import { ProductCreateSchemaType } from "../types"
 import { subscribeVariantsToAttributes } from "../utils"
-
-// utils.ts reads default titles through the shared i18n singleton, which the
-// panel only initialises at runtime via <I18n />.
-beforeAll(async () => {
-  await i18n.init({ lng: "en", resources: { en: { translation: en } } })
-})
 
 const customAxis = (title: string, values: string[]) => ({
   attribute_id: undefined,
@@ -34,7 +26,7 @@ describe("subscribeVariantsToAttributes", () => {
   test("seeds a default variant when no axis is set", () => {
     const { titles } = setup()
 
-    expect(titles()).toEqual(["Default variant"])
+    expect(titles()).toEqual([""])
   })
 
   test("rebuilds rows for every value added to an axis", () => {
@@ -98,7 +90,7 @@ describe("subscribeVariantsToAttributes", () => {
     form.setValue("attributes", [
       { ...customAxis("Edition", ["Standard", "Deluxe"]), use_for_variants: false },
     ])
-    expect(titles()).toEqual(["Default variant"])
+    expect(titles()).toEqual([""])
 
     form.setValue("attributes.0.use_for_variants", true)
     expect(titles()).toEqual(["Standard", "Deluxe"])
@@ -110,6 +102,6 @@ describe("subscribeVariantsToAttributes", () => {
     unsubscribe()
     form.setValue("attributes", [customAxis("Edition", ["Standard"])])
 
-    expect(titles()).toEqual(["Default variant"])
+    expect(titles()).toEqual([""])
   })
 })

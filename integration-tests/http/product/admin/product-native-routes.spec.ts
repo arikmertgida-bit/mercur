@@ -36,7 +36,18 @@ medusaIntegrationTestRunner({
                 title: "Native Routes Product",
                 status: "published",
                 seller_ids: [seller.id],
-                variants: [{ title: "V1" }, { title: "V2" }],
+                attributes: [
+                  {
+                    title: "Renk",
+                    type: "multi_select",
+                    values: ["Siyah", "Beyaz"],
+                    is_variant_axis: true,
+                  },
+                ],
+                variants: [
+                  { title: "V1", options: { Renk: "Siyah" } },
+                  { title: "V2", options: { Renk: "Beyaz" } },
+                ],
               },
             ],
           },
@@ -84,7 +95,9 @@ medusaIntegrationTestRunner({
         )
 
         expect(response.status).toEqual(200)
-        expect(response.data.product_options).toEqual(expect.any(Array))
+        expect(
+          response.data.product_options.map((o: { title: string }) => o.title)
+        ).toEqual(["Renk"])
       })
 
       it("GET /admin/product-variants lists variants", async () => {

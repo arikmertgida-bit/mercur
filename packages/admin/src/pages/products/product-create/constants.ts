@@ -158,8 +158,9 @@ export const EditProductMediaSchema = z.object({
   media: z.array(MediaSchema),
 })
 
-// A function so the placeholder variant title is translated in the language
-// active when the form opens, not the one active when this module loaded.
+// The only variant of a product without an axis is named after the product
+// (customers read the variant title on their orders) unless the admin types a
+// title, so it starts blank.
 export const getProductCreateFormDefaults = (): Partial<
   z.infer<typeof ProductCreateSchema>
 > => ({
@@ -168,7 +169,7 @@ export const getProductCreateFormDefaults = (): Partial<
   tags: [],
   variants: decorateVariantsWithDefaultValues([
     {
-      title: i18n.t("products.create.defaults.variantTitle"),
+      title: "",
       should_create: true,
       variant_rank: 0,
       options: {},

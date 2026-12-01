@@ -5,6 +5,7 @@ import {
   MEMBER_PERMISSIONS_ESCALATION_CODE,
   MEMBER_PERMISSIONS_INVALID_CODE,
   PRODUCT_SHIPPING_PROFILE_REQUIRED_CODE,
+  PRODUCT_VARIANT_OPTIONS_REQUIRED_CODE,
   PROMOTION_PRODUCT_NOT_OWNED_CODE,
   SELLER_IMAGE_NOT_OWNED_CODE,
   SELLER_PENDING_APPROVAL_CODE,
@@ -234,6 +235,14 @@ export function translateVendorError(
         code: error.code,
         type: error.type,
         message: messages.customCodes.product_shipping_profile_required,
+      }
+    }
+
+    if (error.code === PRODUCT_VARIANT_OPTIONS_REQUIRED_CODE) {
+      return {
+        code: error.code,
+        type: error.type,
+        message: messages.customCodes.product_variant_options_required,
       }
     }
 

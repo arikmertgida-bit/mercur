@@ -15,7 +15,7 @@
     "range": "Bereich",
     "search": "Suchen",
     "of": "von",
-    "results": "Ergebnisse",
+    "results": "Ergebnissen",
     "pages": "Seiten",
     "next": "Nächste",
     "prev": "Zurück",
@@ -955,11 +955,6 @@
       "header": "Bestandsverfolgung",
       "lowStock": "Niedriger Lagerbestand"
     }
-  },
-  "productDetailInfoWidget": {
-    "title": "Erweiterung",
-    "description": "Widget für {{title}} ({{id}}).",
-    "fallbackTitle": "dieses Produkt"
   },
   "providers": {
     "tokens": {

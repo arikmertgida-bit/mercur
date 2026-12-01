@@ -956,11 +956,6 @@
       "lowStock": "Lage voorraad"
     }
   },
-  "productDetailInfoWidget": {
-    "title": "Extensie",
-    "description": "Widget voor {{title}} ({{id}}).",
-    "fallbackTitle": "dit product"
-  },
   "providers": {
     "tokens": {
       "system": "Systeem",

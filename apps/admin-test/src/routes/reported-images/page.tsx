@@ -13,6 +13,7 @@ import {
 } from "@medusajs/ui"
 import { Photo, CheckCircleSolid, EyeSlash } from "@medusajs/icons"
 import {
+  LocalizedTablePagination,
   ActionMenu,
   NoRecords,
   RTL_TABLE_CLASSNAME,
@@ -211,7 +212,7 @@ const ReportedImagesPage = () => {
       )}
 
       {count > PAGE_SIZE ? (
-        <Table.Pagination
+        <LocalizedTablePagination
           count={count}
           pageSize={PAGE_SIZE}
           pageIndex={offset / PAGE_SIZE}

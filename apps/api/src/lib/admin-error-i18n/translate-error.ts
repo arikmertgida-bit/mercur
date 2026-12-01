@@ -15,6 +15,7 @@ import {
   PRODUCT_SHIPPING_PROFILE_NOT_SELLER_CODE,
   PRODUCT_STOCK_LOCATION_NOT_SELLER_CODE,
 } from "@mercurjs/core/api/utils/admin-error-codes"
+import { PRODUCT_VARIANT_OPTIONS_REQUIRED_CODE } from "@mercurjs/core/api/utils/vendor-error-codes"
 
 import { AUTOMATIC_PROMOTION_ATTRIBUTE_BUDGET_CODE } from "../campaign-budget-attribute"
 import type { AdminLanguage } from "./languages"
@@ -167,6 +168,8 @@ function adminCodeMessage(
       return customCodes.product_shipping_profile_not_seller
     case PRODUCT_STOCK_LOCATION_NOT_SELLER_CODE:
       return customCodes.product_stock_location_not_seller
+    case PRODUCT_VARIANT_OPTIONS_REQUIRED_CODE:
+      return customCodes.product_variant_options_required
     case ORDER_VARIANT_NOT_SELLER_CODE:
       return customCodes.order_variant_not_seller
     case PRODUCT_INVENTORY_ITEM_NOT_SELLER_CODE:

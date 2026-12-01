@@ -965,11 +965,6 @@
     },
     "variantCount_many": "{{count}} variantes"
   },
-  "productDetailInfoWidget": {
-    "title": "Extensão",
-    "description": "Widget para {{title}} ({{id}}).",
-    "fallbackTitle": "este produto"
-  },
   "providers": {
     "tokens": {
       "system": "Sistema",

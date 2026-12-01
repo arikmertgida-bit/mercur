@@ -2,7 +2,6 @@ import { HttpTypes } from "@medusajs/types"
 import type { ProductAttributeBatchAdd } from "@mercurjs/types"
 import { AttributeType } from "@mercurjs/types/product"
 import { UseFormReturn } from "react-hook-form"
-import { i18n } from "../../../components/utilities/i18n/i18n"
 import { castNumber } from "../../../lib/cast-number"
 import { isTruthy } from "../../../lib/is-truthy"
 import { ResolvedMediaEntry } from "../common/hooks/use-product-media-upload"
@@ -58,20 +57,7 @@ export const normalizeProductFormValues = (
     ?.filter((media) => media !== thumbnailMedia)
     .map((media) => ({ url: media.url }))
 
-  const hasAxis = (values.attributes ?? []).some(
-    (a) => a.use_for_variants && toValueArray(a.values).length > 0
-  )
-
   const attributes = normalizeFormAttributes(values.attributes ?? [])
-
-  if (!hasAxis) {
-    attributes.push({
-      title: i18n.t("products.create.defaults.optionTitle"),
-      type: AttributeType.MULTI_SELECT,
-      values: [i18n.t("products.create.defaults.optionValue")],
-      is_variant_axis: true,
-    })
-  }
 
   return {
     is_giftcard: false,
@@ -101,7 +87,7 @@ export const normalizeProductFormValues = (
     attributes: attributes.length ? attributes : undefined,
     variants: normalizeVariants(
       values.variants.filter((variant) => variant.should_create),
-      hasAxis,
+      values.title.trim(),
       currencies,
       {
         width: values.width ? castNumber(values.width) : undefined,
@@ -138,7 +124,7 @@ type VariantPhysicalDefaults = {
 // them null even though the seller entered real values.
 export const normalizeVariants = (
   variants: ProductCreateSchemaType["variants"],
-  hasAxis: boolean,
+  productTitle: string,
   currencies: string[],
   physicalDefaults: VariantPhysicalDefaults = {},
 ): NormalizedCreateProductVariant[] => {
@@ -172,16 +158,8 @@ export const normalizeVariants = (
         variant.title ||
         (hasOpts
           ? Object.values(opts).join(" / ")
-          : i18n.t("products.create.defaults.variantTitle")),
-      options: hasOpts
-        ? opts
-        : hasAxis
-          ? undefined
-          : {
-              [i18n.t("products.create.defaults.optionTitle")]: i18n.t(
-                "products.create.defaults.optionValue"
-              ),
-            },
+          : productTitle),
+      options: hasOpts ? opts : undefined,
       sku: variant.sku || undefined,
       ean: variant.ean || undefined,
       upc: variant.upc || undefined,
@@ -339,7 +317,7 @@ export const generateVariantsFromAttributes = (
     }
     return decorateVariantsWithDefaultValues([
       {
-        title: i18n.t("products.create.defaults.variantTitle"),
+        title: "",
         should_create: true,
         variant_rank: 0,
         options: {},

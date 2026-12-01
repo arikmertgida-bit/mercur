@@ -4,7 +4,6 @@ import type { ProductAttributeBatchAdd } from "@mercurjs/types"
 import { AttributeType } from "@mercurjs/types/product"
 import { UseFormReturn } from "react-hook-form"
 import { sdk } from "../../../lib/client"
-import { i18n } from "../../../components/utilities/i18n/i18n"
 import { isTruthy } from "../../../lib/is-truthy"
 import { toAttributeType } from "../common/utils/attribute-type"
 import { ProductCreateSchemaType } from "./types"
@@ -30,23 +29,7 @@ export const normalizeProductFormValues = (
     ?.filter((media) => !media.isThumbnail)
     .map((media) => ({ url: media.url }))
 
-  const hasAxis = (values.attributes ?? []).some(
-    (a) => a.use_for_variants && toValueArray(a.values).length > 0
-  )
-
   const attributes = normalizeFormAttributes(values.attributes ?? [])
-
-  // Mirror Medusa's default-option seeding: a product with no real variant axis
-  // still needs one option + a default variant, modeled here as a synthetic
-  // inline axis attribute that flows through the standard inline-axis path.
-  if (!hasAxis) {
-    attributes.push({
-      title: "Default Option",
-      type: AttributeType.MULTI_SELECT,
-      values: ["Default"],
-      is_variant_axis: true,
-    })
-  }
 
   return {
     is_giftcard: false,
@@ -77,7 +60,7 @@ export const normalizeProductFormValues = (
     attributes: attributes.length ? attributes : undefined,
     variants: normalizeVariants(
       values.variants.filter((variant) => variant.should_create),
-      hasAxis,
+      values.title.trim(),
       values.regionsCurrencyMap
     ),
   }
@@ -90,7 +73,7 @@ const numericOrZero = (value: number | "" | undefined | null): number => {
 
 export const normalizeVariants = (
   variants: ProductCreateSchemaType["variants"],
-  hasAxis: boolean,
+  productTitle: string,
   regionsCurrencyMap: Record<string, string>
 ): NormalizedCreateProductVariant[] => {
   const currencies = Array.from(new Set(Object.values(regionsCurrencyMap)))
@@ -114,8 +97,8 @@ export const normalizeVariants = (
       }))
 
     return {
-      title: variant.title || (hasOpts ? Object.values(opts).join(" / ") : i18n.t("products.create.defaults.variantTitle")),
-      options: hasOpts ? opts : hasAxis ? undefined : { "Default Option": "Default" },
+      title: variant.title || (hasOpts ? Object.values(opts).join(" / ") : productTitle),
+      options: hasOpts ? opts : undefined,
       sku: variant.sku || undefined,
       variant_rank: variant.variant_rank,
       // `manage_inventory` isn't part of the create-product variant schema —
@@ -256,7 +239,7 @@ export const generateVariantsFromAttributes = (
     }
     return decorateVariantsWithDefaultValues([
       {
-        title: i18n.t("products.create.defaults.variantTitle"),
+        title: "",
         should_create: true,
         variant_rank: 0,
         options: {},

@@ -20,23 +20,19 @@ import {
   removeProductOptionsFromProductStep,
   useQueryGraphStep,
 } from "@medusajs/medusa/core-flows"
-import {
-  AttributeType,
-  CreateProductDTO,
-  ProductAttributeBatchAdd,
-  ProductChangeActionType,
-} from "@mercurjs/types"
+import { CreateProductDTO, ProductChangeActionType } from "@mercurjs/types"
 
 import { addProductAttributesToProductWorkflow } from "../../product-attribute/workflows/add-product-attributes-to-product"
 import { recordProductAuditChangeWorkflow } from "../../product-edit/workflows/record-product-audit-change"
 import { associateSellersWithInventoryItemStep } from "../../inventory-item/steps"
 import {
   associateSellersWithProductStep,
+  validateVariantsDistinguishableStep,
 } from "../steps"
 import { ProductWorkflowEvents } from "../events"
 import { withUniqueVariantRanks } from "../utils/next-variant-ranks"
+import { withoutEmptyOptions } from "../utils/variant-options"
 import { parseGraphRows } from "../../../utils/graph-rows"
-import { AttributeRowSchema } from "../../product-attribute/utils/graph-rows"
 import { z } from "zod"
 
 const VariantInventoryItemRowSchema = z.object({
@@ -78,6 +74,8 @@ export type CreateProductsWorkflowInput = {
 
 export const createProductsWorkflowId = "mercur-create-products"
 
+const PLACEHOLDER_OPTION = "__default__"
+
 export type CreateProductsWorkflowHooks = [
   Hook<
     "validate",
@@ -109,26 +107,11 @@ export const createProductsWorkflow: ReturnWorkflow<
       products: input.products,
     })
 
-    const referencedAttrIds = transform({ input }, ({ input }) =>
-      Array.from(
-        new Set(
-          input.products.flatMap((p) =>
-            (p.attributes ?? [])
-              .filter(
-                (r): r is Extract<ProductAttributeBatchAdd, { id: string }> =>
-                  "id" in r && !!r.id,
-              )
-              .map((r) => r.id),
-          ),
-        ),
-      ),
+    validateVariantsDistinguishableStep(
+      transform({ input }, ({ input }) => ({
+        products: input.products.map((p) => ({ added: p.variants ?? [] })),
+      })),
     )
-
-    const referencedAttrs = useQueryGraphStep({
-      entity: "product_attribute",
-      fields: ["id", "type", "is_variant_axis"],
-      filters: { id: referencedAttrIds },
-    }).config({ name: "mercur-create-products-axis-attrs" })
 
     // A product with no sales-channel link is invisible to every publishable
     // API key scoped to a channel, which silently breaks pricing/checkout for
@@ -142,9 +125,8 @@ export const createProductsWorkflow: ReturnWorkflow<
 
     // Stock create hard-requires ≥1 option, but a product's real axis option is
     // only attached after the row exists. So every product is born with this
-    // internal placeholder, which `defaultOptionRemovals` strips once a real
-    // option is present (axis products) and which is kept for genuinely
-    // axis-less products.
+    // internal placeholder, which `placeholderRemovals` strips again: a product
+    // without an axis has no option, so there is none to show to customers.
     const stockProducts = transform(
       { input, storeQuery },
       ({ input, storeQuery }): CreateProductWorkflowInputDTO[] => {
@@ -162,31 +144,11 @@ export const createProductsWorkflow: ReturnWorkflow<
             sales_channels: defaultSalesChannelId
               ? [{ id: defaultSalesChannelId }]
               : undefined,
-            options: [{ title: "__default__", values: ["__default__"] }],
+            options: [
+              { title: PLACEHOLDER_OPTION, values: [PLACEHOLDER_OPTION] },
+            ],
           }
         })
-      },
-    )
-
-    const hasAxisByIndex = transform(
-      { input, referencedAttrs },
-      ({ input, referencedAttrs }) => {
-        const axisIds = new Set<string>(
-          parseGraphRows(AttributeRowSchema, referencedAttrs.data)
-            .filter(
-              (a) =>
-                a.type === AttributeType.MULTI_SELECT && !!a.is_variant_axis,
-            )
-            .map((a) => a.id),
-        )
-
-        return input.products.map((p) =>
-          (p.attributes ?? []).some((r) =>
-            "id" in r
-              ? axisIds.has(r.id)
-              : r.is_variant_axis === true,
-          ),
-        )
       },
     )
 
@@ -217,47 +179,30 @@ export const createProductsWorkflow: ReturnWorkflow<
       }),
     )
 
-    const defaultOptionRemovals = transform(
-      { hasAxisByIndex, createdProducts },
-      ({ hasAxisByIndex, createdProducts }) => {
-        const pairs: { product_id: string; product_option_id: string }[] = []
-        createdProducts.forEach((p, i) => {
-          if (!hasAxisByIndex[i]) {
-            return
-          }
-          const def = (p.options ?? []).find(
-            (o) => o.title === "__default__",
-          )
-          if (def) {
-            pairs.push({ product_id: p.id, product_option_id: def.id })
-          }
-        })
-        return pairs
-      },
+    const placeholderRemovals = transform(
+      { createdProducts },
+      ({ createdProducts }) =>
+        createdProducts.flatMap((p) =>
+          (p.options ?? [])
+            .filter((o) => o.title === PLACEHOLDER_OPTION)
+            .map((o) => ({ product_id: p.id, product_option_id: o.id })),
+        ),
     )
 
-    when(
-      { defaultOptionRemovals },
-      ({ defaultOptionRemovals }) => defaultOptionRemovals.length > 0,
-    ).then(() => removeProductOptionsFromProductStep(defaultOptionRemovals))
+    removeProductOptionsFromProductStep(placeholderRemovals)
 
     const productVariants = transform(
-      { input, createdProducts, hasAxisByIndex },
-      ({ input, createdProducts, hasAxisByIndex }) =>
+      { input, createdProducts },
+      ({ input, createdProducts }) =>
         input.products.flatMap((p, idx) => {
           const product_id = createdProducts[idx]?.id
-          const formOptions = (v: { options?: Record<string, string> }) =>
-            v.options ?? {}
           // The inventory-item lookup below is keyed by
           // `product_id:variant_rank`, so every variant carries a rank and no
           // two of them share one, whatever the caller sent.
           return withUniqueVariantRanks(p.variants ?? []).map((v) => ({
             manage_inventory: (v.inventory?.length ?? 0) > 0,
-            ...v,
+            ...withoutEmptyOptions(v),
             product_id,
-            options: hasAxisByIndex[idx]
-              ? formOptions(v)
-              : { __default__: "__default__", ...formOptions(v) },
           }))
         }),
     )

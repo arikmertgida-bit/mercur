@@ -14,8 +14,8 @@
     "range": "محدوده",
     "search": "جستجو",
     "of": "از",
-    "results": "نتایج",
-    "pages": "صفحات",
+    "results": "نتیجه",
+    "pages": "صفحه",
     "next": "بعدی",
     "prev": "قبلی",
     "is": "است",
@@ -955,11 +955,6 @@
       "header": "پیگیری موجودی",
       "lowStock": "موجودی کم"
     }
-  },
-  "productDetailInfoWidget": {
-    "title": "افزونه",
-    "description": "ابزارک برای {{title}} ({{id}}).",
-    "fallbackTitle": "این محصول"
   },
   "providers": {
     "tokens": {

@@ -4,7 +4,6 @@ import { beforeAll, describe, expect, it } from "vitest"
 import type { z } from "zod"
 
 import { CreateCategoryDetailsSchema } from "../../pages/categories/category-create/components/create-category-form/schema"
-import { getProductCreateFormDefaults } from "../../pages/products/product-create/constants"
 import { CreateStoreSchema } from "../../pages/stores/store-create/components/schema"
 import ar from "../../i18n/translations/ar.json"
 import en from "../../i18n/translations/en.json"
@@ -91,8 +90,5 @@ describe("validation messages follow the active language", () => {
     const [, label] = getPromotionStatus(promotion)
 
     expect(label).toBe(dict.statuses.active)
-    expect(getProductCreateFormDefaults().variants?.[0]?.title).toBe(
-      dict.products.create.defaults.variantTitle
-    )
   })
 })

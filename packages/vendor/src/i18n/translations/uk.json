@@ -15,7 +15,7 @@
     "search": "Пошук",
     "of": "з",
     "results": "результатів",
-    "pages": "сторінки",
+    "pages": "сторінок",
     "next": "Наступна",
     "prev": "Попередня",
     "is": "є",
@@ -973,11 +973,6 @@
       "header": "Відстеження запасів",
       "lowStock": "Низький запас"
     }
-  },
-  "productDetailInfoWidget": {
-    "title": "Розширення",
-    "description": "Віджет для {{title}} ({{id}}).",
-    "fallbackTitle": "цього товару"
   },
   "providers": {
     "tokens": {

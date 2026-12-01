@@ -5,7 +5,7 @@ import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import { AttributeType, type ProductAttributeBatchAdd } from "@mercurjs/types"
 import { z } from "zod"
 
-/** The placeholder option of a product without a real axis (see `createProductsWorkflow`). */
+/** The option older CSV exports carry for a product without a variant axis. */
 const PLACEHOLDER_OPTION = "__default__"
 
 const CatalogAxisRowSchema = z.object({

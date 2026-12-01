@@ -11,7 +11,7 @@ import {
   toast,
 } from "@medusajs/ui";
 import type { RouteConfig } from "@mercurjs/dashboard-sdk";
-import { NoRecords, RTL_TABLE_CLASSNAME, useCan } from "@mercurjs/dashboard-shared";
+import { LocalizedTablePagination, NoRecords, RTL_TABLE_CLASSNAME, useCan } from "@mercurjs/dashboard-shared";
 
 import {
   ReviewReportDTO,
@@ -129,7 +129,7 @@ const VendorReviewReportsPage = () => {
       )}
 
       {totalCount > PAGE_SIZE ? (
-        <Table.Pagination
+        <LocalizedTablePagination
           count={totalCount}
           pageSize={PAGE_SIZE}
           pageIndex={offset / PAGE_SIZE}

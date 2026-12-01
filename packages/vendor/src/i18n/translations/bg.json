@@ -14,7 +14,7 @@
     "range": "Диапазон",
     "search": "Търсене",
     "of": "от",
-    "results": "резултати",
+    "results": "резултата",
     "pages": "страници",
     "next": "Следваща",
     "prev": "Предишна",
@@ -955,11 +955,6 @@
       "header": "Проследяване на наличности",
       "lowStock": "Ниска наличност"
     }
-  },
-  "productDetailInfoWidget": {
-    "title": "Разширение",
-    "description": "Джаджа за {{title}} ({{id}}).",
-    "fallbackTitle": "този продукт"
   },
   "providers": {
     "tokens": {

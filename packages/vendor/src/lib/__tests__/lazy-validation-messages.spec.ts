@@ -3,7 +3,6 @@ import i18n from "i18next"
 import { beforeAll, describe, expect, it } from "vitest"
 import type { z } from "zod"
 
-import { getProductCreateFormDefaults } from "../../pages/products/create/constants"
 import { CreateCustomerGroupSchema } from "../../pages/customer-groups/customer-group-create/components/create-customer-group-form/schema"
 import { RegisterSchema } from "../../pages/register/register-schema"
 import ar from "../../i18n/translations/ar.json"
@@ -86,8 +85,5 @@ describe("validation messages follow the active language", () => {
     const [, label] = getPromotionStatus(promotion)
 
     expect(label).toBe(dict.statuses.active)
-    expect(getProductCreateFormDefaults().variants?.[0]?.title).toBe(
-      dict.products.create.defaults.variantTitle
-    )
   })
 })

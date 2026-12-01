@@ -13,7 +13,7 @@
     "apply": "Aplicați",
     "range": "Interval",
     "search": "Căutare",
-    "of": "de",
+    "of": "din",
     "results": "rezultate",
     "pages": "pagini",
     "next": "Următorul",
@@ -964,11 +964,6 @@
       "header": "Urmărirea stocului",
       "lowStock": "Stoc redus"
     }
-  },
-  "productDetailInfoWidget": {
-    "title": "Extensie",
-    "description": "Widget pentru {{title}} ({{id}}).",
-    "fallbackTitle": "acest produs"
   },
   "providers": {
     "tokens": {

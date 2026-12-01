@@ -14,8 +14,8 @@
     "range": "Tartomány",
     "search": "Keresés",
     "of": "/",
-    "results": "eredmények",
-    "pages": "oldalak",
+    "results": "találat",
+    "pages": "oldal",
     "next": "Következő",
     "prev": "Előző",
     "is": "értéke",
@@ -645,7 +645,7 @@
     "editOptions": "Opciók szerkesztése",
     "media": {
       "label": "Média",
-      "editHint": "A termék média szerkesztése",
+      "editHint": "Adjon hozzá médiát a termékhez, hogy bemutassa a webáruházban.",
       "makeThumbnail": "Előnézeti kép választása",
       "uploadImagesLabel": "Képek feltöltése",
       "uploadImagesHint": "Húzza ide a képeket, vagy kattintson a feltöltéshez",
@@ -955,11 +955,6 @@
       "header": "Készletkövetés",
       "lowStock": "Alacsony készlet"
     }
-  },
-  "productDetailInfoWidget": {
-    "title": "Bővítmény",
-    "description": "Widget ehhez: {{title}} ({{id}}).",
-    "fallbackTitle": "ez a termék"
   },
   "providers": {
     "tokens": {

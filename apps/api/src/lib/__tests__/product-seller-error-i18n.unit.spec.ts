@@ -14,12 +14,14 @@ import {
   ORDER_VARIANT_NOT_SELLER_CODE,
   PRODUCT_INVENTORY_ITEM_NOT_SELLER_CODE,
 } from "@mercurjs/core/api/utils/admin-error-codes"
+import { PRODUCT_VARIANT_OPTIONS_REQUIRED_CODE } from "@mercurjs/core/api/utils/vendor-error-codes"
 
 import { SUPPORTED_ADMIN_LANGUAGES } from "../admin-error-i18n/languages"
 import { ADMIN_ERROR_MESSAGES } from "../admin-error-i18n/messages"
 import { translateAdminError } from "../admin-error-i18n/translate-error"
 
 const CODES = [
+  PRODUCT_VARIANT_OPTIONS_REQUIRED_CODE,
   PRODUCT_SELLER_REQUIRED_CODE,
   PRODUCT_SELLER_UNCHANGED_CODE,
   PRODUCT_SHIPPING_PROFILE_NOT_SELLER_CODE,

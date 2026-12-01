@@ -28,6 +28,7 @@ import {
 } from "../steps"
 import { associateSellersWithInventoryItemStep } from "../../inventory-item/steps"
 import { withNextVariantRanks } from "../../product/utils/next-variant-ranks"
+import { withoutEmptyOptions } from "../../product/utils/variant-options"
 import { applyProductAttributeChangeActionsWorkflow } from "./apply-product-attribute-change-actions"
 import { parseGraphRow, parseGraphRows } from "../../../utils/graph-rows"
 import { JsonSnapshot } from "../../../utils/json-schema"
@@ -185,10 +186,12 @@ export const applyProductChangeActionsWorkflow: ReturnWorkflow<
             }
             if (Object.keys(scalarFields).length) {
               variantUpdates.push(
-                parseGraphRow(StagedVariantUpdateSchema, {
-                  ...scalarFields,
-                  id: variant_id,
-                }),
+                withoutEmptyOptions(
+                  parseGraphRow(StagedVariantUpdateSchema, {
+                    ...scalarFields,
+                    id: variant_id,
+                  }),
+                ),
               )
             }
             break
@@ -281,7 +284,8 @@ export const applyProductChangeActionsWorkflow: ReturnWorkflow<
           ({ buckets, existingVariants }) => ({
             product_variants: withNextVariantRanks(
               buckets.variantCreates.map(
-                ({ inventory: _inventory, ...variant }) => variant,
+                ({ inventory: _inventory, ...variant }) =>
+                  withoutEmptyOptions(variant),
               ),
               parseGraphRows(VariantRankRowSchema, existingVariants),
             ),

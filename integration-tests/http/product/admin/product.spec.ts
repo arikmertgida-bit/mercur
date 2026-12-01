@@ -501,7 +501,7 @@ medusaIntegrationTestRunner({
         expect(await optionAttached(productId, "__default__")).toBe(false)
       })
 
-      it("create: no __default__ placeholder when product has an axis; seeded otherwise", async () => {
+      it("create: no __default__ placeholder, with or without an axis", async () => {
         // Axis product (existing axis ref) → axis option is the only option.
         const axis = await createAttr({
           name: "Axis Attr",
@@ -544,8 +544,7 @@ medusaIntegrationTestRunner({
           false,
         )
 
-        // No axis (bare product, no UI synthetic axis) → the internal
-        // "__default__" placeholder is kept so the product has at least one option.
+        // No axis → no option at all.
         const bareRes = await api.post(
           "/admin/products",
           { title: "Bare Create Product", status: "published", seller_ids: [sellerId], shipping_profile_id: profileId },
@@ -553,41 +552,7 @@ medusaIntegrationTestRunner({
         )
         expect([200, 201]).toContain(bareRes.status)
         const bareProductId = bareRes.data.product.id
-        expect(await optionAttached(bareProductId, "__default__")).toBe(true)
-      })
-
-      it("create: no-axis product seeds a Default Option axis (UI contract)", async () => {
-        // What the create form now submits when the user defines no variant axis:
-        // a synthetic inline "Default Option" axis + a variant bound to it.
-        const res = await api.post(
-          "/admin/products",
-          {
-            seller_ids: [sellerId], shipping_profile_id: profileId,
-            title: "Simple Product",
-            status: "published",
-            attributes: [
-              { title: "Default Option", values: ["Default"], is_variant_axis: true },
-            ],
-            variants: [
-              { title: "Default variant", options: { "Default Option": "Default" } },
-            ],
-          },
-          adminHeaders,
-        )
-        expect([200, 201]).toContain(res.status)
-        const productId = res.data.product.id
-
-        expect(await optionAttached(productId, "Default Option")).toBe(true)
-        // the transient scaffolding is gone once the real option exists.
-        expect(await optionAttached(productId, "__default__")).toBe(false)
-
-        const query = appContainer.resolve(ContainerRegistrationKeys.QUERY)
-        const { data } = await query.graph({
-          entity: "product_variant",
-          fields: ["title"],
-          filters: { product_id: productId },
-        })
-        expect(data.some((v: any) => v.title === "Default variant")).toBe(true)
+        expect(await optionAttached(bareProductId, "__default__")).toBe(false)
       })
 
       it("create: variants bind to axis options by value name", async () => {

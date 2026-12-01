@@ -14,8 +14,8 @@
     "range": "Intervalas",
     "search": "Paieška",
     "of": "iš",
-    "results": "rezultatai",
-    "pages": "puslapiai",
+    "results": "rezultatų",
+    "pages": "puslapių",
     "next": "Kitas",
     "prev": "Praeitas",
     "is": "yra",
@@ -964,11 +964,6 @@
       "lowStock": "Mažos atsargos"
     },
     "variantCount_few": "{{count}} variantai"
-  },
-  "productDetailInfoWidget": {
-    "title": "Plėtinys",
-    "description": "„{{title}}“ ({{id}}) valdiklis.",
-    "fallbackTitle": "šią prekę"
   },
   "providers": {
     "tokens": {

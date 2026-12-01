@@ -13,7 +13,7 @@
     "apply": "Хэрэглэх",
     "range": "Хүрээ",
     "search": "Хайх",
-    "of": "-ийн",
+    "of": "/",
     "results": "үр дүн",
     "pages": "хуудас",
     "next": "Дараах",
@@ -955,11 +955,6 @@
       "header": "Үлдэгдлийн хяналт",
       "lowStock": "Үлдэгдэл бага"
     }
-  },
-  "productDetailInfoWidget": {
-    "title": "Өргөтгөл",
-    "description": "{{title}} ({{id}})-н виджет.",
-    "fallbackTitle": "энэ бүтээгдэхүүн"
   },
   "providers": {
     "tokens": {

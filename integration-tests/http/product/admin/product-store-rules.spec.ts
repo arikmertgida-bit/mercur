@@ -70,9 +70,18 @@ medusaIntegrationTestRunner({
         title: `Urun ${counter}`,
         seller_ids: [sellerA.id],
         shipping_profile_id: sellerA.profileId,
+        attributes: [
+          {
+            title: "Renk",
+            type: "multi_select",
+            values: ["Siyah", "Mavi"],
+            is_variant_axis: true,
+          },
+        ],
         variants: [
           {
             title: "Default",
+            options: { Renk: "Siyah" },
             prices: [{ amount: 100, currency_code: "usd" }],
             inventory: [{ location_id: sellerA.locationId, quantity: 3 }],
           },
@@ -120,6 +129,7 @@ medusaIntegrationTestRunner({
               create: [
                 {
                   title: "Mavi",
+                    options: { Renk: "Mavi" },
                   prices: [{ amount: 120, currency_code: "usd" }],
                   inventory: [{ location_id: sellerA.locationId, quantity: 4 }],
                 },
@@ -144,6 +154,7 @@ medusaIntegrationTestRunner({
                 create: [
                   {
                     title: "Takipsiz",
+                    options: { Renk: "Mavi" },
                     manage_inventory: false,
                     prices: [{ amount: 120, currency_code: "usd" }],
                   },
@@ -166,6 +177,7 @@ medusaIntegrationTestRunner({
                 variants: [
                   {
                     title: "Default",
+                    options: { Renk: "Siyah" },
                     prices: [{ amount: 100, currency_code: "usd" }],
                     inventory: [{ location_id: sellerB.locationId, quantity: 1 }],
                   },
@@ -183,6 +195,7 @@ medusaIntegrationTestRunner({
                 create: [
                   {
                     title: "Yabanci",
+                    options: { Renk: "Mavi" },
                     prices: [{ amount: 120, currency_code: "usd" }],
                     inventory_items: [
                       { inventory_item_id: otherItem.itemId, required_quantity: 1 },
@@ -204,6 +217,7 @@ medusaIntegrationTestRunner({
                 create: [
                   {
                     title: "Yabanci depo",
+                    options: { Renk: "Mavi" },
                     prices: [{ amount: 120, currency_code: "usd" }],
                     inventory: [{ location_id: sellerB.locationId, quantity: 2 }],
                   },
@@ -245,6 +259,7 @@ medusaIntegrationTestRunner({
                 create: [
                   {
                     title: "Silinecek",
+                    options: { Renk: "Mavi" },
                     prices: [{ amount: 50, currency_code: "usd" }],
                   },
                 ],

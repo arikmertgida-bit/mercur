@@ -965,11 +965,6 @@
     },
     "variantCount_two": "{{count}} וריאנטים"
   },
-  "productDetailInfoWidget": {
-    "title": "הרחבה",
-    "description": "ווידג'ט עבור {{title}} ({{id}}).",
-    "fallbackTitle": "מוצר זה"
-  },
   "providers": {
     "tokens": {
       "system": "מערכת",

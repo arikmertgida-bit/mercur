@@ -15,7 +15,7 @@
     "search": "Szukaj",
     "of": "z",
     "results": "wyników",
-    "pages": "strony",
+    "pages": "stron",
     "next": "Dalej",
     "prev": "Poprzedni",
     "is": "jest",
@@ -973,11 +973,6 @@
       "header": "Śledzenie stanu magazynowego",
       "lowStock": "Niski stan magazynowy"
     }
-  },
-  "productDetailInfoWidget": {
-    "title": "Rozszerzenie",
-    "description": "Widget dla {{title}} ({{id}}).",
-    "fallbackTitle": "tego produktu"
   },
   "providers": {
     "tokens": {

@@ -13,8 +13,8 @@
     "apply": "適用",
     "range": "範囲",
     "search": "検索",
-    "of": "の",
-    "results": "結果",
+    "of": "/",
+    "results": "件",
     "pages": "ページ",
     "next": "次へ",
     "prev": "前へ",
@@ -955,11 +955,6 @@
       "header": "在庫トラッキング",
       "lowStock": "在庫少"
     }
-  },
-  "productDetailInfoWidget": {
-    "title": "拡張機能",
-    "description": "{{title}}（{{id}}）用のウィジェット。",
-    "fallbackTitle": "この商品"
   },
   "providers": {
     "tokens": {

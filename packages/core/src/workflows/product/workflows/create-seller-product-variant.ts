@@ -18,7 +18,9 @@ import { z } from "zod"
 
 import { associateSellersWithInventoryItemStep } from "../../inventory-item/steps"
 import { parseGraphRows } from "../../../utils/graph-rows"
+import { validateVariantsDistinguishableStep } from "../steps"
 import { withNextVariantRanks } from "../utils/next-variant-ranks"
+import { withoutEmptyOptions } from "../utils/variant-options"
 
 const VariantInventoryRowSchema = z.object({
   id: z.string(),
@@ -58,6 +60,25 @@ export const createSellerProductVariantWorkflow = createWorkflow(
   (
     input: WorkflowData<CreateSellerProductVariantWorkflowInput>
   ): WorkflowResponse<{ ids: string[] }> => {
+    validateVariantsDistinguishableStep(
+      transform({ input }, ({ input }) => ({
+        products: Array.from(
+          new Set(
+            input.variants.flatMap(({ variant }) =>
+              variant.product_id ? [variant.product_id] : []
+            )
+          )
+        ).map((product_id) => ({
+          product_id,
+          added: input.variants.flatMap(({ variant }) =>
+            variant.product_id === product_id
+              ? [{ options: variant.options }]
+              : []
+          ),
+        })),
+      }))
+    )
+
     const { data: existingVariants } = useQueryGraphStep({
       entity: "product_variant",
       fields: ["product_id", "variant_rank"],
@@ -72,7 +93,7 @@ export const createSellerProductVariantWorkflow = createWorkflow(
       input: transform({ input, existingVariants }, ({ input, existingVariants }) => ({
         product_variants: withNextVariantRanks(
           input.variants.map(({ variant }) => ({
-            ...variant,
+            ...withoutEmptyOptions(variant),
             manage_inventory: true,
           })),
           parseGraphRows(VariantRankRowSchema, existingVariants)

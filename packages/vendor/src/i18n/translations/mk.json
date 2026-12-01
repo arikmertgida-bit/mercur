@@ -13,7 +13,7 @@
     "apply": "Пријавете се",
     "range": "Опсег",
     "search": "Пребарување",
-    "of": "на",
+    "of": "од",
     "results": "резултати",
     "pages": "страници",
     "next": "Следно",
@@ -955,11 +955,6 @@
       "header": "Следење на залихи",
       "lowStock": "Ниска залиха"
     }
-  },
-  "productDetailInfoWidget": {
-    "title": "Проширување",
-    "description": "Виџет за {{title}} ({{id}}).",
-    "fallbackTitle": "овој производ"
   },
   "providers": {
     "tokens": {

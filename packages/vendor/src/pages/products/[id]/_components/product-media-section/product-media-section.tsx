@@ -179,7 +179,7 @@ export const ProductMediaSection = ({
               size="small"
               className="text-ui-fg-muted"
             >
-              {t('products.media.emptyState.description')}
+              {t('products.media.editHint')}
             </Text>
           </div>
           {!readOnly && (

@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { Container, Heading, Text, Table, usePrompt, toast } from "@medusajs/ui"
 import { Heart, Trash } from "@medusajs/icons"
-import { ActionMenu, NoRecords, RTL_TABLE_CLASSNAME, getActiveIntlLocale } from "@mercurjs/dashboard-shared"
+import { ActionMenu, LocalizedTablePagination, NoRecords, RTL_TABLE_CLASSNAME, getActiveIntlLocale } from "@mercurjs/dashboard-shared"
 
 import type { InferClientOutput } from "@mercurjs/client"
 
@@ -145,7 +145,7 @@ const WishlistModerationPage = () => {
       )}
 
       {count > PAGE_SIZE ? (
-        <Table.Pagination
+        <LocalizedTablePagination
           count={count}
           pageSize={PAGE_SIZE}
           pageIndex={offset / PAGE_SIZE}

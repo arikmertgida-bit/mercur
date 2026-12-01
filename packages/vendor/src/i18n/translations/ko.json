@@ -13,8 +13,8 @@
     "apply": "적용",
     "range": "범위",
     "search": "검색",
-    "of": "중",
-    "results": "결과",
+    "of": "/",
+    "results": "건",
     "pages": "페이지",
     "next": "다음",
     "prev": "이전",
@@ -955,11 +955,6 @@
       "header": "재고 추적",
       "lowStock": "재고 부족"
     }
-  },
-  "productDetailInfoWidget": {
-    "title": "확장 기능",
-    "description": "{{title}}({{id}})의 위젯입니다.",
-    "fallbackTitle": "이 상품"
   },
   "providers": {
     "tokens": {

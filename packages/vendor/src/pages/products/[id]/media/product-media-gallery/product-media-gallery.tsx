@@ -183,7 +183,7 @@ const Canvas = ({ media, curr }: { media: Media[]; curr: number }) => {
             {t("products.media.emptyState.header")}
           </Text>
           <Text size="small" className="text-ui-fg-muted">
-            {t("products.media.emptyState.description")}
+            {t("products.media.editHint")}
           </Text>
         </div>
         <Button size="small" variant="secondary" asChild>

@@ -13,3 +13,5 @@ export const SELLER_TERMINATED_CODE = "seller_terminated"
 export const PROMOTION_PRODUCT_NOT_OWNED_CODE = "promotion_product_not_owned"
 export const PRODUCT_SHIPPING_PROFILE_REQUIRED_CODE =
   "product_shipping_profile_required"
+export const PRODUCT_VARIANT_OPTIONS_REQUIRED_CODE =
+  "product_variant_options_required"
