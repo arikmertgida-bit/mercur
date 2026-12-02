@@ -35,6 +35,7 @@ medusaIntegrationTestRunner({
             let otherCustomerHeaders: RequestHeaders
             let customerId: string
             let returnShippingOptionId: string
+            let seller2ReturnShippingOptionId: string
             let region: RegionDTO
             let salesChannel: SalesChannelDTO
             let product1: ProductDTO
@@ -214,6 +215,30 @@ medusaIntegrationTestRunner({
                     },
                     seller2Headers
                 )
+
+                seller2ReturnShippingOptionId = (
+                    await api.post(
+                        `/vendor/shipping-options`,
+                        {
+                            name: "Returns Seller 2 Return Shipping",
+                            service_zone_id: shippingPrerequisites2.serviceZone.id,
+                            shipping_profile_id: shippingPrerequisites2.shippingProfile.id,
+                            provider_id: "manual_manual",
+                            price_type: "flat",
+                            type: {
+                                label: "Return",
+                                description: "Return shipping",
+                                code: "return",
+                            },
+                            prices: [{ currency_code: "usd", amount: 0 }],
+                            rules: [
+                                { attribute: "enabled_in_store", value: "true", operator: "eq" },
+                                { attribute: "is_return", value: "true", operator: "eq" },
+                            ],
+                        },
+                        seller2Headers
+                    )
+                ).data.shipping_option.id
 
                 // Create product for seller 2, with pricing + inventory on the variant.
                 product2 = await createVendorProduct(api, seller2Headers, {
@@ -529,6 +554,41 @@ medusaIntegrationTestRunner({
                     )
 
                     expect(response.status).toEqual(200)
+                })
+
+                it("rejects another store's return shipping option, stock location and a requested reason", async () => {
+                    const { order } = await createFulfilledOrder(seller1Headers, product1.variants[0].id, stockLocation1)
+                    const body = storeReturnBody(order.id, order.items[0].id, 1)
+                    const requestedReason = (
+                        await api.post(
+                            `/vendor/requests/return-reasons`,
+                            { value: "store_requested_reason", label: "Store Requested Reason" },
+                            seller2Headers
+                        )
+                    ).data.request
+
+                    const attempts = [
+                        { ...body, return_shipping: { option_id: seller2ReturnShippingOptionId } },
+                        { ...body, location_id: stockLocation2.id },
+                        {
+                            ...body,
+                            items: [{ id: order.items[0].id, quantity: 1, reason_id: requestedReason.id }],
+                        },
+                    ]
+                    const responses = await Promise.all(
+                        attempts.map((attempt) =>
+                            api.post(`/store/returns`, attempt, storeHeaders).catch((e) => e.response)
+                        )
+                    )
+                    expect(
+                        attempts.map((attempt, index) => ({ body: attempt, status: responses[index].status }))
+                    ).toEqual(attempts.map((attempt) => ({ body: attempt, status: 404 })))
+
+                    const vendorReturns = await api.get(`/vendor/returns?order_id=${order.id}`, seller1Headers)
+                    expect(vendorReturns.data.returns).toHaveLength(0)
+
+                    const allowed = await api.post(`/store/returns`, body, storeHeaders)
+                    expect(allowed.status).toEqual(200)
                 })
 
                 it("rejects returning more than is left to return", async () => {

@@ -12,6 +12,7 @@ import type { StorePostReturnsReqSchemaType } from "@medusajs/medusa/api/store/r
 
 import { assertItemsReturnable } from "@mercurjs/core/api/utils/returnable-quantity"
 import { assertStoreOrderAccess } from "@mercurjs/core/api/utils/store-order-access"
+import { assertStoreReturnBodyOwned } from "@mercurjs/core/api/utils/store-return-ownership"
 
 import { isReturnWindowOpen } from "../../../lib/return-window"
 
@@ -70,6 +71,17 @@ const enforceOrderOwnership = async (
   next()
 }
 
+const enforceOrderStoreIds = async (
+  req: MedusaRequest<StorePostReturnsReqSchemaType>,
+  _res: MedusaResponse,
+  next: MedusaNextFunction
+) => {
+  if (req.validatedBody.order_id) {
+    await assertStoreReturnBodyOwned(req.scope, req.validatedBody)
+  }
+  next()
+}
+
 const enforceReturnableQuantities = async (
   req: MedusaRequest<StorePostReturnsReqSchemaType>,
   _res: MedusaResponse,
@@ -91,6 +103,7 @@ export const storeReturnsReturnWindowMiddlewares: MiddlewareRoute[] = [
         allowUnauthenticated: true,
       }),
       enforceOrderOwnership,
+      enforceOrderStoreIds,
       enforceReturnWindow,
       enforceReturnableQuantities,
     ],

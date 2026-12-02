@@ -1,5 +1,6 @@
 import { requirePermission } from "../../utils"
 import {
+  AuthenticatedMedusaRequest,
   MedusaNextFunction,
   MedusaRequest,
   MedusaResponse,
@@ -10,6 +11,8 @@ import {
 } from "@medusajs/framework"
 
 import { filterAttributesByCategoryLinkOrGlobal } from "../../utils"
+import { getSellerId } from "../../utils/seller-context"
+import { validateSellerVisibleProductAttribute } from "./helpers"
 import { vendorProductAttributeQueryConfig } from "./query-config"
 import {
   VendorGetProductAttributeParams,
@@ -28,6 +31,23 @@ const renameCategoryIdFilter = (
   if (categoryId !== undefined) {
     req.filterableFields.product_category_id = categoryId
     delete req.filterableFields.category_id
+  }
+  return next()
+}
+
+const ensureAttributeVisibleToSeller = async (
+  req: AuthenticatedMedusaRequest,
+  _: MedusaResponse,
+  next: MedusaNextFunction
+) => {
+  try {
+    await validateSellerVisibleProductAttribute(
+      req.scope,
+      getSellerId(req),
+      req.params.id
+    )
+  } catch (error) {
+    return next(error)
   }
   return next()
 }
@@ -51,6 +71,7 @@ export const vendorProductAttributesMiddlewares: MiddlewareRoute[] = [
     matcher: "/vendor/product-attributes/:id",
     middlewares: [
       requirePermission("product_attributes", "view"),
+      ensureAttributeVisibleToSeller,
       validateAndTransformQuery(
         VendorGetProductAttributeParams,
         vendorProductAttributeQueryConfig.retrieve

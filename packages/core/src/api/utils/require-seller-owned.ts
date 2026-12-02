@@ -26,7 +26,17 @@ import {
   validateSellerOrderLineItems,
 } from "../vendor/orders/helpers"
 import { validatePriceListPrices, validateSellerPriceList } from "../vendor/price-lists/helpers"
-import { ensureSellerOwnsProduct, ensureSellerOwnsVariants } from "../vendor/products/helpers"
+import {
+  validateProductAttributeValuesFor,
+  validateProductAttributesFor,
+} from "../vendor/product-attributes/helpers"
+import {
+  ensureSellerOwnsProduct,
+  ensureSellerOwnsVariants,
+  validateProductImages,
+  validateProductVariantsOfProduct,
+  validateVariantPrices,
+} from "../vendor/products/helpers"
 import {
   PromotionRuleKind,
   validatePromotionRules,
@@ -106,6 +116,15 @@ const itemsOfOrderOf = (entity: OrderChildEntity): OwnershipCheck =>
 const OWNERSHIP_CHECKS = {
   product: forSeller(ensureSellerOwnsProduct),
   product_variant: forSeller(ensureSellerOwnsVariants),
+  product_variant_of_product: withinParent(validateProductVariantsOfProduct),
+  product_image: withinParent(validateProductImages),
+  variant_price: withinParent(validateVariantPrices),
+  // `within` is the product; without one (a product being created) only
+  // global attributes and their values are usable.
+  product_attribute: async ({ scope, within }, ids) =>
+    validateProductAttributesFor(scope, within, ids),
+  product_attribute_value: async ({ scope, within }, ids) =>
+    validateProductAttributeValuesFor(scope, within, ids),
   price_list: eachId(validateSellerPriceList),
   price_list_price: withinParent(validatePriceListPrices),
   shipping_option: eachId(validateSellerShippingOption),

@@ -126,3 +126,118 @@ export const ensureSellerOwnsVariants = async (
     )
   }
 }
+
+const notFound = (label: string, id: string): MedusaError =>
+  new MedusaError(MedusaError.Types.NOT_FOUND, `${label} with id ${id} was not found`)
+
+const firstMissing = (ids: string[], found: Set<string>): string | undefined =>
+  Array.from(new Set(ids)).find((id) => !found.has(id))
+
+const ProductImagesRowSchema = z.object({
+  images: z.array(z.object({ id: z.string() })).nullish(),
+})
+
+/**
+ * Image ids in a product or variant update must be images of that product:
+ * Medusa moves an image named by id onto the product being updated, and
+ * links any image to a variant without checking its product.
+ */
+export const validateProductImages = async (
+  scope: MedusaContainer,
+  productId: string,
+  imageIds: string[]
+): Promise<void> => {
+  if (!imageIds.length) {
+    return
+  }
+
+  const query = scope.resolve(ContainerRegistrationKeys.QUERY)
+  const { data } = await query.graph({
+    entity: "product",
+    fields: ["images.id"],
+    filters: { id: productId },
+  })
+
+  const found = new Set(
+    parseGraphRows(ProductImagesRowSchema, data).flatMap((row) =>
+      (row.images ?? []).map((image) => image.id)
+    )
+  )
+  const missing = firstMissing(imageIds, found)
+
+  if (missing) {
+    throw notFound("Product image", missing)
+  }
+}
+
+const VariantIdRowSchema = z.object({ id: z.string() })
+
+/** Variant ids in a product update must be variants of that product. */
+export const validateProductVariantsOfProduct = async (
+  scope: MedusaContainer,
+  productId: string,
+  variantIds: string[]
+): Promise<void> => {
+  if (!variantIds.length) {
+    return
+  }
+
+  const query = scope.resolve(ContainerRegistrationKeys.QUERY)
+  const { data } = await query.graph({
+    entity: "product_variant",
+    fields: ["id"],
+    filters: { id: Array.from(new Set(variantIds)), product_id: productId },
+  })
+
+  const found = new Set(parseGraphRows(VariantIdRowSchema, data).map((row) => row.id))
+  const missing = firstMissing(variantIds, found)
+
+  if (missing) {
+    throw notFound("Variant", missing)
+  }
+}
+
+const VariantPricesRowSchema = z.object({
+  price_set: z
+    .object({
+      prices: z
+        .array(z.object({ id: z.string(), price_list_id: z.string().nullish() }))
+        .nullish(),
+    })
+    .nullish(),
+})
+
+/**
+ * Price ids in a variant update must be the variant's own prices (not a
+ * price list's): any other id would be sent to the pricing module as a new
+ * price with an id that already exists.
+ */
+export const validateVariantPrices = async (
+  scope: MedusaContainer,
+  variantId: string,
+  priceIds: string[]
+): Promise<void> => {
+  if (!priceIds.length) {
+    return
+  }
+
+  const query = scope.resolve(ContainerRegistrationKeys.QUERY)
+  const { data } = await query.graph({
+    entity: "product_variant",
+    fields: ["price_set.prices.id", "price_set.prices.price_list_id"],
+    filters: { id: variantId },
+  })
+
+  const found = new Set(
+    parseGraphRows(VariantPricesRowSchema, data).flatMap((row) =>
+      (row.price_set?.prices ?? [])
+        .filter((price) => !price.price_list_id)
+        .map((price) => price.id)
+    )
+  )
+  const missing = firstMissing(priceIds, found)
+
+  if (missing) {
+    throw notFound("Price", missing)
+  }
+}

@@ -206,6 +206,14 @@ export const vendorProductsMiddlewares: MiddlewareRoute[] = [
         entity: "stock_location",
         from: "body.variants[].inventory[].location_id",
       }),
+      requireSellerOwned({
+        entity: "product_attribute",
+        from: "body.attributes[].id",
+      }),
+      requireSellerOwned({
+        entity: "product_attribute_value",
+        from: "body.attributes[].value_ids[]",
+      }),
       ensureOwnImageUrls,
       validateAndTransformQuery(
         VendorGetProductParams,
@@ -236,6 +244,16 @@ export const vendorProductsMiddlewares: MiddlewareRoute[] = [
       requireSellerOwned({
         entity: "shipping_profile",
         from: "body.shipping_profile_id",
+      }),
+      requireSellerOwned({
+        entity: "product_image",
+        from: "body.images[].id",
+        within: "params.id",
+      }),
+      requireSellerOwned({
+        entity: "product_variant_of_product",
+        from: "body.variants[].id",
+        within: "params.id",
       }),
       ensureOwnImageUrls,
       validateAndTransformQuery(
@@ -313,6 +331,16 @@ export const vendorProductsMiddlewares: MiddlewareRoute[] = [
       ensureProductVisibleToSeller,
       ensureVariantBelongsToProduct,
       validateAndTransformBody(VendorUpdateProductVariant),
+      requireSellerOwned({
+        entity: "variant_price",
+        from: "body.prices[].id",
+        within: "params.variant_id",
+      }),
+      requireSellerOwned({
+        entity: "product_image",
+        from: ["body.images.add[]", "body.images.remove[]"],
+        within: "params.id",
+      }),
       ensureOwnImageUrls,
       validateAndTransformQuery(
         VendorGetProductParams,
@@ -336,6 +364,21 @@ export const vendorProductsMiddlewares: MiddlewareRoute[] = [
       requirePermission("products", "edit"),
       ensureProductVisibleToSeller,
       validateAndTransformBody(VendorBatchProductAttributes),
+      requireSellerOwned({
+        entity: "product_attribute",
+        from: ["body.add[].id", "body.update[].id", "body.remove[]"],
+        within: "params.id",
+      }),
+      requireSellerOwned({
+        entity: "product_attribute_value",
+        from: [
+          "body.add[].value_ids[]",
+          "body.update[].value_ids[]",
+          "body.update[].add[]",
+          "body.update[].remove[]",
+        ],
+        within: "params.id",
+      }),
       validateAndTransformQuery(
         VendorGetProductParams,
         vendorProductQueryConfig.retrieve

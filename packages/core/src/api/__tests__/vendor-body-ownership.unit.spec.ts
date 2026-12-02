@@ -74,31 +74,6 @@ const PLATFORM_ROUTE_FIELDS = new Set([
   "POST /vendor/stock-locations/:id/sales-channels body.remove[]",
 ])
 
-/**
- * Product fields whose ids go through the product change pipeline
- * (images, variants, variant prices and images, attributes). Part 9f-2c-2
- * checks each one in Medusa and the product-edit workflows, declares it with
- * `requireSellerOwned` (or names it a platform record, with a reason) and
- * removes this list. It can only shrink: an entry that is no longer
- * unchecked fails the stale test below, and a new unchecked field fails the
- * main test.
- */
-const PENDING_9F2C = new Set([
-  "POST /vendor/products body.attributes[].id",
-  "POST /vendor/products body.attributes[].value_ids[]",
-  "POST /vendor/products/:id body.images[].id",
-  "POST /vendor/products/:id body.variants[].id",
-  "POST /vendor/products/:id/attributes/batch body.add[].id",
-  "POST /vendor/products/:id/attributes/batch body.add[].value_ids[]",
-  "POST /vendor/products/:id/attributes/batch body.remove[]",
-  "POST /vendor/products/:id/attributes/batch body.update[].id",
-  "POST /vendor/products/:id/attributes/batch body.update[].remove[]",
-  "POST /vendor/products/:id/attributes/batch body.update[].value_ids[]",
-  "POST /vendor/products/:id/variants/:variant_id body.images.add[]",
-  "POST /vendor/products/:id/variants/:variant_id body.images.remove[]",
-  "POST /vendor/products/:id/variants/:variant_id body.prices[].id",
-])
-
 type Def = Record<string, unknown>
 
 const defOf = (schema: unknown): Def | undefined => {
@@ -127,6 +102,12 @@ const isStringLike = (schema: unknown, depth = 0): boolean => {
   const kind = kindOf(def)
   if (kind === "string") {
     return true
+  }
+  // An id or a new record, e.g. `update[].add[]`: string | { value }.
+  if (kind === "union") {
+    return ((def.options as unknown[]) ?? []).some((option) =>
+      isStringLike(option, depth + 1)
+    )
   }
   const inner = def.innerType ?? def.schema ?? def.in
   return inner ? isStringLike(inner, depth + 1) : false
@@ -293,11 +274,7 @@ describe("vendor body ownership", () => {
   )
 
   it("checks every id in a vendor request body for ownership or names it a platform record", () => {
-    expect(unchecked.filter((entry) => !PENDING_9F2C.has(entry))).toEqual([])
-  })
-
-  it("keeps the pending list to fields that are still unchecked", () => {
-    expect([...PENDING_9F2C].filter((entry) => !unchecked.includes(entry))).toEqual([])
+    expect(unchecked).toEqual([])
   })
 
   it("declares only fields the body actually has", () => {
