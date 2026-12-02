@@ -25,11 +25,11 @@ const Root = ({ children }: { children?: ReactNode }) => {
   }
 
   return Children.count(children) > 0 ? (
-    <SingleColumnPage data={store} hasOutlet showMetadata showJSON>
+    <SingleColumnPage data={store} hasOutlet showMetadata metadataPermission="store:edit" showJSON>
       {children}
     </SingleColumnPage>
   ) : (
-    <SingleColumnPage data={store} hasOutlet showMetadata showJSON>
+    <SingleColumnPage data={store} hasOutlet showMetadata metadataPermission="store:edit" showJSON>
       <WidgetZone id="marketplace.detail.main" data={store}>
         <MarketplaceGeneralSection store={store} />
         <MarketplaceCurrencySection store={store} />

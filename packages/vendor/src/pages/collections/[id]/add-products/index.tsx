@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next"
 export const Component = () => {
   const { t } = useTranslation()
   const id = useRequiredParam("id")
-  const { product_collection, isLoading, isError, error } = useCollection(id)
+  const { collection, isLoading, isError, error } = useCollection(id)
 
   if (isError) throw error
 
@@ -17,8 +17,8 @@ export const Component = () => {
       <RouteFocusModal.Title asChild>
         <span className="sr-only">{t("products.domain")}</span>
       </RouteFocusModal.Title>
-      {!isLoading && product_collection && (
-        <AddProductsToCollectionForm collection={product_collection} />
+      {!isLoading && collection && (
+        <AddProductsToCollectionForm collection={collection} />
       )}
     </RouteFocusModal>
   )

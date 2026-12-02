@@ -62,24 +62,13 @@ export const PriceListCustomerGroupRuleForm = ({
     prefix: PREFIX,
   })
 
-  // Get the sort parameter from the raw object
-  const sortParam = raw.order
-    ? raw.order.startsWith("-")
-      ? raw.order
-      : raw.order
-    : undefined
-
-  const { customer_groups: customerGroupsData, count, isLoading, isError, error } =
+  const { customer_groups: customerGroups, count, isLoading, isError, error } =
     useCustomerGroups(
       { ...searchParams, fields: "id,name,customers.id" },
       {
         placeholderData: keepPreviousData,
-      },
-      sortParam ? { sort: sortParam } : undefined
+      }
     )
-
-  const customerGroups = customerGroupsData
-    ?.map((item) => item.customer_group)
 
   const updater: OnChangeFn<RowSelectionState> = (value) => {
     const state = typeof value === "function" ? value(rowSelection) : value

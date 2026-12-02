@@ -1,10 +1,19 @@
 import {
   DeleteResponse,
+  HttpTypes,
   PaginatedResponse,
   SalesChannelDTO,
   ShippingProfileDTO,
 } from "@medusajs/types"
-import { ProductDTO, ProductVariantDTO } from "../product/common"
+import {
+  ProductAttributeDTO,
+  ProductAttributeValueDTO,
+  ProductChangeDTO,
+  ProductDTO,
+  ProductVariantDTO,
+} from "../product/common"
+import { SellerDTO } from "../seller/common"
+import { VendorProductCategory } from "./product-category"
 
 /**
  * A product as the admin product detail routes send it: Mercur's product plus
@@ -34,12 +43,33 @@ export type AdminProductVariantListResponse = PaginatedResponse<{
 }>
 
 /**
- * A product as the vendor product routes send it: Mercur's product plus the
- * linked sales channels and shipping profile the vendor queries can select.
+ * A variant as the vendor product routes send it: Medusa's HTTP variant (string
+ * dates, price and inventory links) plus Mercur's attribute values and images.
  */
-export type VendorProduct = ProductDTO & {
-  sales_channels?: SalesChannelDTO[]
-  shipping_profile?: ShippingProfileDTO | null
+export type VendorProductVariant = Omit<
+  HttpTypes.AdminProductVariant,
+  "images"
+> & {
+  attribute_values?: ProductAttributeValueDTO[]
+  images?: HttpTypes.AdminProductImage[]
+}
+
+/**
+ * A product as the vendor product routes send it: Medusa's HTTP product (string
+ * dates, linked sales channels and shipping profile) plus Mercur's relations.
+ */
+export type VendorProduct = Omit<
+  HttpTypes.AdminProduct,
+  "variants" | "categories"
+> & {
+  variants: VendorProductVariant[] | null
+  categories?: VendorProductCategory[] | null
+  variant_attributes?: ProductAttributeDTO[]
+  custom_attributes?: ProductAttributeDTO[]
+  attribute_values?: ProductAttributeValueDTO[]
+  attributes?: ProductAttributeDTO[]
+  sellers?: SellerDTO[]
+  changes?: ProductChangeDTO[]
 }
 
 export interface VendorProductResponse {
@@ -60,14 +90,14 @@ export interface VendorProductVariantResponse {
   /**
    * The product variant's details.
    */
-  variant: ProductVariantDTO
+  variant: VendorProductVariant
 }
 
 export type VendorProductVariantListResponse = PaginatedResponse<{
   /**
    * The list of product variants.
    */
-  variants: ProductVariantDTO[]
+  variants: VendorProductVariant[]
 }>
 
 export interface VendorDeleteResponse {

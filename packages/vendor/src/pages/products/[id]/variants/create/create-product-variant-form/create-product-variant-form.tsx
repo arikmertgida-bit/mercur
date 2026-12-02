@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 import { z } from "zod"
 
-import type { ProductDTO } from "@mercurjs/types"
+import type { HttpTypes as VendorHttpTypes } from "@mercurjs/types"
 import { AttributeType } from "@mercurjs/types/product"
 import { MercurFeatureFlags } from "@mercurjs/types/feature-flags"
 
@@ -28,7 +28,7 @@ export type CreateProductVariantSchemaType = z.input<
 type VariantStockLocation = { id: string; name: string }
 
 type CreateProductVariantFormProps = {
-  product: ProductDTO
+  product: VendorHttpTypes.VendorProduct
   currencies: string[]
   stockLocations: VariantStockLocation[]
 }

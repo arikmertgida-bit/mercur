@@ -1,5 +1,6 @@
 import { PencilSquare, Plus, Trash } from "@medusajs/icons";
 import { HttpTypes } from "@medusajs/types";
+import type { HttpTypes as VendorHttpTypes } from "@mercurjs/types";
 import { Checkbox, Container, Heading, toast, usePrompt } from "@medusajs/ui";
 import { keepPreviousData } from "@tanstack/react-query";
 import { RowSelectionState, createColumnHelper } from "@tanstack/react-table";
@@ -182,7 +183,7 @@ const ProductRowAction = ({
   product,
   priceList,
 }: {
-  product: HttpTypes.AdminProduct;
+  product: VendorHttpTypes.VendorProduct;
   priceList: HttpTypes.AdminPriceList;
 }) => {
   const { t } = useTranslation();
@@ -250,7 +251,7 @@ const ProductRowAction = ({
   );
 };
 
-const columnHelper = createColumnHelper<HttpTypes.AdminProduct>();
+const columnHelper = createColumnHelper<VendorHttpTypes.VendorProduct>();
 
 const useColumns = (priceList: HttpTypes.AdminPriceList) => {
   const base = useProductTableColumns();

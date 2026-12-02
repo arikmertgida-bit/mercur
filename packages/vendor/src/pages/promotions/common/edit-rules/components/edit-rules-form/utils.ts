@@ -1,8 +1,7 @@
 import { TFunction } from "i18next"
-import {
-  ExtendedPromotionRule,
-  PromotionRuleFormData,
-} from "@custom-types/promotion"
+import type { HttpTypes } from "@mercurjs/types"
+
+import { PromotionRuleRow } from "../../form-values"
 
 const RULE_ATTRIBUTE_LABEL_KEYS: Record<string, string> = {
   customer_group: "promotions.ruleAttributes.customerGroup",
@@ -45,9 +44,9 @@ export const translateRuleOperatorLabel = (
 }
 
 export const generateRuleAttributes = (
-  rules?: ExtendedPromotionRule[]
-): PromotionRuleFormData[] =>
-  (rules || []).map((rule): PromotionRuleFormData => {
+  rules?: HttpTypes.VendorPromotionRuleDetail[]
+): PromotionRuleRow[] =>
+  (rules || []).map((rule): PromotionRuleRow => {
     let values: string | string[]
     const firstValue = Array.isArray(rule.values)
       ? rule.values[0]?.value

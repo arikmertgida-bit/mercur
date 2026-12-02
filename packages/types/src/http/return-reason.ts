@@ -1,15 +1,15 @@
-import { PaginatedResponse, OrderReturnReasonDTO } from "@medusajs/types"
+import { HttpTypes, PaginatedResponse } from "@medusajs/types"
 
 export interface VendorReturnReasonResponse {
   /**
    * The return reason's details.
    */
-  return_reason: OrderReturnReasonDTO
+  return_reason: HttpTypes.AdminReturnReason
 }
 
 export type VendorReturnReasonListResponse = PaginatedResponse<{
   /**
    * The list of return reasons.
    */
-  return_reasons: OrderReturnReasonDTO[]
+  return_reasons: HttpTypes.AdminReturnReason[]
 }>

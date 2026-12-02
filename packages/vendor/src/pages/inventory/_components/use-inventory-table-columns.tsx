@@ -150,10 +150,10 @@ export const useInventoryTableColumns = (): TableOptions<HttpTypes.VendorInvento
             </span>
           </div>
         ),
-        cell: ({ getValue, row }) => {
-          const locations = getValue() ?? []
+        cell: ({ row }) => {
+          const locations = row.original.location_levels ?? []
           const totalAvailable = locations.reduce(
-            (sum, level) => sum + level.available_quantity,
+            (sum, level) => sum + (level.available_quantity ?? 0),
             0
           )
 

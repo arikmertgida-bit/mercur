@@ -32,6 +32,8 @@ const VendorGetProductsParamsFields = z.object({
   type_id: z.union([z.string(), z.array(z.string())]).optional(),
   category_id: IdFilterSchema.optional(),
   tag_id: IdFilterSchema.optional(),
+  // Products with a price in the list; the route reshapes it into an id filter.
+  price_list_id: IdFilterSchema.optional(),
   sku: z.string().optional(),
   ean: z.string().optional(),
   upc: z.string().optional(),
@@ -41,13 +43,22 @@ const VendorGetProductsParamsFields = z.object({
   deleted_at: createOperatorMap().optional(),
 })
 
-export type VendorGetProductsParamsType = z.infer<typeof VendorGetProductsParams>
-export const VendorGetProductsParams = createFindParams({
+const VendorFindProductsParams = createFindParams({
   offset: 0,
   limit: 50,
-})
-  .merge(VendorGetProductsParamsFields)
-  .merge(applyAndAndOrOperators(VendorGetProductsParamsFields))
+}).merge(VendorGetProductsParamsFields)
+/**
+ * The list query as clients send it. Medusa's `applyAndAndOrOperators` types its
+ * result as an open record, so the input is read off the fields before it.
+ */
+export type VendorGetProductsParamsInput = Partial<
+  z.infer<typeof VendorFindProductsParams>
+>
+
+export type VendorGetProductsParamsType = z.infer<typeof VendorGetProductsParams>
+export const VendorGetProductsParams = VendorFindProductsParams.merge(
+  applyAndAndOrOperators(VendorGetProductsParamsFields)
+)
   .transform((data) => {
     const res: typeof data & {
       tags?: { id: string | string[] }

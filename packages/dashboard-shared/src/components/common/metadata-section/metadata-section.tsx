@@ -1,17 +1,22 @@
 import { ArrowUpRightOnBox } from "@medusajs/icons"
 import type { MetadataType } from "@medusajs/types"
 import { Badge, Container, Heading, IconButton } from "@medusajs/ui"
+import type { Permission } from "@mercurjs/dashboard-sdk"
 import { useTranslation } from "react-i18next"
 import { Link } from "react-router-dom"
+import { PermissionAction } from "../../../permissions"
 
 type MetadataSectionProps = {
   data: { metadata?: MetadataType }
   href?: string
+  /** The permission of the route `href` opens. */
+  permission?: Permission
 }
 
 export const MetadataSection = ({
   data,
   href = "metadata/edit",
+  permission,
 }: MetadataSectionProps) => {
   const { t } = useTranslation()
 
@@ -35,16 +40,19 @@ export const MetadataSection = ({
           })}
         </Badge>
       </div>
-      <IconButton
-        size="small"
-        variant="transparent"
-        className="text-ui-fg-muted hover:text-ui-fg-subtle"
-        asChild
-      >
-        <Link to={href}>
-          <ArrowUpRightOnBox />
-        </Link>
-      </IconButton>
+      <PermissionAction permission={permission}>
+        <IconButton
+          size="small"
+          variant="transparent"
+          className="text-ui-fg-muted hover:text-ui-fg-subtle"
+          aria-label={t("metadata.edit.header")}
+          asChild
+        >
+          <Link to={href}>
+            <ArrowUpRightOnBox />
+          </Link>
+        </IconButton>
+      </PermissionAction>
     </Container>
   )
 }

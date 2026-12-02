@@ -63,11 +63,11 @@ const Root = ({ children }: { children?: ReactNode }) => {
   }
 
   return Children.count(children) > 0 ? (
-    <SingleColumnPage data={region} showMetadata showJSON>
+    <SingleColumnPage data={region} showMetadata metadataPermission="regions:edit" showJSON>
       {children}
     </SingleColumnPage>
   ) : (
-    <SingleColumnPage data={region} showMetadata showJSON>
+    <SingleColumnPage data={region} showMetadata metadataPermission="regions:edit" showJSON>
       <WidgetZone id="regions.detail.main" data={region}>
         <RegionGeneralSection
           region={region}

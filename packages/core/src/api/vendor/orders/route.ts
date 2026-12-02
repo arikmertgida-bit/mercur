@@ -11,9 +11,13 @@ import {
   withCartPaymentCollectionFields,
 } from "./helpers"
 import { toHttpOrder } from "../../../utils/http-order"
+import { VendorGetOrdersParamsType } from "./validators"
 
 export const GET = async (
-  req: AuthenticatedMedusaRequest,
+  req: AuthenticatedMedusaRequest<
+    Partial<VendorGetOrdersParamsType>,
+    VendorGetOrdersParamsType
+  >,
   res: MedusaResponse<HttpTypes.VendorOrderListResponse>
 ) => {
   const variables = {

@@ -169,12 +169,6 @@ export function getRouteMap({
                               import("./pages/product-variants/product-variant-edit").then(withLoaderPermission("products:edit")),
                           },
                           {
-                            path: "sales-channels",
-                            handle: { permissions: ["products:edit", "sales_channels:view"] },
-                            lazy: () =>
-                              import("./pages/products/[id]/sales-channels"),
-                          },
-                          {
                             path: "organization",
                             handle: { permissions: "products:edit" },
                             lazy: () =>
@@ -443,13 +437,6 @@ export function getRouteMap({
                         Component: CategoryListPage,
                       };
                     },
-                    children: [
-                      {
-                        path: "organize",
-                        handle: { permissions: "product_categories:edit" },
-                        lazy: () => import("./pages/categories/organize"),
-                      },
-                    ],
                   },
                   {
                     path: ":id",
@@ -484,18 +471,6 @@ export function getRouteMap({
                             handle: { permissions: ["product_categories:edit", "products:view"] },
                             lazy: () =>
                               import("./pages/categories/[id]/products"),
-                          },
-                          {
-                            path: "organize",
-                            handle: { permissions: "product_categories:edit" },
-                            lazy: () =>
-                              import("./pages/categories/[id]/organize"),
-                          },
-                          {
-                            path: "metadata",
-                            handle: { permissions: "product_categories:edit" },
-                            lazy: () =>
-                              import("./pages/categories/[id]/metadata"),
                           },
                         ],
                       },
@@ -553,12 +528,6 @@ export function getRouteMap({
                             handle: { permissions: ["product_collections:edit", "products:view"] },
                             lazy: () =>
                               import("./pages/collections/[id]/add-products"),
-                          },
-                          {
-                            path: "metadata",
-                            handle: { permissions: "product_collections:edit" },
-                            lazy: () =>
-                              import("./pages/collections/[id]/metadata"),
                           },
                         ],
                       },
@@ -762,7 +731,7 @@ export function getRouteMap({
                               import("./pages/inventory/[id]/_components/edit-inventory-item-attributes"),
                           },
                           {
-                            path: "metadata",
+                            path: "metadata/edit",
                             handle: { permissions: "inventory_items:edit" },
                             lazy: () =>
                               import("./pages/inventory/[id]/metadata"),
@@ -1023,12 +992,6 @@ export function getRouteMap({
                             handle: { permissions: "price_lists:edit" },
                             lazy: () =>
                               import("./pages/price-lists/[id]/products/edit"),
-                          },
-                          {
-                            path: "products/:variant_id/edit",
-                            handle: { permissions: "price_lists:edit" },
-                            lazy: () =>
-                              import("./pages/price-lists/[id]/products/[variant_id]/edit"),
                           },
                         ],
                       },
@@ -1476,14 +1439,6 @@ export function getRouteMap({
                         await import("./pages/settings/product-types");
                       return { Component: ProductTypeListPage };
                     },
-                    children: [
-                      // TODO: Enable when request product type flow is implemented
-                      // {
-                      //   path: "create",
-                      //   lazy: () =>
-                      //     import("./pages/settings/product-types/create"),
-                      // },
-                    ],
                   },
                   {
                     path: ":id",

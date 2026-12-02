@@ -24,9 +24,9 @@ type Flat = {
  */
 export function applyNavOverrides(
   coreRoutes: CoreNavItem[],
-  overrides: NavItemOverride[] = []
+  overrides: NavItemOverride<string>[] = []
 ): CoreNavItem[] {
-  const overrideById = new Map<string, NavItemOverride>()
+  const overrideById = new Map<string, NavItemOverride<string>>()
   for (const o of overrides) {
     if (o?.id) overrideById.set(o.id, o)
   }

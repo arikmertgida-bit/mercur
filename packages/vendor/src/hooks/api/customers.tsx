@@ -58,68 +58,6 @@ export const useCustomers = (
   return { ...data, ...rest };
 };
 
-export const useCreateCustomer = (
-  options?: UseMutationOptions<
-    InferClientOutput<typeof sdk.vendor.customers.mutate>,
-    ClientError,
-    InferClientInput<typeof sdk.vendor.customers.mutate>
-  >,
-) => {
-  return useMutation({
-    ...options,
-    mutationFn: (payload) => sdk.vendor.customers.mutate(payload),
-    onSuccess: (data, variables, context) => {
-      queryClient.invalidateQueries({ queryKey: customersQueryKeys.lists() });
-      options?.onSuccess?.(data, variables, context);
-    },
-  });
-};
-
-export const useUpdateCustomer = (
-  id: string,
-  options?: UseMutationOptions<
-    InferClientOutput<typeof sdk.vendor.customers.$id.mutate>,
-    ClientError,
-    Omit<InferClientInput<typeof sdk.vendor.customers.$id.mutate>, "$id">
-  >,
-) => {
-  return useMutation({
-    ...options,
-    mutationFn: (payload) =>
-      sdk.vendor.customers.$id.mutate({ $id: id, ...payload }),
-    onSuccess: (data, variables, context) => {
-      queryClient.invalidateQueries({ queryKey: customersQueryKeys.lists() });
-      queryClient.invalidateQueries({
-        queryKey: customersQueryKeys.detail(id),
-      });
-
-      options?.onSuccess?.(data, variables, context);
-    },
-  });
-};
-
-export const useDeleteCustomer = (
-  id: string,
-  options?: UseMutationOptions<
-    InferClientOutput<typeof sdk.vendor.customers.$id.delete>,
-    ClientError,
-    void
-  >,
-) => {
-  return useMutation({
-    ...options,
-    mutationFn: () => sdk.vendor.customers.$id.delete({ $id: id }),
-    onSuccess: (data, variables, context) => {
-      queryClient.invalidateQueries({ queryKey: customersQueryKeys.lists() });
-      queryClient.invalidateQueries({
-        queryKey: customersQueryKeys.detail(id),
-      });
-
-      options?.onSuccess?.(data, variables, context);
-    },
-  });
-};
-
 export const useBatchCustomerCustomerGroups = (
   id: string,
   options?: UseMutationOptions<

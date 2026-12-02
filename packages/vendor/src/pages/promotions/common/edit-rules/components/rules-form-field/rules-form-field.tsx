@@ -23,6 +23,7 @@ import {
 } from "../../../../../../hooks/api";
 import {
   PromotionRuleRow,
+  PromotionRuleScope,
   PromotionRulesFormValues,
 } from "../../form-values";
 import {
@@ -53,10 +54,7 @@ type RulesFormFieldType = {
   ruleType: "rules" | "target-rules" | "buy-rules";
   setRulesToRemove?: Dispatch<SetStateAction<RuleToRemove[]>>;
   rulesToRemove?: RuleToRemove[];
-  scope?:
-    | "application_method.buy_rules"
-    | "rules"
-    | "application_method.target_rules";
+  scope?: PromotionRuleScope;
 };
 
 export const RulesFormField = ({
@@ -407,11 +405,9 @@ export const RulesFormField = ({
                   />
 
                   <RuleValueFormField
-                    form={form}
                     identifier={identifier}
                     scope={scope}
-                    name={`${scope}.${index}.values`}
-                    operator={`${scope}.${index}.operator`}
+                    index={index}
                     fieldRule={fieldRule}
                     attributes={attributes || []}
                     ruleType={ruleType}

@@ -7,13 +7,10 @@ import {
   InfiniteData,
   QueryKey,
   UseInfiniteQueryOptions,
-  UseMutationOptions,
   UseQueryOptions,
-  useMutation,
   useQuery,
 } from "@tanstack/react-query";
 import { sdk } from "../../lib/client";
-import { queryClient } from "../../lib/query-client";
 import { queryKeysFactory } from "../../lib/query-key-factory";
 import { useInfiniteList } from "../use-infinite-list";
 
@@ -91,26 +88,6 @@ export const useInfiniteProductTypes = (
     queryFn: (params) => sdk.vendor.productTypes.query(params),
     query,
     options,
-  });
-};
-
-export const useCreateProductType = (
-  options?: UseMutationOptions<
-    InferClientOutput<typeof sdk.vendor.productTypes.mutate>,
-    ClientError,
-    InferClientInput<typeof sdk.vendor.productTypes.mutate>
-  >
-) => {
-  return useMutation({
-    ...options,
-    mutationFn: (payload) => sdk.vendor.productTypes.mutate(payload),
-    onSuccess: (data, variables, context) => {
-      queryClient.invalidateQueries({
-        queryKey: productTypesQueryKeys.lists(),
-      });
-
-      options?.onSuccess?.(data, variables, context);
-    },
   });
 };
 

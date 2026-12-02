@@ -73,6 +73,8 @@ export type VendorRuleAttributeOption = {
   label: string
   required: boolean
   field_type: string
+  /** An application method column shown as a rule. */
+  disguised?: boolean
   operators: {
     id: string
     value: string

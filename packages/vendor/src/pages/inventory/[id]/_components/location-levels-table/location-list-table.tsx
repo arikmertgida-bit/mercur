@@ -6,6 +6,8 @@ import { useLocationLevelTableQuery } from "./use-location-list-table-query";
 import { useTranslation } from "react-i18next";
 
 const PAGE_SIZE = 20;
+// Two paged tables share the page, so each keeps its own query params.
+const PREFIX = "loc";
 
 export const ItemLocationListTable = ({
   inventory_item_id,
@@ -15,6 +17,7 @@ export const ItemLocationListTable = ({
   const { t } = useTranslation();
   const { searchParams, raw } = useLocationLevelTableQuery({
     pageSize: PAGE_SIZE,
+    prefix: PREFIX,
   });
 
   const { inventory_levels, count, isLoading } = useInventoryItemLevels(
@@ -38,6 +41,7 @@ export const ItemLocationListTable = ({
     enablePagination: true,
     getRowId: (row) => row.id,
     pageSize: PAGE_SIZE,
+    prefix: PREFIX,
   });
 
   return (
@@ -45,9 +49,10 @@ export const ItemLocationListTable = ({
       table={table}
       columns={columns}
       pageSize={PAGE_SIZE}
-      count={filteredLocationLevels?.length}
+      count={count}
       isLoading={isLoading}
       pagination
+      prefix={PREFIX}
       queryObject={raw}
       noRecords={{
         title: t("inventory.locations.noRecordsTitle"),

@@ -1,4 +1,5 @@
 import { HttpTypes } from "@medusajs/types";
+import type { HttpTypes as VendorHttpTypes } from "@mercurjs/types";
 import { Checkbox, Tooltip } from "@medusajs/ui";
 import { keepPreviousData } from "@tanstack/react-query";
 import {
@@ -166,7 +167,7 @@ export const PriceListPricesAddProductIdsForm = ({
   );
 };
 
-const columnHelper = createColumnHelper<HttpTypes.AdminProduct>();
+const columnHelper = createColumnHelper<VendorHttpTypes.VendorProduct>();
 
 const useColumns = () => {
   const { t } = useTranslation();

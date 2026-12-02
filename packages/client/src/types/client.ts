@@ -54,6 +54,44 @@ type HasNoInput<TInput> = [TInput] extends [void]
     ? true
     : false;
 
+/**
+ * A payload as it travels: JSON carries an enum member as its plain string
+ * value, so a client sends the value without importing the server's enum.
+ * A member that takes any JSON value (or anything at all) stays as it is.
+ */
+type Wire<T> = [string | number | boolean | null] extends [T]
+    ? T
+    : T extends string
+    ? string extends T
+        ? T
+        : `${T}`
+    : T extends number | boolean | null | undefined | Date | Blob
+    ? T
+    : string extends keyof T
+    ? T
+    : { [K in keyof T]: Wire<T[K]> };
+
+/**
+ * The list params Medusa's `createFindParams` fills in on the server. The route
+ * declares them by their validated (always present) shape; a client may leave
+ * them out of the query string.
+ */
+type ServerDefaultedParams = "offset" | "limit" | "order";
+
+type QueryInput<TInput> = TInput extends TInput
+    ? Omit<TInput, ServerDefaultedParams> &
+          Partial<Pick<TInput, ServerDefaultedParams & keyof TInput>>
+    : never;
+
+type InferQueryFn<
+    TRequest,
+    TResponse,
+    TInput = InferInput<TRequest>,
+    TOutput = InferOutput<TResponse>,
+> = HasNoInput<TInput> extends true
+    ? (input?: FetchOptionsInput) => Promise<TOutput>
+    : (input: Wire<QueryInput<TInput>> & FetchOptionsInput) => Promise<TOutput>;
+
 type InferFetchFn<
     TRequest,
     TResponse,
@@ -61,7 +99,7 @@ type InferFetchFn<
     TOutput = InferOutput<TResponse>,
 > = HasNoInput<TInput> extends true
     ? (input?: FetchOptionsInput) => Promise<TOutput>
-    : (input: TInput & FetchOptionsInput) => Promise<TOutput>;
+    : (input: Wire<TInput> & FetchOptionsInput) => Promise<TOutput>;
 
 type MethodActions = { GET: "query"; POST: "mutate"; DELETE: "delete" };
 
@@ -70,7 +108,10 @@ type InferEndpointMethods<TRoutes, TParamKeys extends string> = {
         req: infer TReq,
         res: infer TRes
     ) => void
-        ? AddParamsToFn<InferFetchFn<TReq, TRes>, TParamKeys>
+        ? AddParamsToFn<
+              M extends "GET" ? InferQueryFn<TReq, TRes> : InferFetchFn<TReq, TRes>,
+              TParamKeys
+          >
         : never;
 };
 

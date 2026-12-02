@@ -1,4 +1,4 @@
-import { ProductDTO } from "@mercurjs/types"
+import type { HttpTypes as VendorHttpTypes } from "@mercurjs/types"
 import { Button, Input } from "@medusajs/ui"
 import { useTranslation } from "react-i18next"
 import * as zod from "zod"
@@ -11,7 +11,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 
 type ProductAttributesFormProps = {
-  product: ProductDTO
+  product: VendorHttpTypes.VendorProduct
 }
 
 const dimension = zod

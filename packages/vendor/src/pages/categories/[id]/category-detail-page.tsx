@@ -34,7 +34,6 @@ const Root = ({ children }: { children?: ReactNode }) => {
         mainSections={4}
         sidebarSections={1}
         showJSON
-        showMetadata
       />
     );
   }

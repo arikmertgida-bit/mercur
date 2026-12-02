@@ -1,7 +1,10 @@
-import { HttpTypes } from "@medusajs/types";
+import type { InferClientInput } from "@mercurjs/client";
 import { useLinkQuery, DateComparisonFilterSchema, parseJsonQueryParam } from "@mercurjs/dashboard-shared";
 import { z } from "zod";
+import type { sdk } from "../../../lib/client";
 import { useQueryParams } from "../../use-query-params";
+
+type ProductListQuery = InferClientInput<typeof sdk.vendor.products.query>;
 
 type UseProductTableQueryProps = {
   prefix?: string;
@@ -13,7 +16,7 @@ const ProductStatusSchema = z.enum(["draft", "proposed", "published", "rejected"
 
 const parseProductStatuses = (
   value: string | undefined,
-): HttpTypes.AdminProductStatus[] | undefined =>
+): z.infer<typeof ProductStatusSchema>[] | undefined =>
   value?.split(",").flatMap((entry) => {
     const parsed = ProductStatusSchema.safeParse(entry);
     return parsed.success ? [parsed.data] : [];
@@ -35,10 +38,8 @@ export const useProductTableQuery = ({
       "q",
       "created_at",
       "updated_at",
-      "sales_channel_id",
       "category_id",
       "collection_id",
-      "is_giftcard",
       "tag_id",
       "type_id",
       "status",
@@ -49,28 +50,24 @@ export const useProductTableQuery = ({
 
   const {
     offset,
-    sales_channel_id,
     created_at,
     updated_at,
     category_id,
     collection_id,
     tag_id,
     type_id,
-    is_giftcard,
     status,
     order,
     q,
   } = queryObject;
 
-  const searchParams: HttpTypes.AdminProductListParams = {
+  const searchParams: ProductListQuery = {
     limit: pageSize,
     offset: offset ? Number(offset) : 0,
-    sales_channel_id: sales_channel_id?.split(","),
     created_at: parseJsonQueryParam(created_at, DateComparisonFilterSchema),
     updated_at: parseJsonQueryParam(updated_at, DateComparisonFilterSchema),
     category_id: category_id?.split(","),
     collection_id: collection_id?.split(","),
-    is_giftcard: is_giftcard ? is_giftcard === "true" : undefined,
     order: order || "-created_at",
     tag_id: tag_id ? tag_id.split(",") : undefined,
     type_id: type_id?.split(","),

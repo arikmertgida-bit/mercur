@@ -187,12 +187,16 @@ export const CreatePromotionForm = () => {
         string,
         string | number | string[]
       > = {};
+      const quantityRuleData: Record<string, number | undefined> = {};
 
       for (const rule of disguisedRules) {
         const rawValue = Array.isArray(rule.values) ? rule.values[0] : rule.values;
 
-        applicationMethodRuleData[rule.attribute] =
-          rule.field_type === 'number' ? Number(rawValue) : rule.values;
+        if (rule.field_type === 'number') {
+          quantityRuleData[rule.attribute] = Number(rawValue);
+        } else {
+          applicationMethodRuleData[rule.attribute] = rule.values;
+        }
       }
 
       const buildRulesData = (
@@ -218,9 +222,9 @@ export const CreatePromotionForm = () => {
       // apply_to_quantity (enforced by the promotion module). Fail fast with a
       // clear message instead of surfacing a raw backend 400.
       if (data.type === 'buyget') {
-        const applyToQuantity = applicationMethodRuleData.apply_to_quantity;
+        const applyToQuantity = quantityRuleData.apply_to_quantity;
         const buyRulesMinQuantity =
-          applicationMethodRuleData.buy_rules_min_quantity;
+          quantityRuleData.buy_rules_min_quantity;
         const maxQuantity = applicationMethodData.max_quantity;
 
         if (!applyToQuantity || applyToQuantity < 1) {
@@ -250,6 +254,7 @@ export const CreatePromotionForm = () => {
           application_method: {
             ...applicationMethodData,
             ...applicationMethodRuleData,
+            ...quantityRuleData,
             value: Number(applicationMethodData.value),
             target_rules: buildRulesData(targetRulesData),
             buy_rules: buildRulesData(buyRulesData)
@@ -1055,7 +1060,6 @@ export const CreatePromotionForm = () => {
               <div className="flex flex-col items-center">
                 <div className="flex w-full max-w-[720px] flex-col gap-y-8 py-16">
                   <AddCampaignPromotionFields
-                    form={form}
                     campaigns={campaigns || []}
                   />
                 </div>

@@ -29,11 +29,11 @@ const Root = ({ children }: { children?: ReactNode }) => {
   }
 
   return Children.count(children) > 0 ? (
-    <SingleColumnPage showMetadata showJSON data={shipping_profile}>
+    <SingleColumnPage showMetadata metadataPermission="shipping_profiles:edit" showJSON data={shipping_profile}>
       {children}
     </SingleColumnPage>
   ) : (
-    <SingleColumnPage showMetadata showJSON data={shipping_profile}>
+    <SingleColumnPage showMetadata metadataPermission="shipping_profiles:edit" showJSON data={shipping_profile}>
       <WidgetZone id="shipping-profiles.detail.main" data={shipping_profile}>
         <ShippingProfileGeneralSection profile={shipping_profile} />
       </WidgetZone>

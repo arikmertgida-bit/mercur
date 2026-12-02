@@ -2,6 +2,7 @@ import { CampaignBudgetType, isPresent } from "@medusajs/framework/utils"
 import { z } from "zod"
 import {
   createFindParams,
+  createOperatorMap,
   createSelectParams,
 } from "@medusajs/medusa/api/utils/validators"
 
@@ -19,6 +20,8 @@ export const VendorGetCampaignsParamsFields = z
         currency_code: z.string().optional(),
       })
       .optional(),
+    created_at: createOperatorMap().optional(),
+    updated_at: createOperatorMap().optional(),
   })
   .strict()
 

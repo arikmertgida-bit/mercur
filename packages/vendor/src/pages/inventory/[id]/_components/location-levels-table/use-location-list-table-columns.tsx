@@ -1,4 +1,4 @@
-import { InventoryTypes, StockLocationDTO } from "@medusajs/types"
+import type { HttpTypes } from "@mercurjs/types"
 
 import { createColumnHelper } from "@tanstack/react-table"
 import { useMemo } from "react"
@@ -6,17 +6,7 @@ import { useTranslation } from "react-i18next"
 import { PlaceholderCell } from "@components/table/table-cells/common/placeholder-cell"
 import { LocationActions } from "./location-actions"
 
-/**
- * Adds missing properties to the InventoryLevelDTO type.
- */
-interface ExtendedLocationLevel extends InventoryTypes.InventoryLevelDTO {
-  stock_locations: StockLocationDTO[]
-  reserved_quantity: number
-  stocked_quantity: number
-  available_quantity: number
-}
-
-const columnHelper = createColumnHelper<ExtendedLocationLevel>()
+const columnHelper = createColumnHelper<HttpTypes.VendorInventoryLevel>()
 
 export const useLocationListTableColumns = () => {
   const { t } = useTranslation()

@@ -9,7 +9,7 @@ import {
   DataGrid,
 } from "@components/data-grid"
 import { createDataGridPriceColumns } from "@components/data-grid/helpers/create-data-grid-price-columns"
-import { PricingCreateSchemaType } from "../../price-list-create/components/price-list-create-form/schema"
+import { PricingCreateSchemaType } from "../../create/price-list-create-form/schema"
 import { isProductRow } from "../utils"
 import type { HttpTypes as VendorHttpTypes } from "@mercurjs/types"
 
@@ -83,7 +83,6 @@ export const usePriceListGridColumns = ({
           return `products.${entity.product_id}.variants.${entity.id}.region_prices.${value}.amount`
         },
         t,
-        showCurrentPriceCell: true,
       }),
     ]
   }, [t, currencies, pricePreferences])

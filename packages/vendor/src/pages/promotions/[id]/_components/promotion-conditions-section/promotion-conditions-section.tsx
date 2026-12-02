@@ -7,26 +7,23 @@ import { DisplayExtensionZone } from "@mercurjs/dashboard-shared"
 import { ActionMenu } from "@components/common/action-menu"
 import { BadgeListSummary } from "@components/common/badge-list-summary"
 import { NoRecords } from "@components/common/empty-table-content"
-import { ExtendedPromotionRuleWithValues, FormattedPromotionRuleTypes } from "@custom-types/promotion"
+import type { HttpTypes } from "@mercurjs/types"
 import {
   translateRuleAttributeLabel,
   translateRuleOperatorLabel,
 } from "../../../common/edit-rules/components/edit-rules-form/utils"
 
 type RuleProps = {
-  rule: ExtendedPromotionRuleWithValues
+  rule: HttpTypes.VendorPromotionRuleDetail
 }
 function RuleBlock({ rule }: RuleProps) {
   const { t } = useTranslation()
 
-  const getValuesList = (): string[] => {
-    if (rule.field_type === "number") {
-      return Array.isArray(rule.values) 
-        ? rule.values.map((v) => String(v.value || v))
-        : [String(rule.values)]
-    }
-    return rule.values?.map((v) => v.label || v.value || String(v)).filter(Boolean) || []
-  }
+  // Number-typed (disguised) rules carry their value directly.
+  const getValuesList = (): string[] =>
+    typeof rule.values === "number"
+      ? [String(rule.values)]
+      : (rule.values ?? []).map((v) => v.label || v.value)
 
   return (
     <div className="bg-ui-bg-subtle shadow-borders-base align-center flex justify-around rounded-md p-2">
@@ -54,8 +51,8 @@ function RuleBlock({ rule }: RuleProps) {
 }
 
 type PromotionConditionsSectionProps = {
-  rules: ExtendedPromotionRuleWithValues[]
-  ruleType: FormattedPromotionRuleTypes
+  rules: HttpTypes.VendorPromotionRuleDetail[]
+  ruleType: "rules" | "target-rules" | "buy-rules"
 }
 
 export const PromotionConditionsSection = ({

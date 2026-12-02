@@ -25,6 +25,10 @@ const Root = <TData,>({
    */
   showMetadata = false,
   /**
+   * The permission the metadata edit route requires.
+   */
+  metadataPermission,
+  /**
    * Whether to render an outlet for children routes. Defaults to true.
    */
   hasOutlet = true,
@@ -56,7 +60,9 @@ const Root = <TData,>({
               className="hidden flex-col gap-y-3 xl:flex"
               data-testid="product-extra-data-desktop"
             >
-              {showMetadata && data && <MetadataSection data={data} />}
+              {showMetadata && data && (
+                <MetadataSection data={data} permission={metadataPermission} />
+              )}
               {showJSON && data && <JsonViewSection data={data} />}
             </div>
           )}
@@ -68,7 +74,9 @@ const Root = <TData,>({
               className="flex flex-col gap-y-3 xl:hidden"
               data-testid="product-extra-data-mobile"
             >
-              {showMetadata && data && <MetadataSection data={data} />}
+              {showMetadata && data && (
+                <MetadataSection data={data} permission={metadataPermission} />
+              )}
               {showJSON && data && <JsonViewSection data={data} />}
             </div>
           )}

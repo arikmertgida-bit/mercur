@@ -31,11 +31,11 @@ const Root = ({ children }: { children?: ReactNode }) => {
   }
 
   return Children.count(children) > 0 ? (
-    <SingleColumnPage showJSON showMetadata data={product_type}>
+    <SingleColumnPage showJSON showMetadata metadataPermission="product_types:edit" data={product_type}>
       {children}
     </SingleColumnPage>
   ) : (
-    <SingleColumnPage showJSON showMetadata data={product_type}>
+    <SingleColumnPage showJSON showMetadata metadataPermission="product_types:edit" data={product_type}>
       <WidgetZone id="product-types.detail.main" data={product_type}>
         <ProductTypeGeneralSection productType={product_type} />
         <PermissionGuard permission="products:view">

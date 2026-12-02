@@ -46,6 +46,7 @@ export const ItemLocationListTable = ({
     enablePagination: true,
     getRowId: (row) => row.id,
     pageSize: PAGE_SIZE,
+    prefix: PREFIX,
   });
 
   return (
@@ -57,6 +58,7 @@ export const ItemLocationListTable = ({
         count={count}
         isLoading={isLoading}
         pagination
+        prefix={PREFIX}
         queryObject={raw}
         noRecords={{
           title: t("inventory.locations.noRecordsTitle"),

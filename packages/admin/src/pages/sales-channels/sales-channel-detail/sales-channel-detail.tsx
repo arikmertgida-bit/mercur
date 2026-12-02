@@ -22,11 +22,11 @@ const Root = ({ children }: { children?: ReactNode }) => {
   }
 
   return Children.count(children) > 0 ? (
-    <SingleColumnPage showJSON showMetadata data={sales_channel}>
+    <SingleColumnPage showJSON showMetadata metadataPermission="sales_channels:edit" data={sales_channel}>
       {children}
     </SingleColumnPage>
   ) : (
-    <SingleColumnPage showJSON showMetadata data={sales_channel}>
+    <SingleColumnPage showJSON showMetadata metadataPermission="sales_channels:edit" data={sales_channel}>
       <WidgetZone id="sales-channels.detail.main" data={sales_channel}>
         <SalesChannelGeneralSection salesChannel={sales_channel} />
         <PermissionGuard permission="products:view">

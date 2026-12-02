@@ -1,5 +1,5 @@
 import { useRequiredParam } from "@mercurjs/dashboard-shared"
-// Route: /inventory/:id/metadata
+// Route: /inventory/:id/metadata/edit
 import { useInventoryItem, useUpdateInventoryItem } from "@hooks/api"
 import { MetadataForm } from "@components/forms/metadata-form"
 import type { ClientError } from "@mercurjs/client"

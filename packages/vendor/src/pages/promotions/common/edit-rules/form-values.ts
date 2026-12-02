@@ -2,6 +2,11 @@ import { CreatePromotionSchemaType } from "../../create/create-promotion-form/fo
 
 export type PromotionRuleRow = CreatePromotionSchemaType["rules"][number]
 
+export type PromotionRuleScope =
+  | "rules"
+  | "application_method.buy_rules"
+  | "application_method.target_rules"
+
 /**
  * The part of a promotion form the rule fields work on. Both hosts — the
  * promotion create form and the edit-rules drawer — keep these fields with

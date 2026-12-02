@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import * as zod from "zod"
 
-import { AdminOrder, HttpTypes } from "@medusajs/types"
+import { AdminOrder } from "@medusajs/types"
 import { Alert, Button, Heading, Select, Switch, toast } from "@medusajs/ui"
 import { useForm, useWatch } from "react-hook-form"
 
@@ -153,9 +153,7 @@ export function OrderCreateFulfillmentForm({
         ])
       )
 
-    const payload: HttpTypes.AdminCreateOrderFulfillment & {
-      requires_shipping: boolean
-    } = {
+    const payload = {
       location_id: selectedLocationId,
       requires_shipping: true,
       // shipping_option_id: shippingOptionId,

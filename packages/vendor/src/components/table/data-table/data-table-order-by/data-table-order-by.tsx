@@ -8,7 +8,11 @@ import { z } from "zod"
 import { useDocumentDirection } from "../../../../hooks/use-document-direction"
 
 export type DataTableOrderByKey<TData> = {
-  key: keyof TData
+  /**
+   * The `order` query value; usually a field of the row, but list queries may
+   * also sort by computed fields (e.g. a returnable quantity).
+   */
+  key: Extract<keyof TData, string> | string
   label: string
 }
 

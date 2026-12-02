@@ -31,11 +31,11 @@ const Root = ({ children }: { children?: ReactNode }) => {
   }
 
   return Children.count(children) > 0 ? (
-    <SingleColumnPage showJSON showMetadata data={customer_group}>
+    <SingleColumnPage showJSON showMetadata metadataPermission="customer_groups:edit" data={customer_group}>
       {children}
     </SingleColumnPage>
   ) : (
-    <SingleColumnPage showJSON showMetadata data={customer_group}>
+    <SingleColumnPage showJSON showMetadata metadataPermission="customer_groups:edit" data={customer_group}>
       <WidgetZone id="customer-groups.detail.main" data={customer_group}>
         <CustomerGroupGeneralSection group={customer_group} />
         <CustomerGroupCustomerSection group={customer_group} />

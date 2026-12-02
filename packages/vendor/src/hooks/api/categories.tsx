@@ -18,7 +18,6 @@ import { queryClient } from "../../lib/query-client";
 import { queryKeysFactory } from "../../lib/query-key-factory";
 import { productsQueryKeys } from "./products";
 import { useInfiniteList } from "../use-infinite-list";
-import { AdminProductCategoryResponse } from "@mercurjs/types";
 
 const CATEGORIES_QUERY_KEY = "categories" as const;
 export const categoriesQueryKeys = queryKeysFactory(CATEGORIES_QUERY_KEY);
@@ -98,89 +97,23 @@ export const useInfiniteCategories = (
   });
 };
 
-export const useCreateProductCategory = (
-  options?: UseMutationOptions<
-    InferClientOutput<typeof sdk.vendor.productCategories.mutate>,
-    ClientError,
-    InferClientInput<typeof sdk.vendor.productCategories.mutate>
-  >,
-) => {
-  return useMutation({
-    ...options,
-    mutationFn: (payload) => sdk.vendor.productCategories.mutate(payload),
-    onSuccess: (data, variables, context) => {
-      queryClient.invalidateQueries({
-        queryKey: categoriesQueryKeys.lists(),
-      });
-
-      options?.onSuccess?.(data, variables, context);
-    },
-  });
-};
-
-export const useUpdateProductCategory = (
-  id: string,
-  options?: UseMutationOptions<
-    InferClientOutput<typeof sdk.vendor.productCategories.$id.mutate>,
-    ClientError,
-    Omit<
-      InferClientInput<typeof sdk.vendor.productCategories.$id.mutate>,
-      "$id"
-    >
-  >,
-) => {
-  return useMutation({
-    ...options,
-    mutationFn: (payload) =>
-      sdk.vendor.productCategories.$id.mutate({ $id: id, ...payload }),
-    onSuccess: (data, variables, context) => {
-      queryClient.invalidateQueries({
-        queryKey: categoriesQueryKeys.lists(),
-      });
-      queryClient.invalidateQueries({
-        queryKey: categoriesQueryKeys.detail(id),
-      });
-
-      options?.onSuccess?.(data, variables, context);
-    },
-  });
-};
-
-export const useDeleteProductCategory = (
-  id: string,
-  options?: UseMutationOptions<
-    InferClientOutput<typeof sdk.vendor.productCategories.$id.delete>,
-    ClientError,
-    void
-  >,
-) => {
-  return useMutation({
-    ...options,
-    mutationFn: () => sdk.vendor.productCategories.$id.delete({ $id: id }),
-    onSuccess: (data, variables, context) => {
-      queryClient.invalidateQueries({
-        queryKey: categoriesQueryKeys.detail(id),
-      });
-      queryClient.invalidateQueries({
-        queryKey: categoriesQueryKeys.lists(),
-      });
-
-      options?.onSuccess?.(data, variables, context);
-    },
-  });
-};
-
 type UseUpdateProductCategoryProducts = (
   id: string,
   options?: UseMutationOptions<
     InferClientOutput<typeof sdk.vendor.productCategories.$id.products.mutate>,
     ClientError,
-    Omit<AdminProductCategoryResponse, "$id">
+    Omit<
+      InferClientInput<typeof sdk.vendor.productCategories.$id.products.mutate>,
+      "$id"
+    >
   >,
 ) => UseMutationResult<
   InferClientOutput<typeof sdk.vendor.productCategories.$id.products.mutate>,
   ClientError,
-  Omit<AdminProductCategoryResponse, "$id">
+  Omit<
+    InferClientInput<typeof sdk.vendor.productCategories.$id.products.mutate>,
+    "$id"
+  >
 >;
 
 export const useUpdateProductCategoryProducts: UseUpdateProductCategoryProducts =

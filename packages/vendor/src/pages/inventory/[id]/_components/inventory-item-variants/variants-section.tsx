@@ -3,14 +3,14 @@ import { Container, Heading } from "@medusajs/ui"
 import { useTranslation } from "react-i18next"
 import { Link } from "react-router-dom"
 
-import { ProductVariantDTO } from "@medusajs/types"
+import type { HttpTypes } from "@mercurjs/types"
 
 import { DisplayExtensionZone } from "@mercurjs/dashboard-shared"
 
 import { Thumbnail } from "@components/common/thumbnail"
 
 type InventoryItemVariantsSectionProps = {
-  variants: ProductVariantDTO[]
+  variants: HttpTypes.VendorProductVariant[]
 }
 
 export const InventoryItemVariantsSection = ({
@@ -45,7 +45,7 @@ export const InventoryItemVariantsSection = ({
                     {variant.title}
                   </span>
                   <span className="text-ui-fg-subtle">
-                    {variant.options.map((o) => o.value).join(" ⋅ ")}
+                    {variant.options?.map((o) => o.value).join(" ⋅ ")}
                   </span>
                 </div>
                 <div className="size-7 flex items-center justify-center">

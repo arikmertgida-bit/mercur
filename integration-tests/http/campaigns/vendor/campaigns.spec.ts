@@ -522,6 +522,30 @@ medusaIntegrationTestRunner({
                         expect(identifiers).not.toContain("scheduled-excluded-campaign")
                     })
 
+                    it("should filter campaigns by created_at and updated_at", async () => {
+                        await api.post(
+                            `/vendor/campaigns`,
+                            { name: "Dated", campaign_identifier: "DATED01" },
+                            seller1Headers
+                        )
+                        const past = new Date(Date.now() - 60 * 60 * 1000).toISOString()
+                        const future = new Date(Date.now() + 60 * 60 * 1000).toISOString()
+
+                        const recent = await api.get(
+                            `/vendor/campaigns?created_at[$gte]=${past}&updated_at[$gte]=${past}`,
+                            seller1Headers
+                        )
+                        expect(
+                            recent.data.campaigns.map((c: { name: string }) => c.name)
+                        ).toContain("Dated")
+
+                        const none = await api.get(
+                            `/vendor/campaigns?created_at[$gte]=${future}`,
+                            seller1Headers
+                        )
+                        expect(none.data.campaigns).toEqual([])
+                    })
+
                     it("should reject an invalid status value", async () => {
                         const response = await api
                             .get(`/vendor/campaigns?status=whenever`, seller1Headers)

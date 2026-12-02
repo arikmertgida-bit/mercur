@@ -35,11 +35,11 @@ const Root = ({ children }: { children?: ReactNode }) => {
   }
 
   return Children.count(children) > 0 ? (
-    <SingleColumnPage data={taxRegion} showJSON showMetadata>
+    <SingleColumnPage data={taxRegion} showJSON showMetadata metadataPermission="tax_regions:edit">
       {children}
     </SingleColumnPage>
   ) : (
-    <SingleColumnPage data={taxRegion} showJSON showMetadata>
+    <SingleColumnPage data={taxRegion} showJSON showMetadata metadataPermission="tax_regions:edit">
       <WidgetZone id="tax-regions.detail.main" data={taxRegion}>
         <TaxRegionSublevelAlert
           taxRegion={taxRegion}

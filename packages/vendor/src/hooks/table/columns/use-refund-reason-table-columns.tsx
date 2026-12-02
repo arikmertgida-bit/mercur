@@ -1,13 +1,15 @@
 import { HttpTypes } from "@medusajs/types"
 import { useMemo } from "react"
 import { useTranslation } from "react-i18next"
-import { createDataTableColumnHelper, DataTableColumnDef } from "@medusajs/ui"
+import { createDataTableColumnHelper, useDataTable } from "@medusajs/ui"
 import { DescriptionCell } from "../../../components/table/table-cells/sales-channel/description-cell"
 
 const columnHelper = createDataTableColumnHelper<HttpTypes.AdminRefundReason>()
 
 export const useRefundReasonTableColumns =
-  (): DataTableColumnDef<HttpTypes.AdminRefundReason>[] => {
+  (): Parameters<
+    typeof useDataTable<HttpTypes.AdminRefundReason>
+  >[0]["columns"] => {
   const { t } = useTranslation()
 
   return useMemo(

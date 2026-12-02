@@ -1,5 +1,5 @@
 import { CheckCircle, XCircle } from "@medusajs/icons"
-import { HttpTypes } from "@medusajs/types"
+import type { HttpTypes } from "@mercurjs/types"
 import {
   Container,
   Copy,
@@ -28,7 +28,7 @@ const GENERAL_FIELD_IDS = [
 ]
 
 type OrderGeneralSectionProps = {
-  order: HttpTypes.AdminOrder
+  order: HttpTypes.VendorOrder
 }
 
 export const OrderGeneralSection = ({ order }: OrderGeneralSectionProps) => {
@@ -160,7 +160,7 @@ export const OrderGeneralSection = ({ order }: OrderGeneralSectionProps) => {
   )
 }
 
-const FulfillmentBadge = ({ order }: { order: HttpTypes.AdminOrder }) => {
+const FulfillmentBadge = ({ order }: { order: HttpTypes.VendorOrder }) => {
   const { t } = useTranslation()
 
   if (!order.fulfillment_status) {
@@ -179,7 +179,7 @@ const FulfillmentBadge = ({ order }: { order: HttpTypes.AdminOrder }) => {
   )
 }
 
-const PaymentBadge = ({ order }: { order: HttpTypes.AdminOrder }) => {
+const PaymentBadge = ({ order }: { order: HttpTypes.VendorOrder }) => {
   const { t } = useTranslation()
 
   if (!order.payment_status) {
@@ -195,7 +195,7 @@ const PaymentBadge = ({ order }: { order: HttpTypes.AdminOrder }) => {
   )
 }
 
-const OrderBadge = ({ order }: { order: HttpTypes.AdminOrder }) => {
+const OrderBadge = ({ order }: { order: HttpTypes.VendorOrder }) => {
   const { t } = useTranslation()
   const orderStatus = getCanceledOrderStatus(t, order.status)
 

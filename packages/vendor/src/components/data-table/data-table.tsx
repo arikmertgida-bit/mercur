@@ -434,8 +434,6 @@ export const DataTable = <TData,>({
         <UiDataTable.FilterBar
           alwaysShow
           clearAllFiltersLabel={toolbarTranslations.clearAll}
-          sortingTooltip={toolbarTranslations.sort}
-          columnsTooltip={toolbarTranslations.columns}
         >
           {enableSearch && (
             <UiDataTable.Search placeholder={t("filters.searchLabel")} />

@@ -15,7 +15,8 @@ type ActionElementProps = {
 }
 
 export type PermissionActionProps = {
-  permission: Permission | Permission[]
+  /** Left out, the action needs no permission. */
+  permission?: Permission | Permission[]
   /** When several permissions are given, require all of them. Defaults to any. */
   requireAll?: boolean
   children: ReactElement<ActionElementProps>

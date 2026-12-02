@@ -1,28 +1,23 @@
 import { HttpTypes } from "@medusajs/types"
+import type { InferClientInput } from "@mercurjs/client"
 import type { ProductAttributeBatchAdd } from "@mercurjs/types"
 import { AttributeType } from "@mercurjs/types/product"
 import { UseFormReturn } from "react-hook-form"
 import { castNumber } from "../../../lib/cast-number"
+import type { sdk } from "../../../lib/client"
 import { isTruthy } from "../../../lib/is-truthy"
 import { ResolvedMediaEntry } from "../common/hooks/use-product-media-upload"
 import { toAttributeType } from "../common/utils/attribute-type"
 import { ProductCreateSchemaType } from "./types"
 
-export type NormalizedCreateProductVariant =
-  HttpTypes.AdminCreateProductVariant & {
-    // Mercur extension: initial stock levels to seed on the variant's
-    // auto-created inventory item, keyed by stock location.
-    inventory?: { location_id: string; quantity: number }[]
-  }
+/** The vendor create-product payload. */
+type CreateProductPayload = InferClientInput<typeof sdk.vendor.products.mutate>
 
-export type NormalizedCreateProduct = Omit<
-  HttpTypes.AdminCreateProduct,
-  "variants"
-> & {
-  // Mercur's `attributes[]` batch-add extension on top of the stock Medusa
-  // create-product payload — not part of `AdminCreateProduct` itself.
-  attributes?: ProductAttributeBatchAdd[]
-  shipping_profile_id?: string
+export type NormalizedCreateProductVariant = NonNullable<
+  CreateProductPayload["variants"]
+>[number]
+
+export type NormalizedCreateProduct = Omit<CreateProductPayload, "variants"> & {
   variants: NormalizedCreateProductVariant[]
 }
 
@@ -69,7 +64,7 @@ export const normalizeProductFormValues = (
     collection_id: values.collection_id || undefined,
     categories: values.category_id ? [{ id: values.category_id }] : undefined,
     type_id: values.type_id || undefined,
-    shipping_profile_id: values.shipping_profile_id || undefined,
+    shipping_profile_id: values.shipping_profile_id,
     handle: values.handle?.trim(),
     origin_country: values.origin_country || undefined,
     material: values.material || undefined,

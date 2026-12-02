@@ -12,6 +12,10 @@ import {
 
 import { getSellerVisibleProductIds } from "./helpers"
 import {
+  fetchPriceListProductGroups,
+  validateSellerPriceList,
+} from "../price-lists/helpers"
+import {
   vendorProductQueryConfig,
   vendorProductVariantQueryConfig,
 } from "./query-config"
@@ -47,6 +51,46 @@ const applySellerProductLinkFilter = async (
   req.filterableFields ??= {}
   const existingAnd = req.filterableFields.$and ?? []
   req.filterableFields.$and = [...existingAnd, { id: visibleProductIds }]
+
+  return next()
+}
+
+type PriceListIdFilter = { price_list_id?: string | string[] }
+
+/**
+ * `price_list_id` is not a product column: it is resolved to the products that
+ * have a price in the seller's own list(s).
+ */
+const applyPriceListFilter = async (
+  req: AuthenticatedMedusaRequest<never, AndQueryFilter & PriceListIdFilter>,
+  _res: MedusaResponse,
+  next: MedusaNextFunction
+) => {
+  const priceListId = req.filterableFields?.price_list_id
+
+  if (!priceListId) {
+    return next()
+  }
+
+  try {
+    const sellerId = getSellerId(req)
+    const productIds = await Promise.all(
+      [priceListId].flat().map(async (id) => {
+        await validateSellerPriceList(req.scope, sellerId, id)
+        const groups = await fetchPriceListProductGroups(id, req.scope)
+        return groups.map((group) => group.product_id)
+      })
+    )
+
+    delete req.filterableFields.price_list_id
+    const existingAnd = req.filterableFields.$and ?? []
+    req.filterableFields.$and = [
+      ...existingAnd,
+      { id: Array.from(new Set(productIds.flat())) },
+    ]
+  } catch (error) {
+    return next(error)
+  }
 
   return next()
 }
@@ -144,6 +188,7 @@ export const vendorProductsMiddlewares: MiddlewareRoute[] = [
         vendorProductQueryConfig.list
       ),
       applySellerProductLinkFilter,
+      applyPriceListFilter,
     ],
   },
   {

@@ -7,6 +7,7 @@ import { ReactNode, useEffect, useMemo, Children } from "react"
 import { useForm, DeepPartial, FieldErrors } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 import { zodResolver } from "@hookform/resolvers/zod"
+import { z } from "zod"
 
 import { RouteFocusModal, useRouteModal } from "@components/modals"
 import {
@@ -258,7 +259,13 @@ const ProductCreateFormContent = ({
       ...getProductCreateFormDefaults(),
       ...extraDefaults,
     },
-    resolver: zodResolver(schema ?? ProductCreateSchema),
+    // The fields hold already parsed values (the grid writes numbers and "").
+    resolver: zodResolver(
+      z.preprocess(
+        (values: ProductCreateSchemaType) => values,
+        schema ?? ProductCreateSchema
+      )
+    ),
   })
 
   const { mutateAsync, isPending } = useCreateProduct()
@@ -356,14 +363,9 @@ const ProductCreateFormContent = ({
             )
             const skuToVariantId = new Map(
               (data.product.variants ?? [])
-                .filter(
-                  (
-                    v
-                  ): v is (typeof data.product.variants)[number] & {
-                    sku: string
-                  } => !!v.sku
+                .flatMap((v): [string, string][] =>
+                  v.sku ? [[v.sku, v.id]] : []
                 )
-                .map((v) => [v.sku, v.id])
             )
 
             const variantMediaUpdates = buildVariantMediaUpdates(
@@ -400,12 +402,16 @@ const ProductCreateFormContent = ({
   )
 
   const handleSaveAsDraft = async () => {
-    // Drafts only require a title; bypass the full schema so users can save
-    // incomplete products without filling category, attributes, etc.
-    const titleValid = await form.trigger("title")
-    if (!titleValid) {
+    // Drafts only require a title and the shipping profile every product must
+    // have; bypass the full schema so users can save incomplete products
+    // without filling category, attributes, etc.
+    const isDraftValid = await form.trigger(["title", "shipping_profile_id"])
+    if (!isDraftValid) {
       showFormErrors(
-        { title: form.getFieldState("title").error },
+        {
+          title: form.getFieldState("title").error,
+          shipping_profile_id: form.getFieldState("shipping_profile_id").error,
+        },
         form.getValues(),
         t
       )

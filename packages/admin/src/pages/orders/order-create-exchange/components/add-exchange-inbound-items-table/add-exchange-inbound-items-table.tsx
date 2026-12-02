@@ -129,7 +129,7 @@ const sortItems = (
   field: string,
   direction: "asc" | "desc"
 ) => {
-  return items.sort((a, b) => {
+  return [...items].sort((a, b) => {
     let aValue: string | number = ""
     let bValue: string | number = ""
 

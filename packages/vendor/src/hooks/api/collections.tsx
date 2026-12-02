@@ -96,31 +96,6 @@ export const useInfiniteCollections = (
   });
 };
 
-export const useUpdateCollection = (
-  id: string,
-  options?: UseMutationOptions<
-    InferClientOutput<typeof sdk.vendor.collections.$id.mutate>,
-    ClientError,
-    Omit<InferClientInput<typeof sdk.vendor.collections.$id.mutate>, "$id">
-  >,
-) => {
-  return useMutation({
-    ...options,
-    mutationFn: (payload) =>
-      sdk.vendor.collections.$id.mutate({ $id: id, ...payload }),
-    onSuccess: (data, variables, context) => {
-      queryClient.invalidateQueries({
-        queryKey: collectionsQueryKeys.lists(),
-      });
-      queryClient.invalidateQueries({
-        queryKey: collectionsQueryKeys.detail(id),
-      });
-
-      options?.onSuccess?.(data, variables, context);
-    },
-  });
-};
-
 type UseUpdateCollectionProducts = (
   id: string,
   options?: UseMutationOptions<

@@ -17,7 +17,6 @@ import {
   AdminOrderLineItem,
   AdminOrderPreview,
   AdminReservation,
-  HttpTypes,
 } from "@medusajs/types"
 import { HttpTypes as MercurHttpTypes } from "@mercurjs/types"
 import {
@@ -70,7 +69,7 @@ import { Thumbnail } from "@components/common/thumbnail"
 type ReturnWithReason = MercurHttpTypes.VendorReturn
 
 type OrderSummarySectionProps = {
-  order: HttpTypes.AdminOrder
+  order: MercurHttpTypes.VendorOrder
 }
 
 export const OrderSummarySection = ({
@@ -133,8 +132,8 @@ export const OrderSummarySection = ({
     }) ?? false
   }, [order.items, reservations, reservationList])
 
-  const unpaidPaymentCollection = order.payment_collections?.find(
-    (pc) => pc.status !== "captured" && pc.status !== "canceled"
+  const activePaymentCollection = order.payment_collections?.find(
+    (pc) => pc.status !== "canceled"
   )
 
   const pendingDifference = order.summary?.pending_difference || 0
@@ -144,7 +143,7 @@ export const OrderSummarySection = ({
   )
 
   const showRefund =
-    unpaidPaymentCollection && pendingDifference < 0 && isAmountSignificant
+    activePaymentCollection && pendingDifference < 0 && isAmountSignificant
 
   return (
     <Container className="divide-y p-0">
@@ -245,7 +244,7 @@ const Header = ({
   order,
   orderPreview,
 }: {
-  order: HttpTypes.AdminOrder
+  order: MercurHttpTypes.VendorOrder
   orderPreview?: AdminOrderPreview
 }) => {
   const { t } = useTranslation()
@@ -400,7 +399,7 @@ const Item = ({
   returns,
   reservation,
 }: {
-  order: HttpTypes.AdminOrder
+  order: MercurHttpTypes.VendorOrder
   item: AdminOrderLineItem
   currencyCode: string
   returns: ReturnWithReason[]
@@ -721,7 +720,7 @@ const Cost = ({
 const CostBreakdown = ({
   order,
 }: {
-  order: HttpTypes.AdminOrder
+  order: MercurHttpTypes.VendorOrder
 }) => {
   const { t } = useTranslation()
   const [isTaxOpen, setIsTaxOpen] = useState(false)
@@ -779,7 +778,7 @@ const CostBreakdown = ({
 
   const discountTotal = automaticTaxesOn
     ? order.discount_total
-    : order.discount_subtotal
+    : order.discount_subtotal ?? 0
 
   return (
     <div className="text-ui-fg-subtle flex flex-col gap-y-2 px-6 py-4">

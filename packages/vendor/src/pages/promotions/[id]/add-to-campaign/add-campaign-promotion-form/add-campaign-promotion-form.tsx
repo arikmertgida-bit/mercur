@@ -1,8 +1,9 @@
 import { zodResolver } from "@hookform/resolvers/zod"
-import { AdminCampaign, AdminPromotion } from "@medusajs/types"
+import type { AdminPromotion } from "@medusajs/types"
+import type { HttpTypes } from "@mercurjs/types"
 import { Button, RadioGroup, Select, Text, toast } from "@medusajs/ui"
 import { useEffect } from "react"
-import { UseFormReturn, useForm, useWatch } from "react-hook-form"
+import { useForm, useFormContext, useWatch } from "react-hook-form"
 import { Trans, useTranslation } from "react-i18next"
 import * as zod from "zod"
 import { usePermissionGate } from "@mercurjs/dashboard-shared"
@@ -16,7 +17,7 @@ import { CampaignDetails } from "./campaign-details"
 
 type EditPromotionFormProps = {
   promotion: AdminPromotion
-  campaigns: AdminCampaign[]
+  campaigns: HttpTypes.VendorCampaign[]
 }
 
 const EditPromotionSchema = zod.object({
@@ -29,24 +30,25 @@ type CampaignFieldValues = {
   campaign_choice?: "none" | "existing" | "new"
 }
 
-export const AddCampaignPromotionFields = <T extends CampaignFieldValues>({
-  form,
+// Shared by the promotion create form and the edit-campaign drawer, which both
+// render it inside their RHF provider.
+export const AddCampaignPromotionFields = ({
   campaigns,
   withNewCampaign = true,
 }: {
-  form: UseFormReturn<T>
-  campaigns: AdminCampaign[]
+  campaigns: HttpTypes.VendorCampaign[]
   withNewCampaign?: boolean
 }) => {
   const { t } = useTranslation()
+  const { control } = useFormContext<CampaignFieldValues>()
   const campaignsGate = usePermissionGate("campaigns:view")
   const watchCampaignId = useWatch({
-    control: form.control,
+    control,
     name: "campaign_id",
   })
 
   const watchCampaignChoice = useWatch({
-    control: form.control,
+    control,
     name: "campaign_choice",
   })
 
@@ -55,7 +57,7 @@ export const AddCampaignPromotionFields = <T extends CampaignFieldValues>({
   return (
     <div className="flex flex-col gap-y-8">
       <Form.Field
-        control={form.control}
+        control={control}
         name="campaign_choice"
         render={({ field }) => {
           return (
@@ -103,9 +105,9 @@ export const AddCampaignPromotionFields = <T extends CampaignFieldValues>({
 
       {watchCampaignChoice === "existing" && (
         <Form.Field
-          control={form.control}
+          control={control}
           name="campaign_id"
-          render={({ field: { onChange, ref, ...field } }) => {
+          render={({ field: { onChange, ref, value, ...field } }) => {
             return (
               <Form.Item>
                 <Form.Label>
@@ -121,6 +123,7 @@ export const AddCampaignPromotionFields = <T extends CampaignFieldValues>({
                   <Select
                     onValueChange={onChange}
                     {...field}
+                    value={value ?? ""}
                     disabled={campaignsGate.denied}
                   >
                     <Select.Trigger ref={ref}>
@@ -239,7 +242,6 @@ export const AddCampaignPromotionForm = ({
       >
         <RouteDrawer.Body className="size-full overflow-auto">
           <AddCampaignPromotionFields
-            form={form}
             campaigns={campaigns}
             withNewCampaign={false}
           />

@@ -29,9 +29,9 @@ const Root = ({ children }: { children?: ReactNode }) => {
   }
 
   return Children.count(children) > 0 ? (
-    <TwoColumnPage data={customer} hasOutlet showJSON showMetadata>{children}</TwoColumnPage>
+    <TwoColumnPage data={customer} hasOutlet showJSON showMetadata metadataPermission="customers:edit">{children}</TwoColumnPage>
   ) : (
-    <TwoColumnPage data={customer} hasOutlet showJSON showMetadata>
+    <TwoColumnPage data={customer} hasOutlet showJSON showMetadata metadataPermission="customers:edit">
       <TwoColumnPage.Main>
         <WidgetZone id="customers.detail.main" data={customer}>
           <CustomerGeneralSection customer={customer} />

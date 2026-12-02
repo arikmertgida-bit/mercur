@@ -15,7 +15,7 @@ import { useProductTableColumns } from "@hooks/table/columns/use-product-table-c
 import { useProductTableFilters } from "@hooks/table/filters/use-product-table-filters"
 import { useProductTableQuery } from "@hooks/table/query/use-product-table-query"
 import { useDataTable } from "@hooks/use-data-table"
-import { PriceListCreateProductsSchema } from "../../../common/schemas"
+import { PriceListCreateProductsSchema } from "../../common/schemas"
 import { PricingCreateSchemaType } from "./schema"
 import type { HttpTypes } from "@mercurjs/types"
 

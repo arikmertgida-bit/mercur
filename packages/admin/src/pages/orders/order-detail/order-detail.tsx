@@ -73,6 +73,7 @@ const Root = ({ children }: { children?: ReactNode }) => {
       data={order}
       showJSON
       showMetadata
+      metadataPermission="orders:edit"
       hasOutlet
       data-testid="order-detail-page"
     >
@@ -83,6 +84,7 @@ const Root = ({ children }: { children?: ReactNode }) => {
       data={order}
       showJSON
       showMetadata
+      metadataPermission="orders:edit"
       hasOutlet
       data-testid="order-detail-page"
     >

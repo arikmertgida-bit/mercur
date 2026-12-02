@@ -21,6 +21,10 @@ export const SingleColumnPage = <TData,>({
    * Whether to show metadata view of the data. Defaults to false.
    */
   showMetadata,
+  /**
+   * The permission the metadata edit route requires.
+   */
+  metadataPermission,
 }: PageProps<TData>) => {
   if (showJSON && !data) {
     if (process.env.NODE_ENV === "development") {
@@ -49,7 +53,9 @@ export const SingleColumnPage = <TData,>({
   return (
     <div className="flex flex-col gap-y-3">
       {children}
-      {showMetadata && data && <MetadataSection data={data} />}
+      {showMetadata && data && (
+        <MetadataSection data={data} permission={metadataPermission} />
+      )}
       {showJSON && data && <JsonViewSection data={data} />}
       {hasOutlet && <Outlet />}
     </div>

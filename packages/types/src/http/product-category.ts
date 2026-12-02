@@ -1,9 +1,17 @@
-import { DeleteResponse, PaginatedResponse } from "@medusajs/types"
-import { ProductCategoryDTO, ProductDTO } from "../product/common"
+import { DeleteResponse, HttpTypes, PaginatedResponse } from "@medusajs/types"
+import { ProductCategoryDTO } from "../product/common"
 import { VendorMediaImage } from "./media-image"
+import { VendorProduct } from "./product"
 
-// The vendor category routes select the category's `media_images` link by default.
-export type VendorProductCategory = ProductCategoryDTO & {
+// The vendor category routes send Medusa's HTTP category with Mercur's
+// `is_restricted` column and select the `media_images` link by default.
+export type VendorProductCategory = Omit<
+  HttpTypes.AdminProductCategory,
+  "parent_category" | "category_children"
+> & {
+  is_restricted: boolean
+  parent_category: VendorProductCategory | null
+  category_children: VendorProductCategory[]
   media_images?: VendorMediaImage[] | null
 }
 
@@ -32,5 +40,5 @@ export type VendorProductCategoryListResponse = PaginatedResponse<{
 }>
 
 export type VendorProductCategoryProductsResponse = PaginatedResponse<{
-  products: ProductDTO[]
+  products: VendorProduct[]
 }>

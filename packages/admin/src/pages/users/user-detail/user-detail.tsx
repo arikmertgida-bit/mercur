@@ -30,11 +30,11 @@ const Root = ({ children }: { children?: ReactNode }) => {
   }
 
   return Children.count(children) > 0 ? (
-    <SingleColumnPage data={user} showJSON showMetadata>
+    <SingleColumnPage data={user} showJSON showMetadata metadataPermission="users:edit">
       {children}
     </SingleColumnPage>
   ) : (
-    <SingleColumnPage data={user} showJSON showMetadata>
+    <SingleColumnPage data={user} showJSON showMetadata metadataPermission="users:edit">
       <WidgetZone id="users.detail.main" data={user}>
         <UserGeneralSection user={user} />
       </WidgetZone>

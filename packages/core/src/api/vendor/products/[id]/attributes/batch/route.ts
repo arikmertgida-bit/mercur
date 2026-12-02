@@ -9,7 +9,9 @@ import { productEditUpdateAttributesWorkflow } from "../../../../../../workflows
 import { getSellerId } from "../../../../../utils/seller-context"
 
 export const POST = async (
-  req: AuthenticatedMedusaRequest<ProductAttributeBatchInput>,
+  req: AuthenticatedMedusaRequest<
+    Omit<ProductAttributeBatchInput, "product_id">
+  >,
   res: MedusaResponse<{ product_change: ProductChangeDTO }>,
 ) => {
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)

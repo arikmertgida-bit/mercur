@@ -11,14 +11,18 @@ import {
   type CreateProductsWorkflowInput,
 } from "../../../workflows/product/workflows/create-products"
 import { enrichProductAttributes } from "../../utils"
-import { VendorCreateProductType, VendorGetProductsParamsType } from "./validators"
+import {
+  VendorCreateProductType,
+  VendorGetProductsParamsInput,
+  VendorGetProductsParamsType,
+} from "./validators"
 import { getSellerId } from "../../utils/seller-context"
 import { validateSellerShippingProfile } from "../shipping-profiles/helpers"
 import { validateSellerStockLocations } from "../stock-locations/helpers"
 
 export const GET = async (
   req: AuthenticatedMedusaRequest<
-    Partial<VendorGetProductsParamsType>,
+    VendorGetProductsParamsInput,
     VendorGetProductsParamsType
   >,
   res: MedusaResponse<HttpTypes.VendorProductListResponse>

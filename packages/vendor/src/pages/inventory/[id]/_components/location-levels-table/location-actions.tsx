@@ -1,16 +1,16 @@
 import { PencilSquare, Trash } from "@medusajs/icons"
 
-import { InventoryTypes, StockLocationDTO } from "@medusajs/types"
+import type { HttpTypes } from "@mercurjs/types"
 import { toast, usePrompt } from "@medusajs/ui"
 import { useTranslation } from "react-i18next"
 import { ActionMenu } from "@components/common/action-menu"
 import { useDeleteInventoryItemLevel } from "@hooks/api/inventory"
 
-type LocationActionsLevel = InventoryTypes.InventoryLevelDTO & {
-  stock_locations?: StockLocationDTO[]
-}
-
-export const LocationActions = ({ level }: { level: LocationActionsLevel }) => {
+export const LocationActions = ({
+  level,
+}: {
+  level: HttpTypes.VendorInventoryLevel
+}) => {
   const { t } = useTranslation()
   const prompt = usePrompt()
   const { mutateAsync } = useDeleteInventoryItemLevel(

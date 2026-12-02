@@ -33,13 +33,23 @@ const VendorProductCategoriesParamsFields = z.object({
   deleted_at: createOperatorMap().optional(),
 })
 
-export type VendorGetProductCategoriesParamsType = z.infer<typeof VendorGetProductCategoriesParams>
-export const VendorGetProductCategoriesParams = createFindParams({
+const VendorFindProductCategoriesParams = createFindParams({
   offset: 0,
   limit: 50,
-})
-  .merge(VendorProductCategoriesParamsFields)
-  .merge(applyAndAndOrOperators(VendorProductCategoriesParamsFields))
+}).merge(VendorProductCategoriesParamsFields)
+/**
+ * The list query as clients send it. Medusa's `applyAndAndOrOperators` types its
+ * result as an open record, so the input is read off the fields before it.
+ */
+export type VendorGetProductCategoriesParamsInput = Partial<
+  z.infer<typeof VendorFindProductCategoriesParams>
+>
+
+export type VendorGetProductCategoriesParamsType = z.infer<typeof VendorGetProductCategoriesParams>
+export const VendorGetProductCategoriesParams =
+  VendorFindProductCategoriesParams.merge(
+    applyAndAndOrOperators(VendorProductCategoriesParamsFields)
+  )
 
 export type VendorBatchLinkProductsToCategoryType = z.infer<
   typeof VendorBatchLinkProductsToCategory

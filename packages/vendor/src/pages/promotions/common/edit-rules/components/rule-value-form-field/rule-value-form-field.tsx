@@ -1,10 +1,7 @@
-import {
-  ApplicationMethodTargetTypeValues,
-  HttpTypes,
-  RuleTypeValues,
-} from "@medusajs/types";
+import { ApplicationMethodTargetTypeValues } from "@medusajs/types";
+import type { HttpTypes } from "@mercurjs/types";
 import { Input } from "@medusajs/ui";
-import { UseFormReturn, useWatch } from "react-hook-form";
+import { useFormContext, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useEffect, useRef } from "react";
 
@@ -14,24 +11,19 @@ import { useCurrentSeller } from "../../../../../../hooks/api/sellers";
 import { useComboboxData } from "../../../../../../hooks/use-combobox-data";
 import { sdk } from "../../../../../../lib/client";
 
-import { PromotionRulesFormValues } from "../../form-values";
+import { PromotionRuleScope, PromotionRulesFormValues } from "../../form-values";
 
 type PromotionRuleField = {
   attribute: string;
 };
 
 type RuleValueFormFieldType = {
-  form: UseFormReturn<PromotionRulesFormValues>;
   identifier?: string;
-  scope:
-    | "application_method.buy_rules"
-    | "rules"
-    | "application_method.target_rules";
-  name: string;
-  operator: string;
+  scope: PromotionRuleScope;
+  index: number;
   fieldRule: PromotionRuleField;
-  attributes: HttpTypes.AdminRuleAttributeOption[];
-  ruleType: RuleTypeValues;
+  attributes: HttpTypes.VendorRuleAttributeOption[];
+  ruleType: "rules" | "target-rules" | "buy-rules";
   applicationMethodTargetType: ApplicationMethodTargetTypeValues | undefined;
 };
 
@@ -50,17 +42,18 @@ const buildFilters = (attribute?: string, currencyCode?: string) => {
 };
 
 export const RuleValueFormField = ({
-  form,
   identifier,
   scope,
-  name,
-  operator,
+  index,
   fieldRule,
   attributes,
   ruleType,
   applicationMethodTargetType,
 }: RuleValueFormFieldType) => {
   const { t } = useTranslation();
+  const { control, setValue } = useFormContext<PromotionRulesFormValues>();
+  const name: `${PromotionRuleScope}.${number}.values` = `${scope}.${index}.values`;
+  const operator: `${PromotionRuleScope}.${number}.operator` = `${scope}.${index}.operator`;
 
   const attribute = attributes?.find(
     (attr) => attr.value === fieldRule.attribute,
@@ -69,7 +62,7 @@ export const RuleValueFormField = ({
   const { currency_code, isPending: isSellerLoading } = useCurrentSeller();
 
   const watchValue = useWatch({
-    control: form.control,
+    control,
     name,
   });
 
@@ -80,7 +73,8 @@ export const RuleValueFormField = ({
           limit: params?.limit ?? 100,
           offset: params?.offset ?? 0,
           $ruleType: ruleType,
-          $ruleAttributeId: attribute?.id,
+          // Only runs once an attribute is picked (see `enabled`).
+          $ruleAttributeId: attribute?.id ?? "",
           ...params,
           ...buildFilters(attribute?.id, currency_code),
           ...(applicationMethodTargetType && {
@@ -95,12 +89,13 @@ export const RuleValueFormField = ({
       !isSellerLoading,
     getOptions: (data) => data.values,
     queryKey: ["rule-value-options", ruleType, attribute?.id],
-    defaultValue: watchValue,
+    // Number values belong to number fields, which never render the combobox.
+    defaultValue: typeof watchValue === "number" ? String(watchValue) : watchValue,
     defaultValueKey: "value",
   });
 
   const watchOperator = useWatch({
-    control: form.control,
+    control,
     name: operator,
   });
 
@@ -118,15 +113,11 @@ export const RuleValueFormField = ({
     prevOperatorRef.current = watchOperator;
 
     if (watchOperator === "eq") {
-      form.setValue(name, "");
+      setValue(name, "");
     } else {
-      form.setValue(name, []);
+      setValue(name, []);
     }
-  }, [
-	watchOperator,
-	form,
-	name
-]);
+  }, [watchOperator, setValue, name]);
 
   return (
     <Form.Field

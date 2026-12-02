@@ -75,7 +75,7 @@ const Root = ({ children }: { children?: ReactNode }) => {
       {Children.count(children) > 0 ? (
         children
       ) : (
-        <TwoColumnPage data={order} hasOutlet showMetadata showJSON>
+        <TwoColumnPage data={order} hasOutlet showJSON>
           <TwoColumnPage.Main>
             <WidgetZone id="orders.detail.main" data={order}>
               <OrderActiveEditSection order={order} />

@@ -341,6 +341,78 @@ medusaIntegrationTestRunner({
                 })
             })
 
+            describe("GET /vendor/products?price_list_id", () => {
+                it("lists only the products that have a price in the list", async () => {
+                    const listed = await createVendorProduct(api, seller1Headers, {
+                        title: "Listed product",
+                    })
+                    await createVendorProduct(api, seller1Headers, {
+                        title: "Unlisted product",
+                    })
+
+                    const { data } = await api.post(
+                        `/vendor/price-lists`,
+                        {
+                            title: "Filtered list",
+                            description: "Test price list",
+                            prices: [
+                                {
+                                    variant_id: listed.variants[0].id,
+                                    currency_code: "usd",
+                                    amount: 800,
+                                },
+                            ],
+                        },
+                        seller1Headers
+                    )
+
+                    const response = await api.get(
+                        `/vendor/products?price_list_id[]=${data.price_list.id}`,
+                        seller1Headers
+                    )
+
+                    expect(
+                        response.data.products.map((p: { id: string }) => p.id)
+                    ).toEqual([listed.id])
+                    expect(response.data.count).toEqual(1)
+                })
+
+                it("lists nothing for an empty price list", async () => {
+                    await createVendorProduct(api, seller1Headers, {
+                        title: "Unlisted product",
+                    })
+                    const { data } = await api.post(
+                        `/vendor/price-lists`,
+                        { title: "Empty list", description: "Test price list" },
+                        seller1Headers
+                    )
+
+                    const response = await api.get(
+                        `/vendor/products?price_list_id=${data.price_list.id}`,
+                        seller1Headers
+                    )
+
+                    expect(response.data.products).toEqual([])
+                })
+
+                it("refuses another seller's price list", async () => {
+                    const { data } = await api.post(
+                        `/vendor/price-lists`,
+                        { title: "Foreign list", description: "Test price list" },
+                        seller2Headers
+                    )
+
+                    const response = await api
+                        .get(
+                            `/vendor/products?price_list_id=${data.price_list.id}`,
+                            seller1Headers
+                        )
+                        .catch((e: { response: { status: number } }) => e.response)
+
+                    expect(response.status).toEqual(404)
+                })
+            })
+
             describe("POST /vendor/price-lists/:id/products", () => {
                 it("should remove products from price list", async () => {
                     const product = await createVendorProduct(api, seller1Headers, {

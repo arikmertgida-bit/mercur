@@ -14,6 +14,8 @@ import {
 import { useReservationsTableQuery } from "./use-reservation-list-table-query"
 
 const PAGE_SIZE = 20
+// Two paged tables share the page, so each keeps its own query params.
+const PREFIX = "res"
 
 export const ReservationItemTable = ({
   inventoryItem,
@@ -23,6 +25,7 @@ export const ReservationItemTable = ({
   const { t } = useTranslation()
   const { searchParams, raw } = useReservationsTableQuery({
     pageSize: PAGE_SIZE,
+    prefix: PREFIX,
   })
 
   const { reservations, count, isPending } = useReservationItems({
@@ -58,6 +61,7 @@ export const ReservationItemTable = ({
     enablePagination: true,
     getRowId: (row: ExtendedReservationItem) => row.id,
     pageSize: PAGE_SIZE,
+    prefix: PREFIX,
   })
 
   return (
@@ -68,6 +72,7 @@ export const ReservationItemTable = ({
       count={count}
       isLoading={isPending}
       pagination
+      prefix={PREFIX}
       queryObject={raw}
       noRecords={{
         title: t("inventory.reservations.noRecordsTitle"),

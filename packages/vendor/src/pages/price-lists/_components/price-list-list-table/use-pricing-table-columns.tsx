@@ -8,9 +8,9 @@ import {
   TextHeader,
 } from "@components/table/table-cells/common/text-cell"
 import { getPriceListStatus } from "@pages/price-lists/common/utils"
-import { ExtendedPriceList } from "@custom-types/price-list"
+import type { HttpTypes } from "@mercurjs/types"
 
-const columnHelper = createColumnHelper<ExtendedPriceList>()
+const columnHelper = createColumnHelper<HttpTypes.AdminPriceList>()
 
 export const usePricingTableColumns = () => {
   const { t } = useTranslation()

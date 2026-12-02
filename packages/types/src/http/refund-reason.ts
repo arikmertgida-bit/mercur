@@ -1,15 +1,15 @@
-import { PaginatedResponse, RefundReasonDTO } from "@medusajs/types"
+import { HttpTypes, PaginatedResponse } from "@medusajs/types"
 
 export interface VendorRefundReasonResponse {
   /**
    * The refund reason's details.
    */
-  refund_reason: RefundReasonDTO
+  refund_reason: HttpTypes.AdminRefundReason
 }
 
 export type VendorRefundReasonListResponse = PaginatedResponse<{
   /**
    * The list of refund reasons.
    */
-  refund_reasons: RefundReasonDTO[]
+  refund_reasons: HttpTypes.AdminRefundReason[]
 }>

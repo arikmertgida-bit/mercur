@@ -54,6 +54,7 @@ const Root = ({ children }: { children?: ReactNode }) => {
       data={reservation}
       showJSON
       showMetadata
+      metadataPermission="reservations:edit"
       data-testid="reservation-detail-page"
     >
       {children}
@@ -63,6 +64,7 @@ const Root = ({ children }: { children?: ReactNode }) => {
       data={reservation}
       showJSON
       showMetadata
+      metadataPermission="reservations:edit"
       data-testid="reservation-detail-page"
     >
       <TwoColumnPage.Main>

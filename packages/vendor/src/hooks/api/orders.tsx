@@ -49,32 +49,6 @@ export const useOrder = (
   return { ...data, ...rest };
 };
 
-export const useUpdateOrder = (
-  id: string,
-  options?: UseMutationOptions<
-    HttpTypes.AdminOrderResponse,
-    ClientError,
-    HttpTypes.AdminUpdateOrder
-  >
-) => {
-  return useMutation({
-    ...options,
-    mutationFn: (payload: HttpTypes.AdminUpdateOrder) =>
-      sdk.vendor.orders.$id.mutate({ $id: id, ...payload }),
-    onSuccess: (data, variables, context) => {
-      queryClient.invalidateQueries({
-        queryKey: ordersQueryKeys.detail(id),
-      });
-
-      queryClient.invalidateQueries({
-        queryKey: ordersQueryKeys.changes(id),
-      });
-
-      options?.onSuccess?.(data, variables, context);
-    },
-  });
-};
-
 export const useOrderPreview = (
   id: string,
   query?: HttpTypes.AdminOrderFilters,
@@ -98,7 +72,7 @@ export const useOrderPreview = (
 };
 
 export const useOrders = (
-  query?: HttpTypes.AdminOrderListParams,
+  query?: InferClientInput<typeof sdk.vendor.orders.query>,
   options?: Omit<
     UseQueryOptions<
       InferClientOutput<typeof sdk.vendor.orders.query>,
@@ -142,17 +116,22 @@ export const useOrderChanges = (
   return { ...data, ...rest };
 };
 
+type CreateOrderFulfillmentPayload = Omit<
+  InferClientInput<typeof sdk.vendor.orders.$id.fulfillments.mutate>,
+  "$id"
+>;
+
 export const useCreateOrderFulfillment = (
   orderId: string,
   options?: UseMutationOptions<
     InferClientOutput<typeof sdk.vendor.orders.$id.fulfillments.mutate>,
     ClientError,
-    HttpTypes.AdminCreateOrderFulfillment
+    CreateOrderFulfillmentPayload
   >
 ) => {
   return useMutation({
     ...options,
-    mutationFn: (payload: HttpTypes.AdminCreateOrderFulfillment) =>
+    mutationFn: (payload: CreateOrderFulfillmentPayload) =>
       sdk.vendor.orders.$id.fulfillments.mutate({ $id: orderId, ...payload }),
     onSuccess: (data, variables, context) => {
       queryClient.invalidateQueries({

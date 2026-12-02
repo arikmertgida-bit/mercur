@@ -1,15 +1,15 @@
-import { PaginatedResponse, ProductTypeDTO } from "@medusajs/types"
+import { HttpTypes, PaginatedResponse } from "@medusajs/types"
 
 export interface VendorProductTypeResponse {
   /**
    * The product type's details.
    */
-  product_type: ProductTypeDTO
+  product_type: HttpTypes.AdminProductType
 }
 
 export type VendorProductTypeListResponse = PaginatedResponse<{
   /**
    * The list of product types.
    */
-  product_types: ProductTypeDTO[]
+  product_types: HttpTypes.AdminProductType[]
 }>

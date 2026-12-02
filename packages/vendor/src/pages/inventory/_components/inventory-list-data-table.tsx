@@ -95,7 +95,7 @@ export const InventoryListDataTable = () => {
         { key: "stocked_quantity", label: t("fields.inStock") },
         { key: "reserved_quantity", label: t("inventory.reserved") },
       ]}
-      defaultOrder="title"
+      defaultOrderBy="title"
       noRecords={{
         icon: <Buildings className="text-ui-fg-subtle" />,
         title: t("inventory.list.noRecordsTitle"),

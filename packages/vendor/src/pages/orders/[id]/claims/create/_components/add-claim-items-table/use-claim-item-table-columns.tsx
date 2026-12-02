@@ -56,7 +56,7 @@ export const useClaimItemTableColumns = (currencyCode: string) => {
           <ProductCell
             product={{
               thumbnail: row.original.thumbnail,
-              title: row.original.product_title,
+              title: row.original.product_title ?? row.original.title,
             }}
           />
         ),

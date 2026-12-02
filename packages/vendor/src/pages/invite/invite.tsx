@@ -283,7 +283,7 @@ const CreateView = ({
       toast.success(t("invite.toast.accepted"));
       onSuccess();
     } catch (error) {
-      if (isFetchError(error)) {
+      if (error instanceof Error && isFetchError(error)) {
         if (error.status === 401) {
           form.setError("root", {
             type: "manual",

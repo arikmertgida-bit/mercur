@@ -1,8 +1,7 @@
 import { useCallback, useMemo } from "react";
 
 import { PencilSquare, Trash } from "@medusajs/icons";
-import { PriceDTO } from "@medusajs/types";
-import { ProductDTO, ProductVariantDTO } from "@mercurjs/types";
+import type { HttpTypes } from "@mercurjs/types";
 import {
   Badge,
   Button,
@@ -28,7 +27,6 @@ import {
 } from "../../../../../hooks/api/products";
 import { useDataTable } from "../../../../../hooks/use-data-table";
 import { useQueryParams } from "../../../../../hooks/use-query-params";
-import { castNumber } from "../../../../../lib/cast-number";
 import { getLocaleAmount } from "../../../../../lib/money-amount-helpers";
 
 const PAGE_SIZE = 10;
@@ -37,7 +35,7 @@ const PREFIX = "pv";
 export const ProductVariantSection = ({
   product,
 }: {
-  product: ProductDTO;
+  product: HttpTypes.VendorProduct;
 }) => {
   const { t } = useTranslation();
 
@@ -119,22 +117,13 @@ export const ProductVariantSection = ({
   );
 };
 
-const columnHelper = createColumnHelper<ProductVariantDTO>();
+const columnHelper = createColumnHelper<HttpTypes.VendorProductVariant>();
 
-/**
- * `PriceDTO.amount` is typed as `BigNumberValue` (`number | string |
- * BigNumber`) since the module DTO also covers computed/raw amounts
- * elsewhere in the app — a raw `*prices` list read always returns plain
- * numbers, but we narrow explicitly rather than assume, so a malformed row
- * is skipped instead of rendering "NaN".
- */
-const isDisplayablePrice = (
-  price: PriceDTO,
-): price is PriceDTO & { amount: number | string; currency_code: string } =>
-  (typeof price.amount === "number" || typeof price.amount === "string") &&
-  !!price.currency_code;
+// A malformed price row is skipped instead of rendering "NaN".
+const isDisplayablePrice = (price: HttpTypes.AdminPrice): boolean =>
+  typeof price.amount === "number" && !!price.currency_code;
 
-const useColumns = (product: ProductDTO) => {
+const useColumns = (product: HttpTypes.VendorProduct) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { mutateAsync } = useDeleteVariantLazy(product.id);
@@ -280,7 +269,7 @@ const useColumns = (product: ProductDTO) => {
             >
               {prices.map((price) => (
                 <Badge key={price.id} size="2xsmall" color="grey">
-                  {getLocaleAmount(castNumber(price.amount), price.currency_code)}
+                  {getLocaleAmount(price.amount, price.currency_code)}
                 </Badge>
               ))}
             </div>
@@ -343,7 +332,7 @@ const useFilters = (): Filter[] => {
   );
 };
 
-const useOrderBy = (): DataTableOrderByKey<ProductVariantDTO>[] => {
+const useOrderBy = (): DataTableOrderByKey<HttpTypes.VendorProductVariant>[] => {
   const { t } = useTranslation();
 
   return useMemo(

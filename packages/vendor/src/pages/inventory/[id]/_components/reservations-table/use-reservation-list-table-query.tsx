@@ -1,8 +1,3 @@
-import {
-  NumberFilterValueSchema,
-  parseJsonQueryParam,
-} from "@mercurjs/dashboard-shared"
-
 import { useQueryParams } from "@hooks/use-query-params"
 
 export const useReservationsTableQuery = ({
@@ -12,25 +7,11 @@ export const useReservationsTableQuery = ({
   pageSize?: number
   prefix?: string
 }) => {
-  const raw = useQueryParams(
-    [
-      "id",
-      "location_id",
-      "inventory_item_id",
-      "quantity",
-      "line_item_id",
-      "description",
-      "created_by",
-    ],
-    prefix
-  )
-
-  const { quantity, ...params } = raw
+  const raw = useQueryParams(["offset"], prefix)
 
   const searchParams = {
     limit: pageSize,
-    quantity: parseJsonQueryParam(quantity, NumberFilterValueSchema),
-    ...params,
+    offset: raw.offset ? Number(raw.offset) : 0,
   }
 
   return {

@@ -44,6 +44,7 @@ const Root = ({ children }: { children?: ReactNode }) => {
       data={product}
       showJSON
       showMetadata
+      metadataPermission="products:edit"
       data-testid="product-detail-page"
     >
       {children}
@@ -53,6 +54,7 @@ const Root = ({ children }: { children?: ReactNode }) => {
       data={product}
       showJSON
       showMetadata
+      metadataPermission="products:edit"
       data-testid="product-detail-page"
     >
       <TwoColumnPage.Main data-testid="product-detail-main">

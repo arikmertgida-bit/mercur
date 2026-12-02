@@ -33,11 +33,11 @@ const Root = ({ children }: { children?: ReactNode }) => {
   }
 
   return Children.count(children) > 0 ? (
-    <SingleColumnPage showJSON showMetadata data={collection}>
+    <SingleColumnPage showJSON showMetadata metadataPermission="product_collections:edit" data={collection}>
       {children}
     </SingleColumnPage>
   ) : (
-    <SingleColumnPage showJSON showMetadata data={collection}>
+    <SingleColumnPage showJSON showMetadata metadataPermission="product_collections:edit" data={collection}>
       <WidgetZone id="collections.detail.main" data={collection}>
         <CollectionGeneralSection collection={collection} />
         <CollectionMediaSection collection={collection} />

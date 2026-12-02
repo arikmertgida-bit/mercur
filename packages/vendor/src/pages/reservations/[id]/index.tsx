@@ -59,7 +59,7 @@ export const Component = () => {
   }
 
   return (
-    <TwoColumnPage data={reservation} showJSON showMetadata>
+    <TwoColumnPage data={reservation} showJSON showMetadata metadataPermission="reservations:edit">
       <TwoColumnPage.Main>
         <WidgetZone id="reservations.detail.main" data={reservation}>
           <ReservationGeneralSection reservation={reservation} />

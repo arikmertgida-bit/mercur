@@ -29,11 +29,11 @@ export const StoreClosureForm = ({ seller }: StoreClosureFormProps) => {
 
   const isEditing = Boolean(seller.closed_from);
 
-  const form = useForm<z.infer<typeof StoreClosureSchema>>({
+  const form = useForm({
     defaultValues: {
       closed_from: seller.closed_from
         ? new Date(seller.closed_from)
-        : null,
+        : undefined,
       closed_to: seller.closed_to ? new Date(seller.closed_to) : null,
       closure_note: seller.closure_note ?? "",
     },
@@ -86,6 +86,7 @@ export const StoreClosureForm = ({ seller }: StoreClosureFormProps) => {
                         granularity="minute"
                         shouldCloseOnSelect={false}
                         {...field}
+                        value={field.value ?? null}
                       />
                     </Form.Control>
                     <Form.ErrorMessage />

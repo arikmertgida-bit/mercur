@@ -2,7 +2,7 @@ import { useRequiredParam } from "@mercurjs/dashboard-shared"
 import { RouteFocusModal } from "@/components/modals";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
-import { PriceListPricesEditForm } from "../[variant_id]/edit/price-list-prices-edit-form";
+import { PriceListPricesEditForm } from "./price-list-prices-edit-form";
 import { usePriceListCurrencyData } from "@/pages/price-lists/common/hooks/use-price-list-currency-data";
 import { usePriceList, useProducts } from "@/hooks/api";
 

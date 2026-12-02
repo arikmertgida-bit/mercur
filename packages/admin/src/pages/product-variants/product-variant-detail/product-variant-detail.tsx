@@ -40,11 +40,11 @@ const Root = ({ children }: { children?: ReactNode }) => {
   }
 
   return Children.count(children) > 0 ? (
-    <TwoColumnPage data={variant} showJSON showMetadata hasOutlet>
+    <TwoColumnPage data={variant} showJSON showMetadata metadataPermission="products:edit" hasOutlet>
       {children}
     </TwoColumnPage>
   ) : (
-    <TwoColumnPage data={variant} showJSON showMetadata hasOutlet>
+    <TwoColumnPage data={variant} showJSON showMetadata metadataPermission="products:edit" hasOutlet>
       <TwoColumnPage.Main>
         <WidgetZone id="product-variants.detail.main" data={variant}>
           <VariantGeneralSection variant={variant} />

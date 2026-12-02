@@ -75,8 +75,7 @@ export const PriceListPricesAddPricesForm = ({
   const columns = usePriceListGridColumns({
     currencies,
     regions,
-    pricePreferences,
-    showCurrentPriceCell: true
+    pricePreferences
   });
 
   if (isError) {

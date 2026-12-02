@@ -7,8 +7,7 @@ import { useTranslation } from "react-i18next"
 import { z } from "zod"
 
 import { useEffect, useMemo } from "react"
-import { HttpTypes } from "@medusajs/types"
-import type { ProductDTO } from "@mercurjs/types"
+import type { HttpTypes as VendorHttpTypes } from "@mercurjs/types"
 import { AttributeType } from "@mercurjs/types/product"
 import { MercurFeatureFlags } from "@mercurjs/types/feature-flags"
 
@@ -26,8 +25,8 @@ import {
 import { optionalFloat } from "@lib/validation"
 
 type ProductEditVariantFormProps = {
-  product: ProductDTO
-  variant: HttpTypes.AdminProductVariant
+  product: VendorHttpTypes.VendorProduct
+  variant: VendorHttpTypes.VendorProductVariant
 }
 
 const ProductEditVariantSchema = z.object({
@@ -52,11 +51,14 @@ const ProductEditVariantSchema = z.object({
     // typed; that is a blank too, not an invalid number (which would also
     // stop the object-level price/stock rules from running at all).
     z.undefined().transform((): "" => ""),
-    z.coerce.number().min(0),
+    z.union([z.number(), z.string()]).transform(Number).pipe(z.number().min(0)),
   ]))
     .optional(),
   options: z
-    .record(z.string().min(1, { error: () => i18next.t("products.variant.validation.optionRequired") }))
+    .record(
+      z.string(),
+      z.string().min(1, { error: () => i18next.t("products.variant.validation.optionRequired") })
+    )
     .optional(),
 })
 
@@ -111,7 +113,7 @@ export const ProductEditVariantForm = ({
     {},
   )
 
-  const form = useForm<z.infer<typeof ProductEditVariantSchema>>({
+  const form = useForm({
     defaultValues: {
       title: variant.title || "",
       sku: variant.sku || "",

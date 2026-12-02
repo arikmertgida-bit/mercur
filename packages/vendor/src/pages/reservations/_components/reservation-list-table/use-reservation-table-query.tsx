@@ -19,7 +19,6 @@ export const useReservationTableQuery = ({
       "location_id",
       "offset",
       "created_at",
-      "quantity",
       "updated_at",
       "order",
     ],

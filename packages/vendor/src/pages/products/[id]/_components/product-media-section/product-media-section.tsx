@@ -224,10 +224,10 @@ type Media = {
   isThumbnail: boolean;
 };
 
-const getMedia = (product: { images?: { id: string; url: string }[]; thumbnail?: string | null }) => {
-  const { images = [], thumbnail } = product;
+const getMedia = (product: Pick<HttpTypes.VendorProduct, 'images' | 'thumbnail'>) => {
+  const { images, thumbnail } = product;
 
-  const media: Media[] = (images || []).map(image => ({
+  const media: Media[] = (images ?? []).map(image => ({
     id: image.id,
     url: image.url,
     isThumbnail: image.url === thumbnail

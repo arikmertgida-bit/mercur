@@ -145,6 +145,8 @@ export const ProductOrganizationForm = ({
                     <Form.Control data-testid="product-organization-form-categories-control">
                       <SingleCategoryCombobox
                         {...field}
+                        value={field.value || null}
+                        onChange={(value) => field.onChange(value ?? "")}
                         data-testid="product-organization-form-categories-combobox"
                       />
                     </Form.Control>

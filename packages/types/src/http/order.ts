@@ -19,10 +19,11 @@ export type VendorOrderFulfillment = HttpTypes.AdminOrderFulfillment & {
 // The vendor order routes serialize the same order graph the admin routes do,
 // so the wire shape (string dates, `payment_status`, `fulfillment_status`,
 // `payment_collections`) is Medusa's HTTP order — not the module `OrderDTO`.
-// `canceled_at` is an order column the vendor query selects that Medusa's
-// HTTP type does not declare.
+// `canceled_at` is an order column and `discount_subtotal` a computed total the
+// vendor queries select that Medusa's HTTP type does not declare.
 export type VendorOrder = Omit<HttpTypes.AdminOrder, "fulfillments"> & {
   canceled_at?: string | null
+  discount_subtotal?: number
   fulfillments?: VendorOrderFulfillment[]
 }
 

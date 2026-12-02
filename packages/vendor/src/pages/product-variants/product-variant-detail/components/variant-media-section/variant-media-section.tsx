@@ -1,7 +1,7 @@
 import { useState } from "react"
 
 import { PencilSquare, ThumbnailBadge } from "@medusajs/icons"
-import { HttpTypes } from "@medusajs/types"
+import type { HttpTypes } from "@mercurjs/types"
 import {
   Button,
   Checkbox,
@@ -22,16 +22,9 @@ import { PermissionAction, usePermissionGate } from "@mercurjs/dashboard-shared"
 import { ActionMenu } from "@components/common/action-menu"
 import { useUpdateProductVariant } from "@hooks/api/products"
 
-type VariantImage = {
-  id: string
-  url: string
-  variants?: Array<{ id: string }> | null
-}
+type VariantImage = HttpTypes.AdminProductImage
 
-type VariantWithMedia = HttpTypes.AdminProductVariant & {
-  images?: VariantImage[] | null
-  thumbnail?: string | null
-}
+type VariantWithMedia = HttpTypes.VendorProductVariant
 
 /**
  * `variant.images` also includes product-level (general) images linked

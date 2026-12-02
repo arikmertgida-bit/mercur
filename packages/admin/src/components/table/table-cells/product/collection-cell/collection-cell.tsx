@@ -4,7 +4,7 @@ import { PlaceholderCell } from "../../common/placeholder-cell";
 import { HttpTypes } from "@mercurjs/types";
 
 type CollectionCellProps = {
-  collection?: HttpTypes.VendorCollectionResponse["collection"] | null;
+  collection?: Pick<HttpTypes.VendorCollection, "title"> | null;
 };
 
 export const CollectionCell = ({ collection }: CollectionCellProps) => {

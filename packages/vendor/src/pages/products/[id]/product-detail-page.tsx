@@ -17,7 +17,6 @@ import { ProductVariantSection } from "./_components/product-variant-section";
 import { ProductAttributeSection } from "./_components/product-attribute-section";
 import { ProductStockSection } from "./_components/product-stock-section";
 import { ProductShippingProfileSection } from "./_components/product-shipping-profile-section";
-import { ProductSalesChannelSection } from "./_components/product-sales-channel-section";
 
 const Root = ({ children }: { children?: ReactNode }) => {
   const initialData = useLoaderData<typeof loader>();
@@ -72,5 +71,4 @@ export const ProductDetailPage = Object.assign(Root, {
   SidebarStockSection: ProductStockSection,
   SidebarShippingProfileSection: ProductShippingProfileSection,
   SidebarOrganizationSection: ProductOrganizationSection,
-  SidebarSalesChannelSection: ProductSalesChannelSection,
 });

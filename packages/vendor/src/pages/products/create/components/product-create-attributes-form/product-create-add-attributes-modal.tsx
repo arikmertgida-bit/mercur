@@ -12,10 +12,9 @@ import { useTranslation } from "react-i18next"
 import { isForbidden, SectionNoAccess } from "@mercurjs/dashboard-shared"
 
 import { StackedFocusModal, useStackedModal } from "@components/modals"
-import { _DataTable } from "@components/table/data-table"
+import { _DataTable, Filter } from "@components/table/data-table"
 import { useTabbedForm } from "@components/tabbed-form/tabbed-form"
 import { useProductAttributes } from "@hooks/api"
-import { useAttributeTableFilters } from "@hooks/table/filters/use-attribute-table-filters"
 import { useAttributeTableQuery } from "@hooks/table/query/use-attribute-table-query"
 import { useDataTable } from "@hooks/use-data-table"
 
@@ -122,7 +121,7 @@ export const ProductCreateAddAttributesModal = ({
                 ? [a.values]
                 : [],
             is_variant_axis: a.use_for_variants,
-            is_required: a.is_required,
+            is_required: a.is_required ?? false,
             type: a.type ?? apiAttr?.type ?? "",
             available_values:
               a.available_values ??
@@ -216,7 +215,7 @@ export const ProductCreateAddAttributesModal = ({
     setIsOpen(ADD_ATTRIBUTES_MODAL_ID, false)
   }
 
-  const filters = useAttributeTableFilters()
+  const filters = useAttributeModalFilters()
   const columns = useColumns()
 
   const { table } = useDataTable({
@@ -291,6 +290,27 @@ export const ProductCreateAddAttributesModal = ({
         </div>
       </StackedFocusModal.Footer>
     </StackedFocusModal.Content>
+  )
+}
+
+const useAttributeModalFilters = (): Filter[] => {
+  const { t } = useTranslation()
+
+  return useMemo<Filter[]>(
+    () => [
+      {
+        key: "is_filterable",
+        label: t("attributes.fields.filterable"),
+        type: "select",
+        options: [
+          { label: t("filters.radio.yes"), value: "true" },
+          { label: t("filters.radio.no"), value: "false" },
+        ],
+      },
+      { key: "created_at", label: t("fields.createdAt"), type: "date" },
+      { key: "updated_at", label: t("fields.updatedAt"), type: "date" },
+    ],
+    [t]
   )
 }
 

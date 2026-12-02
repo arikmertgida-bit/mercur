@@ -24,7 +24,7 @@ export const paymentProvidersQueryKeys = queryKeysFactory(
 );
 
 export const usePaymentProviders = (
-  query: HttpTypes.AdminPaymentProviderListParams,
+  query?: InferClientInput<typeof sdk.vendor.payments.paymentProviders.query>,
   options?: Omit<
     UseQueryOptions<HttpTypes.AdminPaymentProviderListResponse, ClientError, HttpTypes.AdminPaymentProviderListResponse>,
     "queryKey" | "queryFn"

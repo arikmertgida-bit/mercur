@@ -1,4 +1,5 @@
 import { createTable, getCoreRowModel } from "@tanstack/react-table"
+import type { FieldErrors } from "react-hook-form"
 import { describe, expect, it } from "vitest"
 
 import { createDataGridHelper } from "../helpers/create-data-grid-column-helper"
@@ -88,7 +89,9 @@ describe("DataGridMatrix with a column shared across rows", () => {
 })
 
 describe("getCellError", () => {
-  const errors = {
+  const errors: FieldErrors<{
+    variants: { prices: string; ean: string }[]
+  }> = {
     variants: [
       {
         prices: { type: "custom", message: "Enter a price" },

@@ -69,11 +69,11 @@ const Root = ({ children }: { children?: ReactNode }) => {
     : []
 
   return Children.count(children) > 0 ? (
-    <TwoColumnPage data={inventory_item} showJSON showMetadata data-testid="inventory-detail-page">
+    <TwoColumnPage data={inventory_item} showJSON showMetadata metadataPermission="inventory_items:edit" data-testid="inventory-detail-page">
       {children}
     </TwoColumnPage>
   ) : (
-    <TwoColumnPage data={inventory_item} showJSON showMetadata data-testid="inventory-detail-page">
+    <TwoColumnPage data={inventory_item} showJSON showMetadata metadataPermission="inventory_items:edit" data-testid="inventory-detail-page">
       <TwoColumnPage.Main data-testid="inventory-detail-main">
         <WidgetZone id="inventory.detail.main" data={inventory_item}>
           <InventoryItemGeneralSection inventoryItem={inventory_item} />

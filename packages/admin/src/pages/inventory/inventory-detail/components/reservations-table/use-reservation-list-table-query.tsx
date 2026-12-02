@@ -14,6 +14,7 @@ export const useReservationsTableQuery = ({
 }) => {
   const raw = useQueryParams(
     [
+      "offset",
       "id",
       "location_id",
       "inventory_item_id",
@@ -25,10 +26,11 @@ export const useReservationsTableQuery = ({
     prefix
   )
 
-  const { quantity, ...params } = raw
+  const { offset, quantity, ...params } = raw
 
   const searchParams = {
     limit: pageSize,
+    offset: offset ? Number(offset) : 0,
     quantity: parseJsonQueryParam(quantity, NumberComparisonFilterSchema),
     ...params,
   }

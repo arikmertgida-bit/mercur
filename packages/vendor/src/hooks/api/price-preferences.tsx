@@ -4,13 +4,10 @@ import {
   InferClientOutput,
 } from "@mercurjs/client";
 import {
-  UseMutationOptions,
   UseQueryOptions,
-  useMutation,
   useQuery,
 } from "@tanstack/react-query";
 import { sdk } from "../../lib/client";
-import { queryClient } from "../../lib/query-client";
 import { queryKeysFactory } from "../../lib/query-key-factory";
 
 const PRICE_PREFERENCES_QUERY_KEY = "price-preferences" as const;
@@ -60,56 +57,4 @@ export const usePricePreferences = (
   });
 
   return { ...data, ...rest };
-};
-
-export const useUpsertPricePreference = (
-  id?: string | undefined,
-  options?: UseMutationOptions<
-    InferClientOutput<typeof sdk.vendor.pricePreferences.mutate>,
-    ClientError,
-    InferClientInput<typeof sdk.vendor.pricePreferences.mutate>
-  >
-) => {
-  return useMutation({
-    ...options,
-    mutationFn: (payload) => {
-      if (id) {
-        return sdk.vendor.pricePreferences.$id.mutate({ $id: id, ...payload });
-      }
-      return sdk.vendor.pricePreferences.mutate(payload);
-    },
-    onSuccess: (data, variables, context) => {
-      queryClient.invalidateQueries({
-        queryKey: pricePreferencesQueryKeys.list(),
-      });
-      if (id) {
-        queryClient.invalidateQueries({
-          queryKey: pricePreferencesQueryKeys.detail(id),
-        });
-      }
-
-      options?.onSuccess?.(data, variables, context);
-    },
-  });
-};
-
-export const useDeletePricePreference = (
-  id: string,
-  options?: UseMutationOptions<
-    InferClientOutput<typeof sdk.vendor.pricePreferences.$id.delete>,
-    ClientError,
-    void
-  >
-) => {
-  return useMutation({
-    ...options,
-    mutationFn: () => sdk.vendor.pricePreferences.$id.delete({ $id: id }),
-    onSuccess: (data, variables, context) => {
-      queryClient.invalidateQueries({
-        queryKey: pricePreferencesQueryKeys.list(),
-      });
-
-      options?.onSuccess?.(data, variables, context);
-    },
-  });
 };

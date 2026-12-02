@@ -1,13 +1,9 @@
-import {
-  HttpTypes,
-  PaginatedResponse,
-  ProductCollectionDTO,
-} from "@medusajs/types"
+import { HttpTypes, PaginatedResponse } from "@medusajs/types"
 
 import { VendorMediaImage } from "./media-image"
 
 // The vendor collection routes select the collection's `media_images` link by default.
-export type VendorCollection = ProductCollectionDTO & {
+export type VendorCollection = HttpTypes.AdminCollection & {
   media_images?: VendorMediaImage[] | null
 }
 

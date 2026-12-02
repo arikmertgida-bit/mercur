@@ -5,8 +5,13 @@ import {
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { HttpTypes } from "@mercurjs/types"
 
+import { VendorGetProductTagsParamsInput, VendorGetProductTagsParamsType } from "./validators"
+
 export const GET = async (
-  req: AuthenticatedMedusaRequest,
+  req: AuthenticatedMedusaRequest<
+    VendorGetProductTagsParamsInput,
+    VendorGetProductTagsParamsType
+  >,
   res: MedusaResponse<HttpTypes.VendorProductTagListResponse>
 ) => {
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)

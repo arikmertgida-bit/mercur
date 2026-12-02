@@ -207,13 +207,13 @@ export const EditStoreForm = ({ seller }: EditStoreFormProps) => {
     let logoUrl: string | null = null;
     let bannerUrl: string | null = null;
 
-    const newLogoFile = values.media?.find((m) => m.file);
-    const newBannerFile = values.bannerMedia?.find((m) => m.file);
+    const newLogoFile = values.media?.find((m) => m.file)?.file;
+    const newBannerFile = values.bannerMedia?.find((m) => m.file)?.file;
 
     try {
       if (newLogoFile) {
         const uploaded = await sdk.vendor.uploads.mutate({
-          files: [newLogoFile.file],
+          files: [newLogoFile],
         });
         logoUrl = uploaded.files?.[0]?.url || null;
       } else if (values.media?.length) {
@@ -222,7 +222,7 @@ export const EditStoreForm = ({ seller }: EditStoreFormProps) => {
 
       if (newBannerFile) {
         const uploaded = await sdk.vendor.uploads.mutate({
-          files: [newBannerFile.file],
+          files: [newBannerFile],
         });
         bannerUrl = uploaded.files?.[0]?.url || null;
       } else if (values.bannerMedia?.length) {
@@ -242,7 +242,7 @@ export const EditStoreForm = ({ seller }: EditStoreFormProps) => {
         email: values.email || undefined,
         phone: values.phone || null,
         description: values.description || null,
-        website_url: ensureWebsiteProtocol(values.website_url),
+        website_url: ensureWebsiteProtocol(values.website_url ?? ""),
         logo: logoUrl,
         banner: bannerUrl,
         metadata: { ...(seller.metadata ?? {}), locale: values.notificationLocale },

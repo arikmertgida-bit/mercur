@@ -7,7 +7,7 @@ import {
   useExtendableTable,
   useLinkQuery,
 } from "@mercurjs/dashboard-shared";
-import { ExtendedPriceList } from "@custom-types/price-list";
+import type { HttpTypes } from "@mercurjs/types";
 import { _DataTable } from "@components/table/data-table";
 import { usePriceLists } from "@hooks/api/price-lists";
 import { useDataTable } from "@hooks/use-data-table";
@@ -80,11 +80,11 @@ export const PriceListListDataTable = () => {
   );
 };
 
-const columnHelper = createColumnHelper<ExtendedPriceList>();
+const columnHelper = createColumnHelper<HttpTypes.AdminPriceList>();
 
 const useColumns = () => {
   const base = usePricingTableColumns();
-  const { columns: extended, filters } = useExtendableTable<ExtendedPriceList>({
+  const { columns: extended, filters } = useExtendableTable<HttpTypes.AdminPriceList>({
     model: "price_list",
     columns: base,
   });

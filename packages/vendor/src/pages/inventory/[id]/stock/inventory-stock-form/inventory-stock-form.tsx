@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod"
+import type { InferClientInput } from "@mercurjs/client"
 import { HttpTypes } from "@medusajs/types"
 import { Button, toast } from "@medusajs/ui"
 import { useState } from "react"
@@ -12,12 +13,17 @@ import {
 import { KeyboundForm } from "@components/utilities/keybound-form"
 import { useBatchInventoryItemsLocationLevels } from "@hooks/api"
 import { castNumber } from "@lib/cast-number"
+import type { sdk } from "@lib/client"
 import { useInventoryStockColumns } from "../use-inventory-stock-columns"
 import {
   InventoryItemSchema,
   InventoryLocationsSchema,
   InventoryStockSchema,
 } from "../../schema"
+
+type BatchLevelsPayload = InferClientInput<
+  typeof sdk.vendor.inventoryItems.locationLevels.batch.mutate
+>
 
 type InventoryStockFormProps = {
   items: HttpTypes.AdminInventoryItem[]
@@ -44,12 +50,9 @@ export const InventoryStockForm = ({
   const { mutateAsync, isPending } = useBatchInventoryItemsLocationLevels()
 
   const onSubmit = form.handleSubmit(async (data) => {
-    const payload: HttpTypes.AdminBatchInventoryItemsLocationLevels = {
-      create: [],
-      update: [],
-      delete: [],
-      force: true,
-    }
+    const create: NonNullable<BatchLevelsPayload["create"]> = []
+    const update: NonNullable<BatchLevelsPayload["update"]> = []
+    const toDelete: NonNullable<BatchLevelsPayload["delete"]> = []
 
     for (const [inventory_item_id, item] of Object.entries(
       data.inventory_items
@@ -61,7 +64,7 @@ export const InventoryStockForm = ({
               ?.locations?.[location_id]?.checked
 
           if (wasChecked && !level.checked) {
-            payload.delete.push(level.id)
+            toDelete.push(level.id)
           } else {
             const newQuantity =
               level.quantity !== "" ? castNumber(level.quantity) : 0
@@ -70,8 +73,7 @@ export const InventoryStockForm = ({
                 ?.locations?.[location_id]?.quantity
 
             if (newQuantity !== originalQuantity) {
-              payload.update.push({
-                id: level.id,
+              update.push({
                 inventory_item_id,
                 location_id,
                 stocked_quantity: newQuantity,
@@ -81,7 +83,7 @@ export const InventoryStockForm = ({
         }
 
         if (!level.id && level.quantity !== "") {
-          payload.create.push({
+          create.push({
             inventory_item_id,
             location_id,
             stocked_quantity: castNumber(level.quantity),
@@ -90,7 +92,7 @@ export const InventoryStockForm = ({
       }
     }
 
-    await mutateAsync(payload, {
+    await mutateAsync({ create, update, delete: toDelete, force: true }, {
       onSuccess: () => {
         toast.success(t("inventory.stock.successToast"))
         handleSuccess()
