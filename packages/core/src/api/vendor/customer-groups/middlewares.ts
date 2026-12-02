@@ -1,4 +1,5 @@
 import { requirePermission } from "../../utils"
+import { requireSellerOwned } from "../../utils/require-seller-owned"
 import {
   AuthenticatedMedusaRequest,
   maybeApplyLinkFilter,
@@ -96,6 +97,11 @@ export const vendorCustomerGroupsMiddlewares: MiddlewareRoute[] = [
     middlewares: [
       requirePermission("customer_groups", "edit"),
       validateAndTransformBody(VendorManageCustomerGroupCustomers),
+      requireSellerOwned({ entity: "customer_group", from: "params.id" }),
+      requireSellerOwned({
+        entity: "customer",
+        from: ["body.add[]", "body.remove[]"],
+      }),
       validateAndTransformQuery(
         VendorGetCustomerGroupParams,
         vendorCustomerGroupQueryConfig.retrieve

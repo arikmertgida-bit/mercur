@@ -105,6 +105,10 @@ export const vendorReturnsMiddlewares: MiddlewareRoute[] = [
       requirePermission("orders.returns", "edit"),
       validateAndTransformBody(VendorPostReturnsReq),
       requireSellerOwned({
+        entity: "order",
+        from: "body.order_id",
+      }),
+      requireSellerOwned({
         entity: "stock_location",
         from: "body.location_id",
       }),
@@ -120,6 +124,15 @@ export const vendorReturnsMiddlewares: MiddlewareRoute[] = [
     middlewares: [
       requirePermission("orders.returns", "edit"),
       validateAndTransformBody(VendorPostReturnsRequestItemsReq),
+      requireSellerOwned({
+        entity: "return_order_item",
+        from: "body.items[].id",
+        within: "params.id",
+      }),
+      requireSellerOwned({
+        entity: "return_reason",
+        from: "body.items[].reason_id",
+      }),
       validateAndTransformQuery(
         VendorGetReturnsOrderParams,
         vendorReturnQueryConfig.retrieve
@@ -132,6 +145,10 @@ export const vendorReturnsMiddlewares: MiddlewareRoute[] = [
     middlewares: [
       requirePermission("orders.returns", "edit"),
       validateAndTransformBody(VendorPostReturnsRequestItemsActionReq),
+      requireSellerOwned({
+        entity: "return_reason",
+        from: "body.reason_id",
+      }),
       validateAndTransformQuery(
         VendorGetReturnsOrderParams,
         vendorReturnQueryConfig.retrieve
@@ -256,6 +273,11 @@ export const vendorReturnsMiddlewares: MiddlewareRoute[] = [
     middlewares: [
       requirePermission("orders.returns", "edit"),
       validateAndTransformBody(VendorPostReturnsReceiveItemsReq),
+      requireSellerOwned({
+        entity: "return_order_item",
+        from: "body.items[].id",
+        within: "params.id",
+      }),
       validateAndTransformQuery(
         VendorGetReturnsOrderParams,
         vendorReturnQueryConfig.retrieve
@@ -268,6 +290,10 @@ export const vendorReturnsMiddlewares: MiddlewareRoute[] = [
     middlewares: [
       requirePermission("orders.returns", "edit"),
       validateAndTransformBody(VendorPostReturnsRequestItemsActionReq),
+      requireSellerOwned({
+        entity: "return_reason",
+        from: "body.reason_id",
+      }),
       validateAndTransformQuery(
         VendorGetReturnsOrderParams,
         vendorReturnQueryConfig.retrieve
@@ -291,6 +317,11 @@ export const vendorReturnsMiddlewares: MiddlewareRoute[] = [
     middlewares: [
       requirePermission("orders.returns", "edit"),
       validateAndTransformBody(VendorPostReturnsReceiveItemsReq),
+      requireSellerOwned({
+        entity: "return_order_item",
+        from: "body.items[].id",
+        within: "params.id",
+      }),
       validateAndTransformQuery(
         VendorGetReturnsOrderParams,
         vendorReturnQueryConfig.retrieve
@@ -303,6 +334,10 @@ export const vendorReturnsMiddlewares: MiddlewareRoute[] = [
     middlewares: [
       requirePermission("orders.returns", "edit"),
       validateAndTransformBody(VendorPostReturnsRequestItemsActionReq),
+      requireSellerOwned({
+        entity: "return_reason",
+        from: "body.reason_id",
+      }),
       validateAndTransformQuery(
         VendorGetReturnsOrderParams,
         vendorReturnQueryConfig.retrieve

@@ -152,5 +152,5 @@ export const VendorUpsertSellerProfessionalDetails = WithAdditionalData(UpsertSe
 
 export type VendorSelectSellerType = z.infer<typeof VendorSelectSeller>
 export const VendorSelectSeller = z.object({
-  seller_id: z.string(),
+  seller_id: z.string().min(1),
 })

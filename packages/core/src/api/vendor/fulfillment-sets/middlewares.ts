@@ -71,6 +71,11 @@ export const vendorFulfillmentSetsMiddlewares: MiddlewareRoute[] = [
       ownFulfillmentSet,
       zoneOfFulfillmentSet,
       validateAndTransformBody(VendorUpdateServiceZone),
+      requireSellerOwned({
+        entity: "geo_zone",
+        from: "body.geo_zones[].id",
+        within: "params.zone_id",
+      }),
       validateAndTransformQuery(
         VendorFulfillmentSetParams,
         vendorFulfillmentSetQueryConfig.retrieve

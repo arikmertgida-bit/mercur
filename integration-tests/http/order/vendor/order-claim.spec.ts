@@ -413,7 +413,9 @@ medusaIntegrationTestRunner({
                         )
                         .catch((e) => e.response)
 
-                    expect(response.status).toEqual(400)
+                    // Another store's record answers the ownership 404
+                    // (requireSellerOwned), like every other vendor body id.
+                    expect(response.status).toEqual(404)
                 })
 
                 it("rejects inbound items from non-owning seller", async () => {

@@ -116,6 +116,11 @@ export const vendorOrdersMiddlewares: MiddlewareRoute[] = [
       requirePermission("orders", "edit"),
       validateAndTransformBody(VendorCreateFulfillment),
       requireSellerOwned({
+        entity: "order_item",
+        from: "body.items[].id",
+        within: "params.id",
+      }),
+      requireSellerOwned({
         entity: "stock_location",
         from: "body.location_id",
       }),
@@ -150,6 +155,11 @@ export const vendorOrdersMiddlewares: MiddlewareRoute[] = [
     middlewares: [
       requirePermission("orders", "edit"),
       validateAndTransformBody(VendorCreateShipment),
+      requireSellerOwned({
+        entity: "order_item",
+        from: "body.items[].id",
+        within: "params.id",
+      }),
       validateAndTransformQuery(
         VendorGetOrderParams,
         vendorOrderQueryConfig.retrieve

@@ -70,3 +70,49 @@ export const refetchStockLocation = async (
 
   return stockLocation
 }
+
+const StockLocationAddressRowSchema = z.object({ address_id: z.string().nullish() })
+
+/** An address id is the address of one of the seller's own stock locations. */
+export const validateSellerStockLocationAddresses = async (
+  scope: MedusaContainer,
+  sellerId: string,
+  addressIds: string[]
+): Promise<void> => {
+  const ids = Array.from(new Set(addressIds))
+  if (!ids.length) {
+    return
+  }
+
+  const query = scope.resolve(ContainerRegistrationKeys.QUERY)
+  const { data: links } = await query.graph({
+    entity: "stock_location_seller",
+    filters: { seller_id: sellerId },
+    fields: ["stock_location_id"],
+  })
+  const locationIds = parseGraphRows(StockLocationLinkRowSchema, links)
+    .map((link) => link.stock_location_id)
+    .filter((id): id is string => !!id)
+
+  const owned = new Set<string>()
+  if (locationIds.length) {
+    const { data } = await query.graph({
+      entity: "stock_location",
+      filters: { id: locationIds },
+      fields: ["id", "address_id"],
+    })
+    for (const row of parseGraphRows(StockLocationAddressRowSchema, data)) {
+      if (row.address_id) {
+        owned.add(row.address_id)
+      }
+    }
+  }
+
+  const missing = ids.find((id) => !owned.has(id))
+  if (missing) {
+    throw new MedusaError(
+      MedusaError.Types.NOT_FOUND,
+      `Stock location address with id: ${missing} was not found`
+    )
+  }
+}

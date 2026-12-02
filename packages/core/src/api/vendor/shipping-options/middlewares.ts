@@ -1,4 +1,5 @@
 import { requirePermission } from "../../utils"
+import { requireSellerOwned } from "../../utils/require-seller-owned"
 import {
   AuthenticatedMedusaRequest,
   maybeApplyLinkFilter,
@@ -72,6 +73,11 @@ export const vendorShippingOptionsMiddlewares: MiddlewareRoute[] = [
     middlewares: [
       requirePermission("shipping_options", "edit"),
       validateAndTransformBody(VendorCreateShippingOption),
+      requireSellerOwned({ entity: "service_zone", from: "body.service_zone_id" }),
+      requireSellerOwned({
+        entity: "shipping_profile",
+        from: "body.shipping_profile_id",
+      }),
       validateAndTransformQuery(
         VendorGetShippingOptionParams,
         vendorShippingOptionQueryConfig.retrieve
@@ -95,6 +101,21 @@ export const vendorShippingOptionsMiddlewares: MiddlewareRoute[] = [
     middlewares: [
       requirePermission("shipping_options", "edit"),
       validateAndTransformBody(VendorUpdateShippingOption),
+      requireSellerOwned({ entity: "shipping_option", from: "params.id" }),
+      requireSellerOwned({
+        entity: "shipping_profile",
+        from: "body.shipping_profile_id",
+      }),
+      requireSellerOwned({
+        entity: "shipping_option_price",
+        from: "body.prices[].id",
+        within: "params.id",
+      }),
+      requireSellerOwned({
+        entity: "shipping_option_rule",
+        from: "body.rules[].id",
+        within: "params.id",
+      }),
       validateAndTransformQuery(
         VendorGetShippingOptionParams,
         vendorShippingOptionQueryConfig.retrieve
@@ -119,6 +140,12 @@ export const vendorShippingOptionsMiddlewares: MiddlewareRoute[] = [
           VendorUpdateShippingOptionRule
         )
       ),
+      requireSellerOwned({ entity: "shipping_option", from: "params.id" }),
+      requireSellerOwned({
+        entity: "shipping_option_rule",
+        from: ["body.update[].id", "body.delete[]"],
+        within: "params.id",
+      }),
       validateAndTransformQuery(
         VendorGetShippingOptionRuleParams,
         vendorShippingOptionRuleQueryConfig.retrieve

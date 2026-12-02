@@ -1,4 +1,5 @@
 import { requirePermission } from "../../utils"
+import { requireSellerOwned } from "../../utils/require-seller-owned"
 import {
   AuthenticatedMedusaRequest,
   maybeApplyLinkFilter,
@@ -70,6 +71,10 @@ export const vendorInventoryItemsMiddlewares: MiddlewareRoute[] = [
     middlewares: [
       requirePermission("inventory_items", "edit"),
       validateAndTransformBody(VendorCreateInventoryItem),
+      requireSellerOwned({
+        entity: "stock_location",
+        from: "body.location_levels[].location_id",
+      }),
       validateAndTransformQuery(
         VendorGetInventoryItemParams,
         vendorInventoryItemQueryConfig.retrieve
@@ -112,6 +117,15 @@ export const vendorInventoryItemsMiddlewares: MiddlewareRoute[] = [
     middlewares: [
       requirePermission("inventory_items", "edit"),
       validateAndTransformBody(VendorBatchInventoryItemLevels),
+      requireSellerOwned({
+        entity: "inventory_item",
+        from: ["body.create[].inventory_item_id", "body.update[].inventory_item_id"],
+      }),
+      requireSellerOwned({
+        entity: "stock_location",
+        from: ["body.create[].location_id", "body.update[].location_id"],
+      }),
+      requireSellerOwned({ entity: "inventory_level", from: "body.delete[]" }),
       validateAndTransformQuery(
         VendorGetInventoryLocationLevelParams,
         vendorLocationLevelQueryConfig.retrieve
@@ -124,6 +138,8 @@ export const vendorInventoryItemsMiddlewares: MiddlewareRoute[] = [
     middlewares: [
       requirePermission("inventory_items", "edit"),
       validateAndTransformBody(VendorCreateInventoryLocationLevel),
+      requireSellerOwned({ entity: "inventory_item", from: "params.id" }),
+      requireSellerOwned({ entity: "stock_location", from: "body.location_id" }),
       validateAndTransformQuery(
         VendorGetInventoryItemParams,
         vendorInventoryItemQueryConfig.retrieve
@@ -136,6 +152,15 @@ export const vendorInventoryItemsMiddlewares: MiddlewareRoute[] = [
     middlewares: [
       requirePermission("inventory_items", "edit"),
       validateAndTransformBody(VendorBatchInventoryItemLocationsLevel),
+      requireSellerOwned({ entity: "inventory_item", from: "params.id" }),
+      requireSellerOwned({
+        entity: "stock_location",
+        from: ["body.create[].location_id", "body.update[].location_id"],
+      }),
+      requireSellerOwned({
+        entity: "inventory_level",
+        from: ["body.update[].id", "body.delete[]"],
+      }),
       validateAndTransformQuery(
         VendorGetInventoryLocationLevelParams,
         vendorLocationLevelQueryConfig.retrieve

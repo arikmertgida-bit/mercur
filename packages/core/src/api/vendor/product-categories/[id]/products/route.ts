@@ -8,17 +8,14 @@ import {
 } from "@medusajs/framework/utils"
 import { HttpTypes } from "@mercurjs/types"
 
-import { ensureSellerOwnsProduct } from "../../../products/helpers"
 import { VendorBatchLinkProductsToCategoryType } from "../../validators"
 import { assignProductsToCategoryWorkflow } from "../../../../../workflows/product/workflows/assign-products-to-category"
-import { getSellerId } from "../../../../utils/seller-context"
 
 export const POST = async (
   req: AuthenticatedMedusaRequest<VendorBatchLinkProductsToCategoryType>,
   res: MedusaResponse<HttpTypes.VendorProductCategoryResponse>
 ) => {
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
-  const sellerId = getSellerId(req)
   const { add, remove } = req.validatedBody
 
   const {
@@ -35,9 +32,6 @@ export const POST = async (
       `Product category with id ${req.params.id} was not found`
     )
   }
-
-  const productIds = [...(add ?? []), ...(remove ?? [])]
-  await ensureSellerOwnsProduct(req.scope, sellerId, productIds)
 
   await assignProductsToCategoryWorkflow(req.scope).run({
     input: {

@@ -92,3 +92,28 @@ export const validateFulfillmentSetServiceZone = async (
     )
   }
 }
+
+/** Every geo zone id is one of the service zone's own geo zones. */
+export const validateServiceZoneGeoZones = async (
+  scope: MedusaContainer,
+  serviceZoneId: string,
+  geoZoneIds: string[]
+): Promise<void> => {
+  const fulfillmentModuleService = scope.resolve<IFulfillmentModuleService>(
+    Modules.FULFILLMENT
+  )
+
+  const serviceZone = await fulfillmentModuleService.retrieveServiceZone(
+    serviceZoneId,
+    { relations: ["geo_zones"] }
+  )
+  const own = new Set(serviceZone.geo_zones.map((zone) => zone.id))
+  const missing = geoZoneIds.find((id) => !own.has(id))
+
+  if (missing) {
+    throw new MedusaError(
+      MedusaError.Types.NOT_FOUND,
+      `Geo zone with id: ${missing} was not found`
+    )
+  }
+}

@@ -1,4 +1,5 @@
 import { requirePermission } from "../../utils"
+import { requireSellerOwned } from "../../utils/require-seller-owned"
 import {
   AuthenticatedMedusaRequest,
   MedusaNextFunction,
@@ -197,6 +198,14 @@ export const vendorProductsMiddlewares: MiddlewareRoute[] = [
     middlewares: [
       requirePermission("products", "edit"),
       validateAndTransformBody(VendorCreateProduct),
+      requireSellerOwned({
+        entity: "shipping_profile",
+        from: "body.shipping_profile_id",
+      }),
+      requireSellerOwned({
+        entity: "stock_location",
+        from: "body.variants[].inventory[].location_id",
+      }),
       ensureOwnImageUrls,
       validateAndTransformQuery(
         VendorGetProductParams,
@@ -224,6 +233,10 @@ export const vendorProductsMiddlewares: MiddlewareRoute[] = [
       requirePermission("products", "edit"),
       ensureProductVisibleToSeller,
       validateAndTransformBody(VendorUpdateProduct),
+      requireSellerOwned({
+        entity: "shipping_profile",
+        from: "body.shipping_profile_id",
+      }),
       ensureOwnImageUrls,
       validateAndTransformQuery(
         VendorGetProductParams,
@@ -268,6 +281,10 @@ export const vendorProductsMiddlewares: MiddlewareRoute[] = [
       requirePermission("products", "edit"),
       ensureProductVisibleToSeller,
       validateAndTransformBody(VendorAddProductVariant),
+      requireSellerOwned({
+        entity: "stock_location",
+        from: "body.inventory[].location_id",
+      }),
       ensureOwnImageUrls,
       validateAndTransformQuery(
         VendorGetProductParams,

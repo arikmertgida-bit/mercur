@@ -1,4 +1,5 @@
 import { requirePermission } from "../../utils"
+import { requireSellerOwned } from "../../utils/require-seller-owned"
 import {
   AuthenticatedMedusaRequest,
   maybeApplyLinkFilter,
@@ -98,6 +99,11 @@ export const vendorCampaignsMiddlewares: MiddlewareRoute[] = [
     middlewares: [
       requirePermission("campaigns", "edit"),
       validateAndTransformBody(createLinkBody()),
+      requireSellerOwned({ entity: "campaign", from: "params.id" }),
+      requireSellerOwned({
+        entity: "promotion",
+        from: ["body.add[]", "body.remove[]"],
+      }),
       validateAndTransformQuery(
         VendorGetCampaignParams,
         vendorCampaignQueryConfig.retrieve

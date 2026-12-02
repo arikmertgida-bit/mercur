@@ -6,16 +6,11 @@ import { BatchMethodRequest } from "@medusajs/framework/types"
 import { batchShippingOptionRulesWorkflow } from "@medusajs/core-flows"
 import { HttpTypes } from "@mercurjs/types"
 
-import {
-  refetchBatchRules,
-  validateSellerShippingOption,
-  validateShippingOptionChildIds,
-} from "../../../helpers"
+import { refetchBatchRules } from "../../../helpers"
 import {
   VendorCreateShippingOptionRuleType,
   VendorUpdateShippingOptionRuleType,
 } from "../../../validators"
-import { getSellerId } from "../../../../../utils/seller-context"
 
 export const POST = async (
   req: AuthenticatedMedusaRequest<
@@ -26,16 +21,7 @@ export const POST = async (
   >,
   res: MedusaResponse<HttpTypes.VendorUpdateShippingOptionRulesResponse>
 ) => {
-  const sellerId = getSellerId(req)
   const id = req.params.id
-
-  await validateSellerShippingOption(req.scope, sellerId, id)
-  await validateShippingOptionChildIds(req.scope, id, {
-    rule_ids: [
-      ...(req.validatedBody.update ?? []).map((rule) => rule.id),
-      ...(req.validatedBody.delete ?? []),
-    ],
-  })
 
   const { result } = await batchShippingOptionRulesWorkflow(req.scope).run({
     input: {

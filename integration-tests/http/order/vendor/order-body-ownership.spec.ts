@@ -34,6 +34,7 @@ medusaIntegrationTestRunner({
       let own: Seed
       let foreign: Seed
       let order: { id: string; items: { id: string }[] }
+      let placeOrder: (variantId: string) => Promise<{ id: string }>
 
       const expect404 = async (path: string, body: object, headers: Headers) => {
         const response = await api.post(path, body, headers).catch((e) => e.response)
@@ -89,15 +90,17 @@ medusaIntegrationTestRunner({
           name: "Foreign",
         })
 
-        const placed = await completeSplitOrderCheckout({
-          container,
-          api,
-          storeHeaders,
-          regionId: region.id,
-          salesChannelId: salesChannel.id,
-          email: customer.customer.email!,
-          variantId: own.variantId,
-        })
+        placeOrder = (variantId: string) =>
+          completeSplitOrderCheckout({
+            container,
+            api,
+            storeHeaders,
+            regionId: region.id,
+            salesChannelId: salesChannel.id,
+            email: customer.customer.email!,
+            variantId,
+          })
+        const placed = await placeOrder(own.variantId)
         order = (
           await api.get(`/vendor/orders/${placed.id}?fields=id,*items`, own.headers)
         ).data.order
@@ -190,6 +193,70 @@ medusaIntegrationTestRunner({
         const reread = (await api.get(`/vendor/reservations/${reservation.id}`, own.headers)).data
           .reservation
         expect(reread.location_id).toEqual(own.stockLocationId)
+      })
+
+      it("rejects another store's stock location when creating a reservation", async () => {
+        const listed = (await api.get(`/vendor/reservations`, own.headers)).data
+        const reservation = listed.reservations[0]
+
+        await expect404(
+          `/vendor/reservations`,
+          {
+            inventory_item_id: reservation.inventory_item_id,
+            location_id: foreign.stockLocationId,
+            quantity: 1,
+          },
+          own.headers
+        )
+
+        expect((await api.get(`/vendor/reservations`, own.headers)).data.count).toEqual(listed.count)
+      })
+
+      it("rejects a line item of another store's order", async () => {
+        const foreignPlaced = await placeOrder(foreign.variantId)
+        const foreignOrder = (
+          await api.get(`/vendor/orders/${foreignPlaced.id}?fields=id,*items`, foreign.headers)
+        ).data.order
+        const foreignItem = { id: foreignOrder.items[0].id, quantity: 1 }
+
+        const claimId = (
+          await api.post(`/vendor/claims`, { type: "refund", order_id: order.id }, own.headers)
+        ).data.claim.id
+        await expect404(`/vendor/claims/${claimId}/claim-items`, { items: [foreignItem] }, own.headers)
+        await api.delete(`/vendor/claims/${claimId}/request`, own.headers)
+
+        await expect404(
+          `/vendor/orders/${order.id}/fulfillments`,
+          { items: [foreignItem], requires_shipping: true, location_id: own.stockLocationId },
+          own.headers
+        )
+      })
+
+      it("does not tie a reservation to another store's line item", async () => {
+        const foreignPlaced = await placeOrder(foreign.variantId)
+        const foreignOrder = (
+          await api.get(`/vendor/orders/${foreignPlaced.id}?fields=id,*items`, foreign.headers)
+        ).data.order
+
+        const ownReservation = (await api.get(`/vendor/reservations`, own.headers)).data
+          .reservations[0]
+        await expect404(
+          `/vendor/reservations`,
+          {
+            inventory_item_id: ownReservation.inventory_item_id,
+            location_id: own.stockLocationId,
+            line_item_id: foreignOrder.items[0].id,
+            quantity: 1,
+          },
+          own.headers
+        )
+        const query = container.resolve(ContainerRegistrationKeys.QUERY)
+        const { data: linked } = await query.graph({
+          entity: "reservation",
+          fields: ["id"],
+          filters: { line_item_id: foreignOrder.items[0].id },
+        })
+        expect(linked).toHaveLength(1)
       })
     })
   },

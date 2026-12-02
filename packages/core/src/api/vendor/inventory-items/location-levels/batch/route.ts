@@ -8,34 +8,14 @@ import { batchInventoryItemLevelsWorkflow } from "@medusajs/core-flows"
 import { HttpTypes } from "@mercurjs/types"
 import { InventoryWorkflowEvents } from "../../../../../workflows"
 
-import { validateSellerStockLocations } from "../../../stock-locations/helpers"
-import {
-  validateSellerInventoryItems,
-  validateSellerInventoryLevels,
-} from "../../helpers"
 import { VendorBatchInventoryItemLevelsType } from "../../validators"
-import { getSellerId } from "../../../../utils/seller-context"
 
 export const POST = async (
   req: AuthenticatedMedusaRequest<VendorBatchInventoryItemLevelsType>,
   res: MedusaResponse<HttpTypes.VendorBatchInventoryItemLevelResponse>
 ) => {
   const body = req.validatedBody
-  const sellerId = getSellerId(req)
-  const levels = [...(body.create ?? []), ...(body.update ?? [])]
   const deleteIds = body.delete ?? []
-
-  await validateSellerInventoryItems(
-    req.scope,
-    sellerId,
-    levels.map((level) => level.inventory_item_id)
-  )
-  await validateSellerStockLocations(
-    req.scope,
-    sellerId,
-    levels.map((level) => level.location_id)
-  )
-  await validateSellerInventoryLevels(req.scope, sellerId, deleteIds)
 
   // `delete` only carries inventory LEVEL ids (see VendorBatchInventoryItemLevels)
   // — once the workflow below runs, the level row (and with it its

@@ -1,4 +1,5 @@
 import { requirePermission } from "../../utils"
+import { requireSellerOwned } from "../../utils/require-seller-owned"
 import {
   AuthenticatedMedusaRequest,
   maybeApplyLinkFilter,
@@ -55,6 +56,10 @@ export const vendorStockLocationsMiddlewares: MiddlewareRoute[] = [
     middlewares: [
       requirePermission("stock_locations", "edit"),
       validateAndTransformBody(VendorCreateStockLocation),
+      requireSellerOwned({
+        entity: "stock_location_address",
+        from: "body.address_id",
+      }),
       validateAndTransformQuery(
         VendorGetStockLocationParams,
         vendorStockLocationQueryConfig.retrieve
@@ -78,6 +83,10 @@ export const vendorStockLocationsMiddlewares: MiddlewareRoute[] = [
     middlewares: [
       requirePermission("stock_locations", "edit"),
       validateAndTransformBody(VendorUpdateStockLocation),
+      requireSellerOwned({
+        entity: "stock_location_address",
+        from: "body.address_id",
+      }),
       validateAndTransformQuery(
         VendorGetStockLocationParams,
         vendorStockLocationQueryConfig.retrieve

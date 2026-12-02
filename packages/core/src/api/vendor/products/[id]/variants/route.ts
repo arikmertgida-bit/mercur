@@ -11,7 +11,6 @@ import {
   VendorGetProductVariantsParamsType,
 } from "../../validators"
 import { getSellerId } from "../../../../utils/seller-context"
-import { validateSellerStockLocations } from "../../../stock-locations/helpers"
 
 export const GET = async (
   req: AuthenticatedMedusaRequest<
@@ -47,12 +46,6 @@ export const POST = async (
   const productId = req.params.id
 
   const variant = req.validatedBody
-
-  await validateSellerStockLocations(
-    req.scope,
-    sellerId,
-    (variant.inventory ?? []).map((level) => level.location_id)
-  )
 
   const { result } = await productEditUpdateVariantsWorkflow(req.scope).run({
     input: {

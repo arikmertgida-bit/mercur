@@ -109,6 +109,10 @@ export const vendorPriceListsMiddlewares: MiddlewareRoute[] = [
       requirePermission("price_lists", "edit"),
       requireSellerOwned({ entity: "price_list", from: "params.id" }),
       validateAndTransformBody(createLinkBody()),
+      requireSellerOwned({
+        entity: "product",
+        from: ["body.add[]", "body.remove[]"],
+      }),
       validateAndTransformQuery(
         VendorGetPriceListParams,
         QueryConfig.retrievePriceListQueryConfig

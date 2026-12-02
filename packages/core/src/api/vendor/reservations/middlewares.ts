@@ -21,7 +21,6 @@ import { QueryFilter } from "../../../utils/query-filter"
 import { vendorReservationQueryConfig } from "./query-config"
 import {
   VendorCreateReservation,
-  VendorCreateReservationType,
   VendorGetReservationParams,
   VendorGetReservationsParams,
   VendorUpdateReservation,
@@ -177,28 +176,6 @@ const assertReservationOwnership = async (
   }
 }
 
-const assertCreateReservationOwnership = async (
-  req: AuthenticatedMedusaRequest<VendorCreateReservationType>,
-  _res: MedusaResponse,
-  next: MedusaNextFunction
-) => {
-  try {
-    const itemId = req.validatedBody?.inventory_item_id
-    const owned = itemId ? await getSellerInventoryItemIds(req, [itemId]) : []
-
-    if (!owned.length) {
-      throw new MedusaError(
-        MedusaError.Types.NOT_ALLOWED,
-        "You are not allowed to create a reservation for this inventory item"
-      )
-    }
-
-    return next()
-  } catch (error) {
-    return next(error)
-  }
-}
-
 export const vendorReservationsMiddlewares: MiddlewareRoute[] = [
   {
     method: ["GET"],
@@ -231,7 +208,14 @@ export const vendorReservationsMiddlewares: MiddlewareRoute[] = [
     middlewares: [
       requirePermission("reservations", "edit"),
       validateAndTransformBody(VendorCreateReservation),
-      assertCreateReservationOwnership,
+      requireSellerOwned({
+        entity: "inventory_item",
+        from: "body.inventory_item_id",
+      }),
+      requireSellerOwned({
+        entity: "order_line_item",
+        from: "body.line_item_id",
+      }),
       requireSellerOwned({
         entity: "stock_location",
         from: "body.location_id",

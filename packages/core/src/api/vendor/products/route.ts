@@ -17,8 +17,6 @@ import {
   VendorGetProductsParamsType,
 } from "./validators"
 import { getSellerId } from "../../utils/seller-context"
-import { validateSellerShippingProfile } from "../shipping-profiles/helpers"
-import { validateSellerStockLocations } from "../stock-locations/helpers"
 
 export const GET = async (
   req: AuthenticatedMedusaRequest<
@@ -54,20 +52,6 @@ export const POST = async (
   const sellerId = getSellerId(req)
 
   const { additional_data, ...payload } = req.validatedBody
-
-  await validateSellerShippingProfile(
-    req.scope,
-    sellerId,
-    payload.shipping_profile_id
-  )
-
-  await validateSellerStockLocations(
-    req.scope,
-    sellerId,
-    (payload.variants ?? []).flatMap((variant) =>
-      (variant.inventory ?? []).map((level) => level.location_id)
-    )
-  )
 
   // Seller variants are always stock-tracked, even when created without a
   // stock entry: an untracked variant sells without limit once it is priced.

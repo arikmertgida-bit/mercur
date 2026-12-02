@@ -1,4 +1,5 @@
 import { requirePermission } from "../../utils"
+import { requireSellerOwned } from "../../utils/require-seller-owned"
 import {
   AuthenticatedMedusaRequest,
   maybeApplyLinkFilter,
@@ -59,6 +60,7 @@ export const vendorPromotionsMiddlewares: MiddlewareRoute[] = [
     middlewares: [
       requirePermission("promotions", "edit"),
       validateAndTransformBody(VendorCreatePromotion),
+      requireSellerOwned({ entity: "campaign", from: "body.campaign_id" }),
       validateAndTransformQuery(
         VendorGetPromotionParams,
         vendorPromotionQueryConfig.retrieve
@@ -111,6 +113,7 @@ export const vendorPromotionsMiddlewares: MiddlewareRoute[] = [
     middlewares: [
       requirePermission("promotions", "edit"),
       validateAndTransformBody(VendorUpdatePromotion),
+      requireSellerOwned({ entity: "campaign", from: "body.campaign_id" }),
       validateAndTransformQuery(
         VendorGetPromotionParams,
         vendorPromotionQueryConfig.retrieve
@@ -143,6 +146,12 @@ export const vendorPromotionsMiddlewares: MiddlewareRoute[] = [
       validateAndTransformBody(
         createBatchBody(VendorCreatePromotionRule, VendorUpdatePromotionRule)
       ),
+      requireSellerOwned({ entity: "promotion", from: "params.id" }),
+      requireSellerOwned({
+        entity: "promotion_rule",
+        from: ["body.update[].id", "body.delete[]"],
+        within: "params.id",
+      }),
       validateAndTransformQuery(
         VendorGetPromotionRuleParams,
         vendorPromotionRuleQueryConfig.retrieve
@@ -157,6 +166,12 @@ export const vendorPromotionsMiddlewares: MiddlewareRoute[] = [
       validateAndTransformBody(
         createBatchBody(VendorCreatePromotionRule, VendorUpdatePromotionRule)
       ),
+      requireSellerOwned({ entity: "promotion", from: "params.id" }),
+      requireSellerOwned({
+        entity: "promotion_target_rule",
+        from: ["body.update[].id", "body.delete[]"],
+        within: "params.id",
+      }),
       validateAndTransformQuery(
         VendorGetPromotionRuleParams,
         vendorPromotionRuleQueryConfig.retrieve
@@ -171,6 +186,12 @@ export const vendorPromotionsMiddlewares: MiddlewareRoute[] = [
       validateAndTransformBody(
         createBatchBody(VendorCreatePromotionRule, VendorUpdatePromotionRule)
       ),
+      requireSellerOwned({ entity: "promotion", from: "params.id" }),
+      requireSellerOwned({
+        entity: "promotion_buy_rule",
+        from: ["body.update[].id", "body.delete[]"],
+        within: "params.id",
+      }),
       validateAndTransformQuery(
         VendorGetPromotionRuleParams,
         vendorPromotionRuleQueryConfig.retrieve

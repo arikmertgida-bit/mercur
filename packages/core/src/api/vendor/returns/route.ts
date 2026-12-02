@@ -10,7 +10,6 @@ import {
 } from "@medusajs/framework/utils"
 import { HttpTypes } from "@mercurjs/types"
 
-import { validateSellerOrder } from "../orders/helpers"
 import {
   VendorGetReturnsParamsInput,
   VendorGetReturnsParamsType,
@@ -47,12 +46,6 @@ export const POST = async (
   req: AuthenticatedMedusaRequest<VendorPostReturnsReqType>,
   res: MedusaResponse<HttpTypes.VendorOrderReturnResponse>
 ) => {
-  await validateSellerOrder(
-    req.scope,
-    getSellerId(req),
-    req.validatedBody.order_id
-  )
-
   const input = {
     ...req.validatedBody,
     created_by: getSellerId(req),

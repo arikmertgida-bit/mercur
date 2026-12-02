@@ -7,6 +7,7 @@ import {
   ensureSellerIdParamMiddleware,
   ensureSellerMemberParamMiddleware,
 } from "../../utils/ensure-seller-scope-middleware"
+import { requireSellerOwned } from "../../utils/require-seller-owned"
 import {
   validateAndTransformBody,
   validateAndTransformQuery,
@@ -62,6 +63,10 @@ export const vendorSellersMiddlewares: MiddlewareRoute[] = [
     matcher: "/vendor/sellers/select",
     middlewares: [
       validateAndTransformBody(VendorSelectSeller),
+      requireSellerOwned({
+        entity: "seller_membership",
+        from: "body.seller_id",
+      }),
     ],
   },
   {

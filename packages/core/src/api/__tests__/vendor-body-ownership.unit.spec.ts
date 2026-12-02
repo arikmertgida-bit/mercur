@@ -34,9 +34,17 @@ import {
 } from "../utils/require-seller-owned"
 
 /**
- * Body ids that name platform-wide records every seller may use (regions,
- * fulfillment providers, the marketplace catalog of collections and
- * categories, sales channels) or free text that only looks like an id.
+ * Body ids that name platform-wide records every seller may use, or free
+ * text that only looks like an id. Each one is read-only on the vendor API
+ * and has no seller link:
+ * - region_id, provider_id, tax_id: marketplace regions, fulfillment and
+ *   payment providers, tax settings.
+ * - collection_id: the marketplace collection catalog.
+ * - external_id: free text from an outside system.
+ * - refund_reason_id: refund reasons are admin-managed; GET /vendor/refund-reasons
+ *   lists them all, unfiltered.
+ * - type_id: product types and shipping option types are admin-managed;
+ *   /vendor/product-types and /vendor/shipping-option-types are GET only.
  * Anything else that names a record is declared with `requireSellerOwned`
  * on its route.
  */
@@ -46,11 +54,20 @@ const PLATFORM_KEYS = new Set([
   "collection_id",
   "external_id",
   "tax_id",
+  "refund_reason_id",
+  "type_id",
 ])
 
+/**
+ * Route fields that name platform records: categories and tags are the
+ * marketplace catalog (GET only on the vendor API, no seller link), and
+ * fulfillment providers and sales channels are platform settings.
+ */
 const PLATFORM_ROUTE_FIELDS = new Set([
   "POST /vendor/products body.categories[].id",
   "POST /vendor/products/:id body.categories[].id",
+  "POST /vendor/products body.tags[].id",
+  "POST /vendor/products/:id body.tags[].id",
   "POST /vendor/stock-locations/:id/fulfillment-providers body.add[]",
   "POST /vendor/stock-locations/:id/fulfillment-providers body.remove[]",
   "POST /vendor/stock-locations/:id/sales-channels body.add[]",
@@ -58,60 +75,18 @@ const PLATFORM_ROUTE_FIELDS = new Set([
 ])
 
 /**
- * Fields still checked inside the route handler or the route group's own
- * middleware, or not yet triaged. Part 9f-2c moves each one to
- * `requireSellerOwned` (or into the platform lists above, with a reason)
- * and empties this list. It can only shrink: an entry that is no longer
- * unchecked fails the stale test below, and a new unchecked field fails
- * the main test.
+ * Product fields whose ids go through the product change pipeline
+ * (images, variants, variant prices and images, attributes). Part 9f-2c-2
+ * checks each one in Medusa and the product-edit workflows, declares it with
+ * `requireSellerOwned` (or names it a platform record, with a reason) and
+ * removes this list. It can only shrink: an entry that is no longer
+ * unchecked fails the stale test below, and a new unchecked field fails the
+ * main test.
  */
 const PENDING_9F2C = new Set([
-  "POST /vendor/campaigns/:id/promotions body.add[]",
-  "POST /vendor/campaigns/:id/promotions body.remove[]",
-  "POST /vendor/claims body.order_id",
-  "POST /vendor/claims body.reason_id",
-  "POST /vendor/claims/:id/claim-items body.items[].id",
-  "POST /vendor/claims/:id/claim-items/:action_id body.reason_id",
-  "POST /vendor/claims/:id/inbound/items body.items[].id",
-  "POST /vendor/claims/:id/inbound/items body.items[].reason_id",
-  "POST /vendor/claims/:id/inbound/items/:action_id body.reason_id",
-  "POST /vendor/claims/:id/outbound/items body.items[].variant_id",
-  "POST /vendor/customer-groups/:id/customers body.add[]",
-  "POST /vendor/customer-groups/:id/customers body.remove[]",
-  "POST /vendor/customers/:id/customer-groups body.add[]",
-  "POST /vendor/customers/:id/customer-groups body.remove[]",
-  "POST /vendor/exchanges body.order_id",
-  "POST /vendor/exchanges/:id/inbound/items body.items[].id",
-  "POST /vendor/exchanges/:id/inbound/items body.items[].reason_id",
-  "POST /vendor/exchanges/:id/inbound/items/:action_id body.reason_id",
-  "POST /vendor/exchanges/:id/outbound/items body.items[].variant_id",
-  "POST /vendor/fulfillment-sets/:id/service-zones/:zone_id body.geo_zones[].id",
-  "POST /vendor/inventory-items body.location_levels[].location_id",
-  "POST /vendor/inventory-items/:id/location-levels body.location_id",
-  "POST /vendor/inventory-items/:id/location-levels/batch body.create[].location_id",
-  "POST /vendor/inventory-items/:id/location-levels/batch body.delete[]",
-  "POST /vendor/inventory-items/:id/location-levels/batch body.update[].id",
-  "POST /vendor/inventory-items/:id/location-levels/batch body.update[].location_id",
-  "POST /vendor/inventory-items/location-levels/batch body.create[].inventory_item_id",
-  "POST /vendor/inventory-items/location-levels/batch body.create[].location_id",
-  "POST /vendor/inventory-items/location-levels/batch body.delete[]",
-  "POST /vendor/order-edits body.order_id",
-  "POST /vendor/order-edits/:id/items body.items[].variant_id",
-  "POST /vendor/orders/:id/fulfillments body.items[].id",
-  "POST /vendor/orders/:id/fulfillments/:fulfillment_id/shipments body.items[].id",
-  "POST /vendor/payments/:id/refund body.refund_reason_id",
-  "POST /vendor/price-lists/:id/products body.add[]",
-  "POST /vendor/price-lists/:id/products body.remove[]",
-  "POST /vendor/product-categories/:id/products body.add[]",
-  "POST /vendor/product-categories/:id/products body.remove[]",
   "POST /vendor/products body.attributes[].id",
   "POST /vendor/products body.attributes[].value_ids[]",
-  "POST /vendor/products body.shipping_profile_id",
-  "POST /vendor/products body.type_id",
-  "POST /vendor/products body.variants[].inventory[].location_id",
   "POST /vendor/products/:id body.images[].id",
-  "POST /vendor/products/:id body.shipping_profile_id",
-  "POST /vendor/products/:id body.type_id",
   "POST /vendor/products/:id body.variants[].id",
   "POST /vendor/products/:id/attributes/batch body.add[].id",
   "POST /vendor/products/:id/attributes/batch body.add[].value_ids[]",
@@ -119,42 +94,9 @@ const PENDING_9F2C = new Set([
   "POST /vendor/products/:id/attributes/batch body.update[].id",
   "POST /vendor/products/:id/attributes/batch body.update[].remove[]",
   "POST /vendor/products/:id/attributes/batch body.update[].value_ids[]",
-  "POST /vendor/products/:id/variants body.inventory[].location_id",
   "POST /vendor/products/:id/variants/:variant_id body.images.add[]",
   "POST /vendor/products/:id/variants/:variant_id body.images.remove[]",
   "POST /vendor/products/:id/variants/:variant_id body.prices[].id",
-  "POST /vendor/promotions body.campaign_id",
-  "POST /vendor/promotions/:id body.campaign_id",
-  "POST /vendor/promotions/:id/buy-rules/batch body.delete[]",
-  "POST /vendor/promotions/:id/buy-rules/batch body.update[].id",
-  "POST /vendor/promotions/:id/rules/batch body.delete[]",
-  "POST /vendor/promotions/:id/rules/batch body.update[].id",
-  "POST /vendor/promotions/:id/target-rules/batch body.delete[]",
-  "POST /vendor/promotions/:id/target-rules/batch body.update[].id",
-  "POST /vendor/reservations body.inventory_item_id",
-  "POST /vendor/reservations body.line_item_id",
-  "POST /vendor/returns body.order_id",
-  "POST /vendor/returns/:id/dismiss-items body.items[].id",
-  "POST /vendor/returns/:id/dismiss-items/:action_id body.reason_id",
-  "POST /vendor/returns/:id/receive-items body.items[].id",
-  "POST /vendor/returns/:id/receive-items/:action_id body.reason_id",
-  "POST /vendor/returns/:id/request-items body.items[].id",
-  "POST /vendor/returns/:id/request-items body.items[].reason_id",
-  "POST /vendor/returns/:id/request-items/:action_id body.reason_id",
-  "POST /vendor/sales-channels/:id/products body.add[]",
-  "POST /vendor/sales-channels/:id/products body.remove[]",
-  "POST /vendor/sellers/select body.seller_id",
-  "POST /vendor/shipping-options body.service_zone_id",
-  "POST /vendor/shipping-options body.shipping_profile_id",
-  "POST /vendor/shipping-options body.type_id",
-  "POST /vendor/shipping-options/:id body.prices[].id",
-  "POST /vendor/shipping-options/:id body.rules[].id",
-  "POST /vendor/shipping-options/:id body.shipping_profile_id",
-  "POST /vendor/shipping-options/:id body.type_id",
-  "POST /vendor/shipping-options/:id/rules/batch body.delete[]",
-  "POST /vendor/shipping-options/:id/rules/batch body.update[].id",
-  "POST /vendor/stock-locations body.address_id",
-  "POST /vendor/stock-locations/:id body.address_id",
 ])
 
 type Def = Record<string, unknown>
@@ -197,11 +139,26 @@ const collectIdPaths = (
   nested = false
 ): string[] => {
   const def = defOf(schema)
+  // `seen` holds the schemas on the current path only (a cycle guard): the
+  // same schema reused under two keys, e.g. `create` and `update`, is walked
+  // under both.
   if (!def || seen.has(schema)) {
     return []
   }
   seen.add(schema)
+  try {
+    return collectFromDef(def, prefix, seen, nested)
+  } finally {
+    seen.delete(schema)
+  }
+}
 
+const collectFromDef = (
+  def: Def,
+  prefix: string,
+  seen: Set<unknown>,
+  nested: boolean
+): string[] => {
   const kind = kindOf(def)
   const recurse = (inner: unknown, p = prefix, n = nested) =>
     collectIdPaths(inner, p, seen, n)

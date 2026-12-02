@@ -31,17 +31,6 @@ import {
 } from "./validators"
 import { getSellerId } from "../../utils/seller-context"
 
-const assertSellerOwnsOrderInBody = async (
-  req: AuthenticatedMedusaRequest<{ order_id: string }>,
-  _res: MedusaResponse,
-  next: MedusaNextFunction
-) => {
-  const sellerId = getSellerId(req)
-  const orderId = req.validatedBody.order_id
-  await validateSellerOrder(req.scope, sellerId, orderId)
-  return next()
-}
-
 const assertSellerOwnsExchangeInParam = async (
   req: AuthenticatedMedusaRequest,
   _res: MedusaResponse,
@@ -96,7 +85,10 @@ export const vendorExchangesMiddlewares: MiddlewareRoute[] = [
     middlewares: [
       requirePermission("orders.returns", "edit"),
       validateAndTransformBody(VendorPostOrderExchangesReq),
-      assertSellerOwnsOrderInBody,
+      requireSellerOwned({
+        entity: "order",
+        from: "body.order_id",
+      }),
     ],
   },
   {
@@ -130,6 +122,15 @@ export const vendorExchangesMiddlewares: MiddlewareRoute[] = [
       validateAndTransformBody(VendorPostExchangesReturnRequestItemsReq),
       assertSellerOwnsExchangeInParam,
       requireSellerOwned({
+        entity: "exchange_order_item",
+        from: "body.items[].id",
+        within: "params.id",
+      }),
+      requireSellerOwned({
+        entity: "return_reason",
+        from: "body.items[].reason_id",
+      }),
+      requireSellerOwned({
         entity: "stock_location",
         from: "body.location_id",
       }),
@@ -142,6 +143,10 @@ export const vendorExchangesMiddlewares: MiddlewareRoute[] = [
       requirePermission("orders.returns", "edit"),
       validateAndTransformBody(VendorPostExchangesRequestItemsReturnActionReq),
       assertSellerOwnsExchangeInParam,
+      requireSellerOwned({
+        entity: "return_reason",
+        from: "body.reason_id",
+      }),
     ],
   },
   {
@@ -187,6 +192,10 @@ export const vendorExchangesMiddlewares: MiddlewareRoute[] = [
       requirePermission("orders.returns", "edit"),
       validateAndTransformBody(VendorPostExchangesAddItemsReq),
       assertSellerOwnsExchangeInParam,
+      requireSellerOwned({
+        entity: "product_variant",
+        from: "body.items[].variant_id",
+      }),
     ],
   },
   {

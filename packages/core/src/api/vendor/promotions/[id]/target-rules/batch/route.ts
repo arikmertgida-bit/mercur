@@ -9,7 +9,6 @@ import { HttpTypes } from "@mercurjs/types"
 
 import {
   refetchBatchRules,
-  validateSellerPromotion,
   validateSellerRuleProducts,
 } from "../../../helpers"
 import {
@@ -27,7 +26,6 @@ export const POST = async (
   const { id } = req.params
 
   const sellerId = getSellerId(req)
-  await validateSellerPromotion(req.scope, sellerId, id)
   await validateSellerRuleProducts(req.scope, sellerId, [
     ...(req.validatedBody.create ?? []),
     ...(req.validatedBody.update ?? []),

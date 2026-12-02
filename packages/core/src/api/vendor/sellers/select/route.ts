@@ -2,40 +2,15 @@ import {
   AuthenticatedMedusaRequest,
   MedusaResponse,
 } from "@medusajs/framework"
-import {
-  ContainerRegistrationKeys,
-  MedusaError,
-} from "@medusajs/framework/utils"
 
 import { VendorSelectSellerType } from "../validators"
 
+/** Membership of `seller_id` is checked by `requireSellerOwned` in middlewares.ts. */
 export const POST = async (
   req: AuthenticatedMedusaRequest<VendorSelectSellerType>,
   res: MedusaResponse
 ) => {
   const { seller_id } = req.validatedBody
-  const memberId = req.auth_context.actor_id
-
-  const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
-
-  const { data: sellerMembers } = await query.graph(
-    {
-      entity: "seller_member",
-      fields: ["id", "seller_id", "member_id"],
-      filters: {
-        seller_id,
-        member_id: memberId,
-      },
-    },
-    { cache: { enable: true } }
-  )
-
-  if (!sellerMembers.length) {
-    throw new MedusaError(
-      MedusaError.Types.NOT_ALLOWED,
-      "You are not a member of this seller account"
-    )
-  }
 
   if (req.session?.auth_context) {
     req.session.seller_id = seller_id

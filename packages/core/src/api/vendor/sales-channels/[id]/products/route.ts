@@ -6,8 +6,7 @@ import {
 } from "@medusajs/framework/http"
 import { HttpTypes as VendorHttpTypes } from "@mercurjs/types"
 
-import { ensureSellerOwnsProducts, refetchSalesChannel } from "../../helpers"
-import { getSellerId } from "../../../../utils/seller-context"
+import { refetchSalesChannel } from "../../helpers"
 
 export const POST = async (
   req: AuthenticatedMedusaRequest<HttpTypes.AdminBatchLink>,
@@ -15,12 +14,6 @@ export const POST = async (
 ) => {
   const { id } = req.params
   const { add, remove } = req.validatedBody
-
-  await ensureSellerOwnsProducts(
-    req.scope,
-    getSellerId(req),
-    add ?? []
-  )
 
   await linkProductsToSalesChannelWorkflow(req.scope).run({
     input: {

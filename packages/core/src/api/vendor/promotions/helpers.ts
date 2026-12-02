@@ -200,3 +200,51 @@ export const refetchBatchRules = async (
     },
   }
 }
+
+export type PromotionRuleKind = "rules" | "target_rules" | "buy_rules"
+
+const RuleIdRowsSchema = z.array(z.object({ id: z.string() })).nullish()
+const PromotionRuleIdsRowSchema = z.object({
+  rules: RuleIdRowsSchema,
+  application_method: z
+    .object({ target_rules: RuleIdRowsSchema, buy_rules: RuleIdRowsSchema })
+    .nullish(),
+})
+
+const PROMOTION_RULE_FIELDS: Record<PromotionRuleKind, string> = {
+  rules: "rules.id",
+  target_rules: "application_method.target_rules.id",
+  buy_rules: "application_method.buy_rules.id",
+}
+
+/**
+ * Medusa updates a promotion rule by its id alone, so a rule id in a batch
+ * must be one of this promotion's rules of the given kind.
+ */
+export const validatePromotionRules = async (
+  scope: MedusaContainer,
+  promotionId: string,
+  ruleIds: string[],
+  kind: PromotionRuleKind
+): Promise<void> => {
+  const query = scope.resolve(ContainerRegistrationKeys.QUERY)
+  const { data } = await query.graph({
+    entity: "promotion",
+    fields: ["id", PROMOTION_RULE_FIELDS[kind]],
+    filters: { id: promotionId },
+  })
+  const [promotion] = parseGraphRows(PromotionRuleIdsRowSchema, data)
+  const rules =
+    kind === "rules"
+      ? promotion?.rules
+      : promotion?.application_method?.[kind]
+  const own = new Set((rules ?? []).map((rule) => rule.id))
+  const missing = ruleIds.find((id) => !own.has(id))
+
+  if (missing) {
+    throw new MedusaError(
+      MedusaError.Types.NOT_FOUND,
+      `Promotion rule with id: ${missing} was not found`
+    )
+  }
+}

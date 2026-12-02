@@ -6,11 +6,44 @@ import {
 import { MedusaContainer } from "@medusajs/framework/types"
 import { MedusaError } from "@medusajs/framework/utils"
 
-import { validateSellerFulfillmentSet, validateFulfillmentSetServiceZone } from "../vendor/fulfillment-sets/helpers"
+import { validateSellerCampaign } from "../vendor/campaigns/helpers"
+import { validateSellerCustomerGroup } from "../vendor/customer-groups/helpers"
+import { validateSellerCustomer } from "../vendor/customers/helpers"
+import {
+  validateFulfillmentSetServiceZone,
+  validateSellerFulfillmentSet,
+  validateServiceZoneGeoZones,
+} from "../vendor/fulfillment-sets/helpers"
+import {
+  validateSellerInventoryItems,
+  validateSellerInventoryLevels,
+} from "../vendor/inventory-items/helpers"
+import {
+  getOrderIdOf,
+  OrderChildEntity,
+  validateOrderLineItems,
+  validateSellerOrder,
+  validateSellerOrderLineItems,
+} from "../vendor/orders/helpers"
 import { validatePriceListPrices, validateSellerPriceList } from "../vendor/price-lists/helpers"
 import { ensureSellerOwnsProduct, ensureSellerOwnsVariants } from "../vendor/products/helpers"
-import { validateSellerShippingOption } from "../vendor/shipping-options/helpers"
-import { validateSellerStockLocations } from "../vendor/stock-locations/helpers"
+import {
+  PromotionRuleKind,
+  validatePromotionRules,
+  validateSellerPromotions,
+} from "../vendor/promotions/helpers"
+import { validateMemberOfSellers } from "../vendor/sellers/helpers"
+import {
+  validateSellerServiceZone,
+  validateSellerShippingOption,
+  validateShippingOptionChildIds,
+} from "../vendor/shipping-options/helpers"
+import { validateSellerShippingProfiles } from "../vendor/shipping-profiles/helpers"
+import {
+  validateSellerStockLocationAddresses,
+  validateSellerStockLocations,
+} from "../vendor/stock-locations/helpers"
+import { validateVisibleReturnReasons } from "../../utils/return-reason-visibility"
 import { getSellerId } from "./seller-context"
 
 /**
@@ -21,15 +54,26 @@ import { getSellerId } from "./seller-context"
  */
 export type OwnershipSource = `params.${string}` | `body.${string}`
 
-type OwnershipCheck = (
-  context: { scope: MedusaContainer; sellerId: string; within?: string },
-  ids: string[]
-) => Promise<void>
+type OwnershipContext = {
+  scope: MedusaContainer
+  /** Read lazily: `/vendor/sellers/select` runs before a seller is chosen. */
+  sellerId: () => string
+  actorId: string
+  within?: string
+}
+
+type OwnershipCheck = (context: OwnershipContext, ids: string[]) => Promise<void>
+
+const forSeller =
+  (check: (scope: MedusaContainer, sellerId: string, ids: string[]) => Promise<void>): OwnershipCheck =>
+  async ({ scope, sellerId }, ids) =>
+    check(scope, sellerId(), ids)
 
 const eachId =
   (check: (scope: MedusaContainer, sellerId: string, id: string) => Promise<void>): OwnershipCheck =>
   async ({ scope, sellerId }, ids) => {
-    await Promise.all(ids.map((id) => check(scope, sellerId, id)))
+    const seller = sellerId()
+    await Promise.all(ids.map((id) => check(scope, seller, id)))
   }
 
 const withinParent =
@@ -44,27 +88,62 @@ const withinParent =
     await check(scope, within, ids)
   }
 
+const rulesOf = (kind: PromotionRuleKind): OwnershipCheck =>
+  withinParent((scope, promotionId, ids) =>
+    validatePromotionRules(scope, promotionId, ids, kind)
+  )
+
+const itemsOfOrderOf = (entity: OrderChildEntity): OwnershipCheck =>
+  withinParent(async (scope, parentId, ids) =>
+    validateOrderLineItems(scope, await getOrderIdOf(scope, entity, parentId), ids)
+  )
+
 /**
  * Each entity reuses the route group's own ownership helper. The ones with
  * a parent (`within`) check that the ids belong to that parent record, whose
  * own ownership is declared separately before them.
  */
 const OWNERSHIP_CHECKS = {
-  product: async ({ scope, sellerId }, ids) =>
-    ensureSellerOwnsProduct(scope, sellerId, ids),
-  product_variant: async ({ scope, sellerId }, ids) =>
-    ensureSellerOwnsVariants(scope, sellerId, ids),
+  product: forSeller(ensureSellerOwnsProduct),
+  product_variant: forSeller(ensureSellerOwnsVariants),
   price_list: eachId(validateSellerPriceList),
   price_list_price: withinParent(validatePriceListPrices),
   shipping_option: eachId(validateSellerShippingOption),
-  stock_location: async ({ scope, sellerId }, ids) =>
-    validateSellerStockLocations(scope, sellerId, ids),
+  shipping_option_price: withinParent((scope, optionId, ids) =>
+    validateShippingOptionChildIds(scope, optionId, { price_ids: ids })
+  ),
+  shipping_option_rule: withinParent((scope, optionId, ids) =>
+    validateShippingOptionChildIds(scope, optionId, { rule_ids: ids })
+  ),
+  shipping_profile: forSeller(validateSellerShippingProfiles),
+  service_zone: eachId(validateSellerServiceZone),
+  stock_location: forSeller(validateSellerStockLocations),
+  stock_location_address: forSeller(validateSellerStockLocationAddresses),
   fulfillment_set: eachId(validateSellerFulfillmentSet),
   fulfillment_set_service_zone: withinParent(async (scope, setId, ids) => {
     await Promise.all(
       ids.map((id) => validateFulfillmentSetServiceZone(scope, setId, id))
     )
   }),
+  geo_zone: withinParent(validateServiceZoneGeoZones),
+  inventory_item: forSeller(validateSellerInventoryItems),
+  inventory_level: forSeller(validateSellerInventoryLevels),
+  customer: forSeller(validateSellerCustomer),
+  customer_group: forSeller(validateSellerCustomerGroup),
+  campaign: eachId(validateSellerCampaign),
+  promotion: forSeller(validateSellerPromotions),
+  promotion_rule: rulesOf("rules"),
+  promotion_target_rule: rulesOf("target_rules"),
+  promotion_buy_rule: rulesOf("buy_rules"),
+  order: forSeller(validateSellerOrder),
+  order_line_item: forSeller(validateSellerOrderLineItems),
+  order_item: withinParent(validateOrderLineItems),
+  claim_order_item: itemsOfOrderOf("order_claim"),
+  exchange_order_item: itemsOfOrderOf("order_exchange"),
+  return_order_item: itemsOfOrderOf("return"),
+  return_reason: async ({ scope }, ids) => validateVisibleReturnReasons(scope, ids),
+  seller_membership: async ({ scope, actorId }, ids) =>
+    validateMemberOfSellers(scope, actorId, ids),
 } satisfies Record<string, OwnershipCheck>
 
 export type SellerOwnedEntity = keyof typeof OWNERSHIP_CHECKS
@@ -154,7 +233,12 @@ export function requireSellerOwned({
       if (ids.length) {
         const [parentId] = within ? readOwnershipIds(request, [within]) : []
         await OWNERSHIP_CHECKS[entity](
-          { scope: req.scope, sellerId: getSellerId(req), within: parentId },
+          {
+            scope: req.scope,
+            sellerId: () => getSellerId(req),
+            actorId: req.auth_context?.actor_id ?? "",
+            within: parentId,
+          },
           ids
         )
       }

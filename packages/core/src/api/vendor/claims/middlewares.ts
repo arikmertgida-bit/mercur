@@ -34,17 +34,6 @@ import {
 } from "./validators"
 import { getSellerId } from "../../utils/seller-context"
 
-const assertSellerOwnsOrderInBody = async (
-  req: AuthenticatedMedusaRequest<{ order_id: string }>,
-  _res: MedusaResponse,
-  next: MedusaNextFunction
-) => {
-  const sellerId = getSellerId(req)
-  const orderId = req.validatedBody.order_id
-  await validateSellerOrder(req.scope, sellerId, orderId)
-  return next()
-}
-
 const assertSellerOwnsClaimInParam = async (
   req: AuthenticatedMedusaRequest,
   _res: MedusaResponse,
@@ -99,7 +88,14 @@ export const vendorClaimsMiddlewares: MiddlewareRoute[] = [
     middlewares: [
       requirePermission("orders.returns", "edit"),
       validateAndTransformBody(VendorPostOrderClaimsReq),
-      assertSellerOwnsOrderInBody,
+      requireSellerOwned({
+        entity: "order",
+        from: "body.order_id",
+      }),
+      requireSellerOwned({
+        entity: "return_reason",
+        from: "body.reason_id",
+      }),
     ],
   },
   {
@@ -144,6 +140,11 @@ export const vendorClaimsMiddlewares: MiddlewareRoute[] = [
       requirePermission("orders.returns", "edit"),
       validateAndTransformBody(VendorPostClaimItemsReq),
       assertSellerOwnsClaimInParam,
+      requireSellerOwned({
+        entity: "claim_order_item",
+        from: "body.items[].id",
+        within: "params.id",
+      }),
     ],
   },
   {
@@ -153,6 +154,10 @@ export const vendorClaimsMiddlewares: MiddlewareRoute[] = [
       requirePermission("orders.returns", "edit"),
       validateAndTransformBody(VendorPostClaimsItemsActionReq),
       assertSellerOwnsClaimInParam,
+      requireSellerOwned({
+        entity: "return_reason",
+        from: "body.reason_id",
+      }),
     ],
   },
   {
@@ -170,6 +175,15 @@ export const vendorClaimsMiddlewares: MiddlewareRoute[] = [
       validateAndTransformBody(VendorPostClaimsRequestReturnItemsReq),
       assertSellerOwnsClaimInParam,
       requireSellerOwned({
+        entity: "claim_order_item",
+        from: "body.items[].id",
+        within: "params.id",
+      }),
+      requireSellerOwned({
+        entity: "return_reason",
+        from: "body.items[].reason_id",
+      }),
+      requireSellerOwned({
         entity: "stock_location",
         from: "body.location_id",
       }),
@@ -182,6 +196,10 @@ export const vendorClaimsMiddlewares: MiddlewareRoute[] = [
       requirePermission("orders.returns", "edit"),
       validateAndTransformBody(VendorPostClaimsRequestItemsReturnActionReq),
       assertSellerOwnsClaimInParam,
+      requireSellerOwned({
+        entity: "return_reason",
+        from: "body.reason_id",
+      }),
     ],
   },
   {
@@ -227,6 +245,10 @@ export const vendorClaimsMiddlewares: MiddlewareRoute[] = [
       requirePermission("orders.returns", "edit"),
       validateAndTransformBody(VendorPostClaimsAddItemsReq),
       assertSellerOwnsClaimInParam,
+      requireSellerOwned({
+        entity: "product_variant",
+        from: "body.items[].variant_id",
+      }),
     ],
   },
   {

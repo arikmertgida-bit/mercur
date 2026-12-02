@@ -19,17 +19,6 @@ import {
 } from "./validators"
 import { getSellerId } from "../../utils/seller-context"
 
-const assertSellerOwnsOrderInBody = async (
-  req: AuthenticatedMedusaRequest<{ order_id: string }>,
-  _res: MedusaResponse,
-  next: MedusaNextFunction
-) => {
-  const sellerId = getSellerId(req)
-  const orderId = req.validatedBody.order_id
-  await validateSellerOrder(req.scope, sellerId, orderId)
-  return next()
-}
-
 const assertSellerOwnsOrderInParam = async (
   req: AuthenticatedMedusaRequest,
   _res: MedusaResponse,
@@ -48,7 +37,10 @@ export const vendorOrderEditsMiddlewares: MiddlewareRoute[] = [
     middlewares: [
       requirePermission("orders.edits", "edit"),
       validateAndTransformBody(VendorPostOrderEditsReq),
-      assertSellerOwnsOrderInBody,
+      requireSellerOwned({
+        entity: "order",
+        from: "body.order_id",
+      }),
     ],
   },
   {
@@ -79,6 +71,10 @@ export const vendorOrderEditsMiddlewares: MiddlewareRoute[] = [
       requirePermission("orders.edits", "edit"),
       validateAndTransformBody(VendorPostOrderEditsAddItemsReq),
       assertSellerOwnsOrderInParam,
+      requireSellerOwned({
+        entity: "product_variant",
+        from: "body.items[].variant_id",
+      }),
     ],
   },
   {

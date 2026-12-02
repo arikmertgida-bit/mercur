@@ -1,4 +1,5 @@
 import { requirePermission } from "../../utils"
+import { requireSellerOwned } from "../../utils/require-seller-owned"
 import { MiddlewareRoute } from "@medusajs/framework/http"
 import {
   validateAndTransformBody,
@@ -41,6 +42,10 @@ export const vendorProductCategoriesMiddlewares: MiddlewareRoute[] = [
     middlewares: [
       requirePermission("product_categories", "edit"),
       validateAndTransformBody(VendorBatchLinkProductsToCategory),
+      requireSellerOwned({
+        entity: "product",
+        from: ["body.add[]", "body.remove[]"],
+      }),
       validateAndTransformQuery(
         VendorProductCategoryParams,
         vendorProductCategoryQueryConfig.retrieve

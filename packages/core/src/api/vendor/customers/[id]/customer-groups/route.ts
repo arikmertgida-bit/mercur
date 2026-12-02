@@ -6,24 +6,15 @@ import { linkCustomerGroupsToCustomerWorkflow } from "@medusajs/core-flows"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { HttpTypes } from "@mercurjs/types"
 
-import { validateSellerCustomerGroup } from "../../../customer-groups/helpers"
-import { validateSellerCustomer } from "../../helpers"
 import { VendorManageCustomerCustomerGroupsType } from "../../validators"
-import { getSellerId } from "../../../../utils/seller-context"
 
 export const POST = async (
   req: AuthenticatedMedusaRequest<VendorManageCustomerCustomerGroupsType>,
   res: MedusaResponse<HttpTypes.VendorCustomerResponse>
 ) => {
   const { id } = req.params
-  const sellerId = getSellerId(req)
-
-  await validateSellerCustomer(req.scope, sellerId, id)
-
   const add = req.validatedBody.add ?? []
   const remove = req.validatedBody.remove ?? []
-
-  await validateSellerCustomerGroup(req.scope, sellerId, [...add, ...remove])
 
   await linkCustomerGroupsToCustomerWorkflow(req.scope).run({
     input: { id, add, remove },
