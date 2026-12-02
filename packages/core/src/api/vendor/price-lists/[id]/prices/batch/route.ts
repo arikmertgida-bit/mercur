@@ -10,13 +10,11 @@ import { BatchMethodRequest, MedusaContainer } from "@medusajs/framework/types"
 import { batchPriceListPricesWorkflow } from "@medusajs/core-flows"
 import { HttpTypes } from "@mercurjs/types"
 
-import { validateSellerPriceList } from "../../../helpers"
 import { vendorPriceListPriceFields } from "../../../query-config"
 import {
   VendorCreatePriceListPriceType,
   VendorUpdatePriceListPriceType,
 } from "../../../validators"
-import { getSellerId } from "../../../../../utils/seller-context"
 
 const listPrices = async (
   ids: string[],
@@ -42,9 +40,6 @@ export const POST = async (
   res: MedusaResponse<HttpTypes.VendorPriceListBatchResponse>
 ) => {
   const id = req.params.id
-  const sellerId = getSellerId(req)
-
-  await validateSellerPriceList(req.scope, sellerId, id)
 
   const {
     create = [],

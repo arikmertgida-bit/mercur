@@ -77,3 +77,52 @@ export const ensureSellerOwnsProduct = async (
     )
   }
 }
+
+const VariantProductRowSchema = z.object({
+  id: z.string(),
+  product_id: z.string().nullish(),
+})
+
+/**
+ * A variant belongs to the store of its product. An unknown variant and a
+ * variant of another store's product answer the same 404.
+ */
+export const ensureSellerOwnsVariants = async (
+  scope: MedusaContainer,
+  sellerId: string,
+  variantIds: string[]
+): Promise<void> => {
+  const ids = Array.from(new Set(variantIds))
+  if (!ids.length) {
+    return
+  }
+
+  const query = scope.resolve(ContainerRegistrationKeys.QUERY)
+
+  const { data } = await query.graph({
+    entity: "product_variant",
+    fields: ["id", "product_id"],
+    filters: { id: ids },
+  })
+
+  const productByVariant = new Map(
+    parseGraphRows(VariantProductRowSchema, data).map((row) => [
+      row.id,
+      row.product_id ?? null,
+    ])
+  )
+  const visibleProductIds = new Set(
+    await getSellerVisibleProductIds(scope, sellerId)
+  )
+  const foreignVariantId = ids.find((id) => {
+    const productId = productByVariant.get(id)
+    return !productId || !visibleProductIds.has(productId)
+  })
+
+  if (foreignVariantId) {
+    throw new MedusaError(
+      MedusaError.Types.NOT_FOUND,
+      `Variant with id ${foreignVariantId} was not found`
+    )
+  }
+}

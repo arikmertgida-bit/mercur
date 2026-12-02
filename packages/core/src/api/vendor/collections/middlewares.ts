@@ -1,4 +1,5 @@
 import { requirePermission } from "../../utils"
+import { requireSellerOwned } from "../../utils/require-seller-owned"
 import { MiddlewareRoute } from "@medusajs/framework/http"
 import {
   validateAndTransformBody,
@@ -44,6 +45,10 @@ export const vendorCollectionsMiddlewares: MiddlewareRoute[] = [
     middlewares: [
       requirePermission("product_collections", "edit"),
       validateAndTransformBody(createLinkBody()),
+      requireSellerOwned({
+        entity: "product",
+        from: ["body.add[]", "body.remove[]"],
+      }),
       validateAndTransformQuery(
         VendorGetCollectionParams,
         retrieveTransformQueryConfig

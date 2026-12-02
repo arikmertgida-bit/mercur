@@ -1,4 +1,5 @@
 import { requirePermission } from "../../utils"
+import { requireSellerOwned } from "../../utils/require-seller-owned"
 import {
   AuthenticatedMedusaRequest,
   maybeApplyLinkFilter,
@@ -128,6 +129,10 @@ export const vendorExchangesMiddlewares: MiddlewareRoute[] = [
       requirePermission("orders.returns", "edit"),
       validateAndTransformBody(VendorPostExchangesReturnRequestItemsReq),
       assertSellerOwnsExchangeInParam,
+      requireSellerOwned({
+        entity: "stock_location",
+        from: "body.location_id",
+      }),
     ],
   },
   {
@@ -153,6 +158,10 @@ export const vendorExchangesMiddlewares: MiddlewareRoute[] = [
       requirePermission("orders.returns", "edit"),
       validateAndTransformBody(VendorPostExchangesShippingReq),
       assertSellerOwnsExchangeInParam,
+      requireSellerOwned({
+        entity: "shipping_option",
+        from: "body.shipping_option_id",
+      }),
     ],
   },
   {
@@ -203,6 +212,10 @@ export const vendorExchangesMiddlewares: MiddlewareRoute[] = [
       requirePermission("orders.returns", "edit"),
       validateAndTransformBody(VendorPostExchangesShippingReq),
       assertSellerOwnsExchangeInParam,
+      requireSellerOwned({
+        entity: "shipping_option",
+        from: "body.shipping_option_id",
+      }),
     ],
   },
   {

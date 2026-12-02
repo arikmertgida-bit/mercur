@@ -8,12 +8,11 @@ import {
 } from "@medusajs/framework/http"
 import { HttpTypes } from "@mercurjs/types"
 
-import { fetchPriceList, validateSellerPriceList } from "../helpers"
+import { fetchPriceList } from "../helpers"
 import {
   VendorUpdatePriceListType,
   VendorGetPriceListParamsType,
 } from "../validators"
-import { getSellerId } from "../../../utils/seller-context"
 
 export const GET = async (
   req: AuthenticatedMedusaRequest<
@@ -22,10 +21,6 @@ export const GET = async (
   >,
   res: MedusaResponse<HttpTypes.VendorPriceListResponse>
 ) => {
-  const sellerId = getSellerId(req)
-
-  await validateSellerPriceList(req.scope, sellerId, req.params.id)
-
   const price_list = await fetchPriceList(
     req.params.id,
     req.scope,
@@ -40,9 +35,6 @@ export const POST = async (
   res: MedusaResponse<HttpTypes.VendorPriceListResponse>
 ) => {
   const id = req.params.id
-  const sellerId = getSellerId(req)
-
-  await validateSellerPriceList(req.scope, sellerId, id)
 
   const workflow = updatePriceListsWorkflow(req.scope)
 
@@ -60,9 +52,6 @@ export const DELETE = async (
   res: MedusaResponse<HttpTypes.VendorDeleteResponse>
 ) => {
   const id = req.params.id
-  const sellerId = getSellerId(req)
-
-  await validateSellerPriceList(req.scope, sellerId, id)
 
   const workflow = deletePriceListsWorkflow(req.scope)
 

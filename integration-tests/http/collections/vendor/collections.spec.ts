@@ -207,6 +207,48 @@ medusaIntegrationTestRunner({
                     expect(response.status).toEqual(200)
                     expect(response.data.collection).toBeDefined()
                 })
+
+                it("cannot add or remove another store's product", async () => {
+                    const other = await createSellerUser(appContainer, {
+                        autoApprove: true,
+                        email: "other-collection@test.com",
+                        name: "Other Store",
+                    })
+                    const [collection] = await productModuleService.createProductCollections([
+                        { title: "Shared Collection", handle: "shared-collection" },
+                    ])
+                    const [placed] = await productModuleService.createProductCollections([
+                        { title: "Placed Collection", handle: "placed-collection" },
+                    ])
+                    const foreignId = (
+                        await api.post(
+                            `/vendor/products`,
+                            {
+                                shipping_profile_id: await ensureVendorShippingProfile(api, other.headers),
+                                title: "Other Store Product",
+                            },
+                            other.headers
+                        )
+                    ).data.product.id
+                    await api.post(
+                        `/vendor/collections/${placed.id}/products`,
+                        { add: [foreignId] },
+                        other.headers
+                    )
+
+                    const responses = await Promise.all([
+                        api
+                            .post(`/vendor/collections/${collection.id}/products`, { add: [foreignId] }, sellerHeaders)
+                            .catch((e) => e.response),
+                        api
+                            .post(`/vendor/collections/${placed.id}/products`, { remove: [foreignId] }, sellerHeaders)
+                            .catch((e) => e.response),
+                    ])
+                    expect(responses.map((r) => r.status)).toEqual([404, 404])
+
+                    const product = await productModuleService.retrieveProduct(foreignId)
+                    expect(product.collection_id).toEqual(placed.id)
+                })
             })
         })
     },

@@ -1,4 +1,5 @@
 import { requirePermission } from "../../utils"
+import { requireSellerOwned } from "../../utils/require-seller-owned"
 import {
   AuthenticatedMedusaRequest,
   MedusaNextFunction,
@@ -231,6 +232,10 @@ export const vendorReservationsMiddlewares: MiddlewareRoute[] = [
       requirePermission("reservations", "edit"),
       validateAndTransformBody(VendorCreateReservation),
       assertCreateReservationOwnership,
+      requireSellerOwned({
+        entity: "stock_location",
+        from: "body.location_id",
+      }),
       validateAndTransformQuery(
         VendorGetReservationParams,
         vendorReservationQueryConfig.retrieve
@@ -244,6 +249,10 @@ export const vendorReservationsMiddlewares: MiddlewareRoute[] = [
       requirePermission("reservations", "edit"),
       validateAndTransformBody(VendorUpdateReservation),
       assertReservationOwnership,
+      requireSellerOwned({
+        entity: "stock_location",
+        from: "body.location_id",
+      }),
       validateAndTransformQuery(
         VendorGetReservationParams,
         vendorReservationQueryConfig.retrieve

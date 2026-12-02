@@ -1,4 +1,5 @@
 import { requirePermission } from "../../utils"
+import { requireSellerOwned } from "../../utils/require-seller-owned"
 import { MiddlewareRoute } from "@medusajs/framework/http"
 import {
   validateAndTransformBody,
@@ -16,12 +17,24 @@ import {
   VendorUpdateServiceZone,
 } from "./validators"
 
+const ownFulfillmentSet = requireSellerOwned({
+  entity: "fulfillment_set",
+  from: "params.id",
+})
+
+const zoneOfFulfillmentSet = requireSellerOwned({
+  entity: "fulfillment_set_service_zone",
+  from: "params.zone_id",
+  within: "params.id",
+})
+
 export const vendorFulfillmentSetsMiddlewares: MiddlewareRoute[] = [
   {
     method: ["DELETE"],
     matcher: "/vendor/fulfillment-sets/:id",
     middlewares: [
       requirePermission("fulfillment_sets", "manage"),
+      ownFulfillmentSet,
     ],
   },
   {
@@ -29,6 +42,7 @@ export const vendorFulfillmentSetsMiddlewares: MiddlewareRoute[] = [
     matcher: "/vendor/fulfillment-sets/:id/service-zones",
     middlewares: [
       requirePermission("fulfillment_sets", "edit"),
+      ownFulfillmentSet,
       validateAndTransformBody(VendorCreateServiceZone),
       validateAndTransformQuery(
         VendorFulfillmentSetParams,
@@ -41,6 +55,8 @@ export const vendorFulfillmentSetsMiddlewares: MiddlewareRoute[] = [
     matcher: "/vendor/fulfillment-sets/:id/service-zones/:zone_id",
     middlewares: [
       requirePermission("fulfillment_sets", "view"),
+      ownFulfillmentSet,
+      zoneOfFulfillmentSet,
       validateAndTransformQuery(
         VendorServiceZoneParams,
         vendorServiceZoneQueryConfig.retrieve
@@ -52,6 +68,8 @@ export const vendorFulfillmentSetsMiddlewares: MiddlewareRoute[] = [
     matcher: "/vendor/fulfillment-sets/:id/service-zones/:zone_id",
     middlewares: [
       requirePermission("fulfillment_sets", "edit"),
+      ownFulfillmentSet,
+      zoneOfFulfillmentSet,
       validateAndTransformBody(VendorUpdateServiceZone),
       validateAndTransformQuery(
         VendorFulfillmentSetParams,
@@ -64,6 +82,8 @@ export const vendorFulfillmentSetsMiddlewares: MiddlewareRoute[] = [
     matcher: "/vendor/fulfillment-sets/:id/service-zones/:zone_id",
     middlewares: [
       requirePermission("fulfillment_sets", "manage"),
+      ownFulfillmentSet,
+      zoneOfFulfillmentSet,
       validateAndTransformQuery(
         VendorFulfillmentSetParams,
         vendorFulfillmentSetQueryConfig.retrieve

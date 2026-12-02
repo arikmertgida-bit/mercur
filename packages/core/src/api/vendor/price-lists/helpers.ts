@@ -208,3 +208,38 @@ export const fetchPriceListPriceIdsForProduct = async (
     (price) => price.id
   )
 }
+
+/**
+ * Medusa updates and deletes price-list prices by their own id, without
+ * checking which list they belong to. Ids sent through a seller's list must
+ * therefore be that list's own prices: another list's price, or a product's
+ * regular price, answers 404.
+ */
+export const validatePriceListPrices = async (
+  scope: MedusaContainer,
+  priceListId: string,
+  priceIds: string[]
+): Promise<void> => {
+  const ids = Array.from(new Set(priceIds))
+  if (!ids.length) {
+    return
+  }
+
+  const query = scope.resolve(ContainerRegistrationKeys.QUERY)
+
+  const { data } = await query.graph({
+    entity: "price",
+    filters: { id: ids, price_list_id: priceListId },
+    fields: ["id"],
+  })
+
+  const own = new Set(parseGraphRows(PriceIdRowSchema, data).map((p) => p.id))
+  const foreign = ids.find((id) => !own.has(id))
+
+  if (foreign) {
+    throw new MedusaError(
+      MedusaError.Types.NOT_FOUND,
+      `Price with id: ${foreign} was not found`
+    )
+  }
+}

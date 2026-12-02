@@ -6,27 +6,21 @@ import {
   AuthenticatedMedusaRequest,
   MedusaResponse,
 } from "@medusajs/framework/http"
-import { IFulfillmentModuleService } from "@medusajs/framework/types"
 import {
   ContainerRegistrationKeys,
   MedusaError,
-  Modules,
 } from "@medusajs/framework/utils"
 import { HttpTypes } from "@mercurjs/types"
 
-import { refetchFulfillmentSet, validateSellerFulfillmentSet } from "../../../helpers"
+import { refetchFulfillmentSet } from "../../../helpers"
 import { VendorUpdateServiceZoneType } from "../../../validators"
-import { getSellerId } from "../../../../../utils/seller-context"
 
 export const GET = async (
   req: AuthenticatedMedusaRequest,
   res: MedusaResponse<HttpTypes.VendorServiceZoneResponse>
 ) => {
-  const { id, zone_id } = req.params
-  const sellerId = getSellerId(req)
+  const { zone_id } = req.params
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
-
-  await validateSellerFulfillmentSet(req.scope, sellerId, id)
 
   const {
     data: [service_zone],
@@ -51,24 +45,6 @@ export const POST = async (
   res: MedusaResponse<HttpTypes.VendorFulfillmentSetResponse>
 ) => {
   const { id, zone_id } = req.params
-  const sellerId = getSellerId(req)
-
-  await validateSellerFulfillmentSet(req.scope, sellerId, id)
-
-  const fulfillmentModuleService =
-    req.scope.resolve<IFulfillmentModuleService>(Modules.FULFILLMENT)
-
-  const fulfillmentSet = await fulfillmentModuleService.retrieveFulfillmentSet(
-    id,
-    { relations: ["service_zones"] }
-  )
-
-  if (!fulfillmentSet.service_zones.find((s) => s.id === zone_id)) {
-    throw new MedusaError(
-      MedusaError.Types.NOT_FOUND,
-      `Service zone with id: ${zone_id} not found on fulfillment set`
-    )
-  }
 
   await updateServiceZonesWorkflow(req.scope).run({
     input: {
@@ -90,25 +66,7 @@ export const DELETE = async (
   req: AuthenticatedMedusaRequest,
   res: MedusaResponse<HttpTypes.VendorServiceZoneDeleteResponse>
 ) => {
-  const { id, zone_id } = req.params
-  const sellerId = getSellerId(req)
-
-  await validateSellerFulfillmentSet(req.scope, sellerId, id)
-
-  const fulfillmentModuleService =
-    req.scope.resolve<IFulfillmentModuleService>(Modules.FULFILLMENT)
-
-  const fulfillmentSet = await fulfillmentModuleService.retrieveFulfillmentSet(
-    id,
-    { relations: ["service_zones"] }
-  )
-
-  if (!fulfillmentSet.service_zones.find((s) => s.id === zone_id)) {
-    throw new MedusaError(
-      MedusaError.Types.NOT_FOUND,
-      `Service zone with id: ${zone_id} not found on fulfillment set`
-    )
-  }
+  const { zone_id } = req.params
 
   await deleteServiceZonesWorkflow(req.scope).run({
     input: { ids: [zone_id] },

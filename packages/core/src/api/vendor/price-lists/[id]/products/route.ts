@@ -11,20 +11,15 @@ import {
   fetchPriceList,
   fetchPriceListPriceIdsForProduct,
   fetchPriceListProductGroups,
-  validateSellerPriceList,
 } from "../../helpers"
 import { VendorGetPriceListProductsParamsType } from "../../validators"
-import { getSellerId } from "../../../../utils/seller-context"
 
 export const GET = async (
   req: AuthenticatedMedusaRequest<never, VendorGetPriceListProductsParamsType>,
   res: MedusaResponse<VendorHttpTypes.VendorPriceListProductsListResponse>
 ) => {
   const id = req.params.id
-  const sellerId = getSellerId(req)
   const { q, order, offset = 0, limit = 10 } = req.validatedQuery
-
-  await validateSellerPriceList(req.scope, sellerId, id)
 
   const allGroups = await fetchPriceListProductGroups(id, req.scope)
 
@@ -60,10 +55,7 @@ export const POST = async (
   res: MedusaResponse<VendorHttpTypes.VendorPriceListResponse>
 ) => {
   const id = req.params.id
-  const sellerId = getSellerId(req)
   const { remove = [] } = req.validatedBody
-
-  await validateSellerPriceList(req.scope, sellerId, id)
 
   if (!remove.length) {
     throw new MedusaError(

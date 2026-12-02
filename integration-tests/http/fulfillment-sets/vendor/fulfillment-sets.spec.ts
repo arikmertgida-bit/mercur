@@ -385,6 +385,38 @@ medusaIntegrationTestRunner({
                     expect(response.status).toEqual(404)
                 })
 
+                it("does not read another store's zone through its own fulfillment set", async () => {
+                    const own = await createStockLocationWithFulfillmentSet(
+                        seller2Headers,
+                        "Own Zone Location",
+                        "Own Zone FS"
+                    )
+                    const other = await createStockLocationWithFulfillmentSet(
+                        seller1Headers,
+                        "Other Zone Location",
+                        "Other Zone FS"
+                    )
+                    const otherZone = (
+                        await api.post(
+                            `/vendor/fulfillment-sets/${other.fulfillmentSet.id}/service-zones`,
+                            { name: "Other Store Zone" },
+                            seller1Headers
+                        )
+                    ).data.fulfillment_set.service_zones.find(
+                        (z: { name: string }) => z.name === "Other Store Zone"
+                    )
+
+                    const response = await api
+                        .get(
+                            `/vendor/fulfillment-sets/${own.fulfillmentSet.id}/service-zones/${otherZone.id}`,
+                            seller2Headers
+                        )
+                        .catch((e) => e.response)
+
+                    expect(response.status).toEqual(404)
+                    expect(response.data.service_zone).toBeUndefined()
+                })
+
                 it("should return 404 for non-existent service zone", async () => {
                     const { fulfillmentSet } = await createStockLocationWithFulfillmentSet(
                         seller1Headers,

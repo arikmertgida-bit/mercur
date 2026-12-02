@@ -32,6 +32,24 @@ describe("vendor ownership errors", () => {
     expect(messages.size).toBe(SUPPORTED_VENDOR_LANGUAGES.length)
   })
 
+  it("answers another store's record like a missing one, in every panel language", () => {
+    // requireSellerOwned rethrows the route helpers' NOT_FOUND errors, whose
+    // English message names the entity and id.
+    const foreign = new MedusaError(
+      MedusaError.Types.NOT_FOUND,
+      "Variant with id variant_123 was not found"
+    )
+    const messages = new Set<string>()
+    for (const language of SUPPORTED_VENDOR_LANGUAGES) {
+      const translated = translateVendorError(foreign, language)
+      expect(translated.type).toBe(MedusaError.Types.NOT_FOUND)
+      expect(translated.message).not.toContain("variant_123")
+      messages.add(translated.message)
+    }
+    expect(messages.size).toBe(SUPPORTED_VENDOR_LANGUAGES.length)
+    expect(translateVendorError(foreign, "tr").message).toBe("İstenen kayıt bulunamadı.")
+  })
+
   it("uses the Turkish wording", () => {
     expect(
       translateVendorError(

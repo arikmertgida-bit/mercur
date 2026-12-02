@@ -5,17 +5,10 @@ import {
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { HttpTypes } from "@mercurjs/types"
 
-import { validateSellerPriceList } from "../../helpers"
-import { getSellerId } from "../../../../utils/seller-context"
-
 export const GET = async (
   req: AuthenticatedMedusaRequest,
   res: MedusaResponse<HttpTypes.VendorPriceListPricesResponse>
 ) => {
-  const sellerId = getSellerId(req)
-
-  await validateSellerPriceList(req.scope, sellerId, req.params.id)
-
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
   const { data: prices, metadata } = await query.graph({
     entity: "price",

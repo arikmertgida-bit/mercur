@@ -24,6 +24,7 @@ import {
   VendorUpdatePriceListPrice,
 } from "./validators"
 import { getSellerId } from "../../utils/seller-context"
+import { requireSellerOwned } from "../../utils/require-seller-owned"
 
 const applySellerPriceListLinkFilter = (
   req: AuthenticatedMedusaRequest,
@@ -57,6 +58,7 @@ export const vendorPriceListsMiddlewares: MiddlewareRoute[] = [
     matcher: "/vendor/price-lists/:id",
     middlewares: [
       requirePermission("price_lists", "view"),
+      requireSellerOwned({ entity: "price_list", from: "params.id" }),
       validateAndTransformQuery(
         VendorGetPriceListParams,
         QueryConfig.retrievePriceListQueryConfig
@@ -69,6 +71,10 @@ export const vendorPriceListsMiddlewares: MiddlewareRoute[] = [
     middlewares: [
       requirePermission("price_lists", "edit"),
       validateAndTransformBody(VendorCreatePriceList),
+      requireSellerOwned({
+        entity: "product_variant",
+        from: "body.prices[].variant_id",
+      }),
       validateAndTransformQuery(
         VendorGetPriceListParams,
         QueryConfig.retrievePriceListQueryConfig
@@ -80,6 +86,7 @@ export const vendorPriceListsMiddlewares: MiddlewareRoute[] = [
     matcher: "/vendor/price-lists/:id",
     middlewares: [
       requirePermission("price_lists", "edit"),
+      requireSellerOwned({ entity: "price_list", from: "params.id" }),
       validateAndTransformBody(VendorUpdatePriceList),
       validateAndTransformQuery(
         VendorGetPriceListParams,
@@ -92,6 +99,7 @@ export const vendorPriceListsMiddlewares: MiddlewareRoute[] = [
     matcher: "/vendor/price-lists/:id",
     middlewares: [
       requirePermission("price_lists", "manage"),
+      requireSellerOwned({ entity: "price_list", from: "params.id" }),
     ],
   },
   {
@@ -99,6 +107,7 @@ export const vendorPriceListsMiddlewares: MiddlewareRoute[] = [
     matcher: "/vendor/price-lists/:id/products",
     middlewares: [
       requirePermission("price_lists", "edit"),
+      requireSellerOwned({ entity: "price_list", from: "params.id" }),
       validateAndTransformBody(createLinkBody()),
       validateAndTransformQuery(
         VendorGetPriceListParams,
@@ -111,6 +120,7 @@ export const vendorPriceListsMiddlewares: MiddlewareRoute[] = [
     matcher: "/vendor/price-lists/:id/products",
     middlewares: [
       requirePermission("price_lists", "view"),
+      requireSellerOwned({ entity: "price_list", from: "params.id" }),
       validateAndTransformQuery(
         VendorGetPriceListProductsParams,
         QueryConfig.listPriceListProductsQueryConfig
@@ -122,6 +132,7 @@ export const vendorPriceListsMiddlewares: MiddlewareRoute[] = [
     matcher: "/vendor/price-lists/:id/prices",
     middlewares: [
       requirePermission("price_lists", "view"),
+      requireSellerOwned({ entity: "price_list", from: "params.id" }),
       validateAndTransformQuery(
         VendorGetPriceListPricesParams,
         QueryConfig.listPriceListPriceQueryConfig
@@ -133,9 +144,19 @@ export const vendorPriceListsMiddlewares: MiddlewareRoute[] = [
     matcher: "/vendor/price-lists/:id/prices/batch",
     middlewares: [
       requirePermission("price_lists", "edit"),
+      requireSellerOwned({ entity: "price_list", from: "params.id" }),
       validateAndTransformBody(
         createBatchBody(VendorCreatePriceListPrice, VendorUpdatePriceListPrice)
       ),
+      requireSellerOwned({
+        entity: "product_variant",
+        from: ["body.create[].variant_id", "body.update[].variant_id"],
+      }),
+      requireSellerOwned({
+        entity: "price_list_price",
+        from: ["body.update[].id", "body.delete[]"],
+        within: "params.id",
+      }),
       validateAndTransformQuery(
         VendorGetPriceListParams,
         QueryConfig.listPriceListPriceQueryConfig

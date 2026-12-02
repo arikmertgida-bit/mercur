@@ -1,7 +1,9 @@
 import { MedusaContainer } from "@medusajs/framework"
+import { IFulfillmentModuleService } from "@medusajs/framework/types"
 import {
   ContainerRegistrationKeys,
   MedusaError,
+  Modules,
 } from "@medusajs/framework/utils"
 
 export const validateSellerFulfillmentSet = async (
@@ -63,4 +65,30 @@ export const refetchFulfillmentSet = async (
   })
 
   return fulfillmentSet
+}
+
+/**
+ * A service zone addressed through a fulfillment set must be one of that
+ * set's own zones; the set's ownership is checked separately.
+ */
+export const validateFulfillmentSetServiceZone = async (
+  scope: MedusaContainer,
+  fulfillmentSetId: string,
+  serviceZoneId: string
+): Promise<void> => {
+  const fulfillmentModuleService = scope.resolve<IFulfillmentModuleService>(
+    Modules.FULFILLMENT
+  )
+
+  const fulfillmentSet = await fulfillmentModuleService.retrieveFulfillmentSet(
+    fulfillmentSetId,
+    { relations: ["service_zones"] }
+  )
+
+  if (!fulfillmentSet.service_zones.some((zone) => zone.id === serviceZoneId)) {
+    throw new MedusaError(
+      MedusaError.Types.NOT_FOUND,
+      `Service zone with id: ${serviceZoneId} not found on fulfillment set`
+    )
+  }
 }

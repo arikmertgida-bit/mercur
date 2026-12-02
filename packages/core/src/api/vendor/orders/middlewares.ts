@@ -1,4 +1,5 @@
 import { requirePermission } from "../../utils"
+import { requireSellerOwned } from "../../utils/require-seller-owned"
 import {
   AuthenticatedMedusaRequest,
   maybeApplyLinkFilter,
@@ -114,6 +115,10 @@ export const vendorOrdersMiddlewares: MiddlewareRoute[] = [
     middlewares: [
       requirePermission("orders", "edit"),
       validateAndTransformBody(VendorCreateFulfillment),
+      requireSellerOwned({
+        entity: "stock_location",
+        from: "body.location_id",
+      }),
     ],
   },
   {
