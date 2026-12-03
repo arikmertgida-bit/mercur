@@ -185,7 +185,7 @@ export const AddCampaignPromotionFields = ({
       )}
 
       {watchCampaignChoice === "new" && (
-        <CreateCampaignFormFields form={form} fieldScope="campaign." />
+        <CreateCampaignFormFields syncPromotionCurrency />
       )}
 
       <CampaignDetails campaign={selectedCampaign} />

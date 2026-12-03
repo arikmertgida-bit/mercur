@@ -2,23 +2,12 @@ import { UIMatch } from "react-router-dom";
 
 import { useCommissionRule } from "../../../hooks/api/commissions";
 
-type CommissionRuleBreadcrumbProps = UIMatch<{
-  commission_rate?: { name?: string };
-}>;
-
-export const CommissionRuleBreadcrumb = (
-  props: CommissionRuleBreadcrumbProps
-) => {
+export const CommissionRuleBreadcrumb = (props: UIMatch) => {
   const { id } = props.params || {};
 
-  const { commission_rate } = useCommissionRule(
-    id ?? "",
-    undefined,
-    {
-      initialData: props.data,
-      enabled: Boolean(id),
-    }
-  );
+  const { commission_rate } = useCommissionRule(id ?? "", undefined, {
+    enabled: Boolean(id),
+  });
 
   if (!commission_rate) {
     return null;

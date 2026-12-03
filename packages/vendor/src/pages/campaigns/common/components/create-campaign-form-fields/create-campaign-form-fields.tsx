@@ -361,7 +361,7 @@ export const CreateCampaignFormFields = ({
                   {isTypeSpend ? (
                     <LocaleCurrencyInput
                       min={0}
-                      onValueChange={(amount) => onChange(amount ?? "")}
+                      onValueChange={onChange}
                       code={currencyValue ?? ""}
                       symbol={
                         currencyValue ? getCurrencySymbol(currencyValue) : ""

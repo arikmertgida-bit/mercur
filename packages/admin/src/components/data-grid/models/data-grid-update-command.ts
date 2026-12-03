@@ -1,12 +1,16 @@
+import type { JsonValue } from "@mercurjs/types"
+
 import { Command } from "../../../hooks/use-command-history"
 
-export type DataGridUpdateCommandArgs<T> = {
+export type DataGridUpdateCommandArgs<T extends JsonValue = JsonValue> = {
   prev: T
   next: T
   setter: (value: T) => void
 }
 
-export class DataGridUpdateCommand<T> implements Command {
+export class DataGridUpdateCommand<T extends JsonValue = JsonValue>
+  implements Command
+{
   private _prev: T
   private _next: T
 

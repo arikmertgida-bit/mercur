@@ -1,5 +1,10 @@
-import { HttpTypes } from "@medusajs/types"
+import type { InferClientInput } from "@mercurjs/client"
+import type { sdk } from "../../../lib/client"
 import { useQueryParams } from "../../use-query-params"
+
+type FulfillmentProviderListQuery = InferClientInput<
+  typeof sdk.admin.fulfillmentProviders.query
+>
 
 type UseFulfillmentProviderTableQueryProps = {
   prefix?: string
@@ -17,7 +22,7 @@ export const useFulfillmentProvidersTableQuery = ({
 
   const { offset, q, stock_location_id } = queryObject
 
-  const searchParams: HttpTypes.AdminFulfillmentProviderListParams = {
+  const searchParams: FulfillmentProviderListQuery = {
     limit: pageSize,
     offset: offset ? Number(offset) : 0,
     stock_location_id,

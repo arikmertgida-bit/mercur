@@ -35,6 +35,7 @@ import { ProductCreateDetailsForm } from "../product-create-details-form";
 import { ProductCreateOrganizeForm } from "../product-create-organize-form";
 import { ProductCreateVariantsForm } from "../product-create-variants-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import { DeepPartial } from "react-hook-form";
 
 const SAVE_DRAFT_BUTTON = "save-draft-button";
@@ -105,6 +106,19 @@ const showFormErrors = (
     ),
   });
 };
+
+type UploadedMedia = {
+  id: string;
+  url: string;
+  isThumbnail: boolean;
+  file: null;
+};
+
+const toUploadedMedia = (
+  files: HttpTypes.AdminFile[],
+  isThumbnail: boolean,
+): UploadedMedia[] =>
+  files.map((file) => ({ id: file.id, url: file.url, isThumbnail, file: null }));
 
 type ProductCreateFormProps = {
   children?: ReactNode;
@@ -188,7 +202,13 @@ export const ProductCreateForm = ({
       ...getProductCreateFormDefaults(),
       ...extraDefaults,
     },
-    resolver: zodResolver(schema ?? ProductCreateSchema),
+    // The fields hold already parsed values (the grid writes numbers and "").
+    resolver: zodResolver(
+      z.preprocess(
+        (values: ProductCreateSchemaType) => values,
+        schema ?? ProductCreateSchema,
+      ),
+    ),
   });
 
   const { mutateAsync, isPending } = useCreateProduct();
@@ -238,27 +258,27 @@ export const ProductCreateForm = ({
     const media = values.media || [];
     const payload = { ...values, media: undefined };
 
-    let uploadedMedia: (HttpTypes.AdminFile & { isThumbnail: boolean })[] = [];
+    let uploadedMedia: UploadedMedia[] = [];
     try {
       if (media.length) {
-        const thumbnailReq = media.find((m) => m.isThumbnail);
-        const otherMediaReq = media.filter((m) => !m.isThumbnail);
+        const thumbnailFile = media.find((m) => m.isThumbnail)?.file;
+        const otherFiles = media
+          .filter((m) => !m.isThumbnail)
+          .flatMap((m) => (m.file ? [m.file] : []));
 
-        const fileReqs = [];
-        if (thumbnailReq) {
+        const fileReqs: Promise<UploadedMedia[]>[] = [];
+        if (thumbnailFile) {
           fileReqs.push(
             sdk.admin.uploads
-              .mutate({ files: [thumbnailReq.file] })
-              .then((r) => r.files.map((f) => ({ ...f, isThumbnail: true }))),
+              .mutate({ files: [thumbnailFile] })
+              .then((r) => toUploadedMedia(r.files, true)),
           );
         }
-        if (otherMediaReq?.length) {
+        if (otherFiles.length) {
           fileReqs.push(
             sdk.admin.uploads
-              .mutate({
-                files: otherMediaReq.map((m) => m.file),
-              })
-              .then((r) => r.files.map((f) => ({ ...f, isThumbnail: false }))),
+              .mutate({ files: otherFiles })
+              .then((r) => toUploadedMedia(r.files, false)),
           );
         }
 

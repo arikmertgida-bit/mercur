@@ -168,11 +168,11 @@ export const getIsActiveProps = (isEnabled: boolean, t: TFunction) =>
 /** Form `fixed_values` map → the API `values[]` payload (one per currency). */
 export const buildValuesPayload = (
   currencies: string[],
-  fixedValues: Record<string, number> = {}
+  fixedValues: Record<string, number | undefined> = {}
 ): { currency_code: string; amount: number }[] =>
   currencies.map((code) => ({
     currency_code: code,
-    amount: Number(fixedValues[code] ?? 0),
+    amount: fixedValues[code] ?? 0,
   }));
 
 /** A rate's `values[]` → the form `fixed_values` map (for edit defaults). */

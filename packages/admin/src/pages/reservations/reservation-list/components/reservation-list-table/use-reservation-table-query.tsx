@@ -2,8 +2,9 @@ import {
   DateComparisonFilterSchema,
   parseJsonQueryParam,
 } from "@mercurjs/dashboard-shared"
-import { HttpTypes } from "@medusajs/types"
+import { InferClientInput } from "@mercurjs/client"
 import { useQueryParams } from "../../../../../hooks/use-query-params"
+import { sdk } from "../../../../../lib/client"
 
 export const useReservationTableQuery = ({
   pageSize = 20,
@@ -29,7 +30,7 @@ export const useReservationTableQuery = ({
 
   const { location_id, created_at, updated_at, order, offset, ...rest } = raw
 
-  const searchParams: HttpTypes.AdminGetReservationsParams = {
+  const searchParams: InferClientInput<typeof sdk.admin.reservations.query> = {
     limit: pageSize,
     offset: offset ? parseInt(offset) : undefined,
     location_id: location_id,

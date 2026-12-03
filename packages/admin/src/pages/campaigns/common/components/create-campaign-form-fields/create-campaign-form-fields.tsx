@@ -9,7 +9,7 @@ import {
   Textarea,
 } from "@medusajs/ui"
 import { useEffect } from "react"
-import { useWatch } from "react-hook-form"
+import { useFormContext, useWatch } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 
 import { Form } from "../../../../../components/common/form"
@@ -22,21 +22,38 @@ import {
 import { Combobox } from "../../../../../components/inputs/combobox"
 import { LocaleCurrencyInput } from "../../../../../components/inputs/locale-currency-input"
 import { getLocalizedCurrencyName } from "../../../../../lib/format-currency-name"
+import { CampaignFieldsFormValues } from "../../schema"
 
-export const CreateCampaignFormFields = ({ form, fieldScope = "" }) => {
+type CreateCampaignFormFieldsProps = {
+  /**
+   * Set when the campaign is created from the promotion flow: the budget
+   * currency then follows the promotion’s currency instead of being picked.
+   */
+  syncPromotionCurrency?: boolean
+}
+
+/**
+ * Renders inside the host form’s RHF provider; the host keeps the campaign
+ * under `campaign` (see `CampaignFieldsFormValues`).
+ */
+export const CreateCampaignFormFields = ({
+  syncPromotionCurrency = false,
+}: CreateCampaignFormFieldsProps) => {
+  const form = useFormContext<CampaignFieldsFormValues>()
+  const { setValue } = form
   const { t } = useTranslation()
   const { store } = useStore()
   const direction = useDocumentDirection()
   const watchValueType = useWatch({
     control: form.control,
-    name: `${fieldScope}budget.type`,
+    name: `campaign.budget.type`,
   })
 
   const isTypeSpend = watchValueType === "spend"
 
   const currencyValue = useWatch({
     control: form.control,
-    name: `${fieldScope}budget.currency_code`,
+    name: `campaign.budget.currency_code`,
   })
 
   const promotionCurrencyValue = useWatch({
@@ -47,19 +64,14 @@ export const CreateCampaignFormFields = ({ form, fieldScope = "" }) => {
   const currency = currencyValue || promotionCurrencyValue
 
   useEffect(() => {
-    form.setValue(`${fieldScope}budget.limit`, null)
+    setValue(`campaign.budget.limit`, null)
 
     if (isTypeSpend) {
-      form.setValue(`campaign.budget.currency_code`, promotionCurrencyValue)
+      setValue(`campaign.budget.currency_code`, promotionCurrencyValue)
     } else {
-      form.setValue(`campaign.budget.currency_code`, null)
+      setValue(`campaign.budget.currency_code`, null)
     }
-  }, [
-	promotionCurrencyValue,
-	isTypeSpend,
-	fieldScope,
-	form
-])
+  }, [promotionCurrencyValue, isTypeSpend, setValue])
 
   if (promotionCurrencyValue) {
     const formCampaignBudget = form.getValues().campaign?.budget
@@ -87,7 +99,7 @@ export const CreateCampaignFormFields = ({ form, fieldScope = "" }) => {
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Form.Field
             control={form.control}
-            name={`${fieldScope}name`}
+            name={`campaign.name`}
             render={({ field }) => {
               return (
                 <Form.Item data-testid="campaign-create-form-fields-name-item">
@@ -105,7 +117,7 @@ export const CreateCampaignFormFields = ({ form, fieldScope = "" }) => {
 
           <Form.Field
             control={form.control}
-            name={`${fieldScope}campaign_identifier`}
+            name={`campaign.campaign_identifier`}
             render={({ field }) => {
               return (
                 <Form.Item data-testid="campaign-create-form-fields-identifier-item">
@@ -129,7 +141,7 @@ export const CreateCampaignFormFields = ({ form, fieldScope = "" }) => {
 
         <Form.Field
           control={form.control}
-          name={`${fieldScope}description`}
+          name={`campaign.description`}
           render={({ field }) => {
             return (
               <Form.Item data-testid="campaign-create-form-fields-description-item">
@@ -149,7 +161,7 @@ export const CreateCampaignFormFields = ({ form, fieldScope = "" }) => {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Form.Field
           control={form.control}
-          name={`${fieldScope}starts_at`}
+          name={`campaign.starts_at`}
           render={({ field }) => {
             return (
               <Form.Item data-testid="campaign-create-form-fields-starts-at-item">
@@ -174,7 +186,7 @@ export const CreateCampaignFormFields = ({ form, fieldScope = "" }) => {
 
         <Form.Field
           control={form.control}
-          name={`${fieldScope}ends_at`}
+          name={`campaign.ends_at`}
           render={({ field }) => {
             return (
               <Form.Item data-testid="campaign-create-form-fields-ends-at-item">
@@ -209,13 +221,13 @@ export const CreateCampaignFormFields = ({ form, fieldScope = "" }) => {
 
       <Form.Field
         control={form.control}
-        name={`${fieldScope}budget.type`}
+        name={`campaign.budget.type`}
         render={({ field }) => {
           return (
             <Form.Item data-testid="campaign-create-form-fields-budget-type-item">
               <Form.Label
                 tooltip={
-                  fieldScope?.length && !currency
+                  syncPromotionCurrency && !currency
                     ? t("promotions.tooltips.campaignType")
                     : undefined
                 }
@@ -245,7 +257,7 @@ export const CreateCampaignFormFields = ({ form, fieldScope = "" }) => {
                     value={"spend"}
                     label={t("campaigns.budget.type.spend.title")}
                     description={t("campaigns.budget.type.spend.description")}
-                    disabled={fieldScope?.length ? !currency : false}
+                    disabled={syncPromotionCurrency ? !currency : false}
                     data-testid="campaign-create-form-fields-budget-type-option-spend"
                   />
                 </RadioGroup>
@@ -260,13 +272,13 @@ export const CreateCampaignFormFields = ({ form, fieldScope = "" }) => {
         {isTypeSpend && (
           <Form.Field
             control={form.control}
-            name={`${fieldScope}budget.currency_code`}
+            name={`campaign.budget.currency_code`}
             render={({ field: { onChange, ref, ...field } }) => {
               return (
                 <Form.Item data-testid="campaign-create-form-fields-budget-currency-item">
                   <Form.Label
                     tooltip={
-                      fieldScope?.length && !currency
+                      syncPromotionCurrency && !currency
                         ? t("promotions.campaign_currency.tooltip")
                         : undefined
                     }
@@ -278,8 +290,9 @@ export const CreateCampaignFormFields = ({ form, fieldScope = "" }) => {
                     <Select
                       dir={direction}
                       {...field}
+                      value={field.value ?? ""}
                       onValueChange={onChange}
-                      disabled={!!fieldScope.length}
+                      disabled={syncPromotionCurrency}
                       data-testid="campaign-create-form-fields-budget-currency-select"
                     >
                       <Select.Trigger ref={ref} data-testid="campaign-create-form-fields-budget-currency-select-trigger">
@@ -317,7 +330,7 @@ export const CreateCampaignFormFields = ({ form, fieldScope = "" }) => {
 
         <Form.Field
           control={form.control}
-          name={`${fieldScope}budget.limit`}
+          name={`campaign.budget.limit`}
           render={({ field: { onChange, value, ...field } }) => {
             return (
               <Form.Item className="basis-1/2" data-testid="campaign-create-form-fields-budget-limit-item">
@@ -337,13 +350,13 @@ export const CreateCampaignFormFields = ({ form, fieldScope = "" }) => {
                   {isTypeSpend ? (
                     <LocaleCurrencyInput
                       min={0}
-                      onValueChange={(amount) => onChange(amount ?? "")}
-                      code={currencyValue}
+                      onValueChange={onChange}
+                      code={currencyValue ?? ""}
                       symbol={
                         currencyValue ? getCurrencySymbol(currencyValue) : ""
                       }
                       {...field}
-                      value={value}
+                      value={value ?? undefined}
                       disabled={!currency && isTypeSpend}
                       data-testid="campaign-create-form-fields-budget-limit-currency-input"
                     />
@@ -353,7 +366,7 @@ export const CreateCampaignFormFields = ({ form, fieldScope = "" }) => {
                       key="usage"
                       {...field}
                       min={0}
-                      value={value}
+                      value={value ?? ""}
                       onChange={(e) => {
                         onChange(
                           e.target.value === ""
@@ -374,7 +387,7 @@ export const CreateCampaignFormFields = ({ form, fieldScope = "" }) => {
         {!isTypeSpend && (
           <Form.Field
             control={form.control}
-            name={`${fieldScope}budget.attribute`}
+            name={`campaign.budget.attribute`}
             render={({ field }) => {
               return (
                 <Form.Item className="basis-1/2" data-testid="campaign-create-form-fields-budget-attribute-item">
@@ -392,6 +405,7 @@ export const CreateCampaignFormFields = ({ form, fieldScope = "" }) => {
                     <Combobox
                       key="attribute"
                       {...field}
+                      value={field.value ?? ""}
                       onChange={(e) => {
                         if (typeof e === "undefined") {
                           field.onChange(null)

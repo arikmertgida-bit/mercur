@@ -374,7 +374,7 @@ export type Routes = {
         regions: typeof import("@medusajs/medusa/api/admin/regions/route") & {
             $id: typeof import("@medusajs/medusa/api/admin/regions/[id]/route");
         };
-        reservations: typeof import("@medusajs/medusa/api/admin/reservations/route") & {
+        reservations: typeof import("../src/api/admin/reservations/route") & {
             $id: typeof import("@medusajs/medusa/api/admin/reservations/[id]/route");
         };
         returnReasons: typeof import("@medusajs/medusa/api/admin/return-reasons/route") & {

@@ -18,28 +18,6 @@ import { ordersQueryKeys } from "./orders";
 const PAYMENT_QUERY_KEY = "payment" as const;
 export const paymentQueryKeys = queryKeysFactory(PAYMENT_QUERY_KEY);
 
-const PAYMENT_PROVIDERS_QUERY_KEY = "payment_providers" as const;
-export const paymentProvidersQueryKeys = queryKeysFactory(
-  PAYMENT_PROVIDERS_QUERY_KEY
-);
-
-export const usePaymentProviders = (
-  query?: InferClientInput<typeof sdk.vendor.payments.paymentProviders.query>,
-  options?: Omit<
-    UseQueryOptions<HttpTypes.AdminPaymentProviderListResponse, ClientError, HttpTypes.AdminPaymentProviderListResponse>,
-    "queryKey" | "queryFn"
-  >
-) => {
-  const { data, ...rest } = useQuery({
-    queryFn: async () =>
-      sdk.vendor.payments.paymentProviders.query({ ...query }),
-    queryKey: paymentProvidersQueryKeys.list(query),
-    ...options,
-  });
-
-  return { ...data, ...rest };
-};
-
 export const usePayment = (
   id: string,
   query?: Omit<InferClientInput<typeof sdk.vendor.payments.$id.query>, "$id">,

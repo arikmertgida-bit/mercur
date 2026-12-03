@@ -4,8 +4,8 @@ import { useTranslation } from "react-i18next"
 
 import {
   createDataTableColumnHelper,
-  DataTableColumnDef,
   Tooltip,
+  useDataTable,
 } from "@medusajs/ui"
 import { DataTableStatusCell } from "../../components/data-table-status-cell/data-table-status-cell"
 import { useDataTableDateColumns } from "../general/use-data-table-date-columns"
@@ -13,7 +13,9 @@ import { useDataTableDateColumns } from "../general/use-data-table-date-columns"
 const columnHelper = createDataTableColumnHelper<HttpTypes.AdminSalesChannel>()
 
 export const useSalesChannelTableColumns =
-  (): DataTableColumnDef<HttpTypes.AdminSalesChannel>[] => {
+  (): Parameters<
+    typeof useDataTable<HttpTypes.AdminSalesChannel>
+  >[0]["columns"] => {
   const { t } = useTranslation()
   const dateColumns = useDataTableDateColumns<HttpTypes.AdminSalesChannel>()
 

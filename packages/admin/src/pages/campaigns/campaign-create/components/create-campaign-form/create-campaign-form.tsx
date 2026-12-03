@@ -1,6 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Button, toast } from "@medusajs/ui"
-import i18n from "i18next"
 import { useForm } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 import * as zod from "zod"
@@ -14,46 +13,26 @@ import { VisuallyHidden } from "../../../../../components/utilities/visually-hid
 import { useCreateCampaign } from "../../../../../hooks/api/campaigns"
 import { CreateCampaignFormFields } from "../../../common/components/create-campaign-form-fields"
 import { DEFAULT_CAMPAIGN_VALUES } from "../../../common/constants"
+import { CreateCampaignSchema } from "../../../common/schema"
 
-export const CreateCampaignSchema = zod
-  .object({
-    name: zod
-      .string()
-      .min(1, { error: () => i18n.t("campaigns.validation.nameRequired") }),
-    description: zod.string().optional(),
-    campaign_identifier: zod
-      .string()
-      .min(1, { error: () => i18n.t("campaigns.validation.identifierRequired") }),
-    starts_at: zod.date().nullable(),
-    ends_at: zod.date().nullable(),
-    budget: zod.object({
-      attribute: zod.string().nullish(),
-      limit: zod.number().min(0).nullish(),
-      type: zod.enum(["spend", "usage", "use_by_attribute"]),
-      currency_code: zod.string().nullish(),
-    }),
-  })
-  .superRefine((data, ctx) => {
-    if (data.budget.type === "spend" && !data.budget.currency_code) {
-      ctx.addIssue({
-        code: zod.ZodIssueCode.custom,
-        message: i18n.t("campaigns.validation.currencyRequired"),
-        path: ["budget", "currency_code"],
-      })
-    }
-  })
+// Kept here for the promotion-create schema, which imports it from this module.
+export { CreateCampaignSchema }
+
+// The campaign sits under `campaign`, the shape CreateCampaignFormFields
+// shares with the promotion flow.
+const CreateCampaignFormSchema = zod.object({ campaign: CreateCampaignSchema })
 
 export const CreateCampaignForm = () => {
   const { t } = useTranslation()
   const { handleSuccess } = useRouteModal()
   const { mutateAsync, isPending } = useCreateCampaign()
 
-  const form = useForm<zod.infer<typeof CreateCampaignSchema>>({
-    defaultValues: DEFAULT_CAMPAIGN_VALUES,
-    resolver: zodResolver(CreateCampaignSchema),
+  const form = useForm({
+    defaultValues: { campaign: DEFAULT_CAMPAIGN_VALUES },
+    resolver: zodResolver(CreateCampaignFormSchema),
   })
 
-  const handleSubmit = form.handleSubmit(async (data) => {
+  const handleSubmit = form.handleSubmit(async ({ campaign: data }) => {
     const attribute = data.budget.attribute || null
 
     const type = attribute ? "use_by_attribute" : data.budget.type
@@ -99,7 +78,7 @@ export const CreateCampaignForm = () => {
           </RouteFocusModal.Description>
         </RouteFocusModal.Header>
         <RouteFocusModal.Body className="flex size-full flex-col items-center overflow-auto py-16" data-testid="campaign-create-form-body">
-          <CreateCampaignFormFields form={form} />
+          <CreateCampaignFormFields />
         </RouteFocusModal.Body>
         <RouteFocusModal.Footer data-testid="campaign-create-form-footer">
           <div className="flex items-center justify-end gap-x-2">

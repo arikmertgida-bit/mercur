@@ -1,13 +1,17 @@
 import i18n from "i18next";
 import * as zod from "zod";
 
-export const optionalAmount = zod.preprocess((val) => {
-  if (val === "" || val === null || val === undefined) {
-    return undefined;
-  }
-  const parsed = typeof val === "number" ? val : Number(val);
-  return Number.isNaN(parsed) ? undefined : parsed;
-}, zod.number().optional());
+/**
+ * An amount the value inputs report: a number, or null/undefined/NaN when the
+ * field is empty. The form holds the input; the schema output is a number or
+ * undefined (empty), which addCommissionValueIssues then reports.
+ */
+export const optionalAmount = zod
+  .union([zod.number(), zod.nan()])
+  .nullish()
+  .transform((val): number | undefined =>
+    val === null || val === undefined || Number.isNaN(val) ? undefined : val
+  );
 
 type CommissionValueInput = {
   type: "percentage" | "fixed";

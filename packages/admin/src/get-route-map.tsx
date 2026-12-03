@@ -1845,7 +1845,9 @@ export function getRouteMap({
                         Component: Outlet,
                         loader: withPermission(loader, "product_attributes:view"),
                         handle: {
-                          breadcrumb: (match: UIMatch) => (
+                          breadcrumb: (
+                            match: UIMatch<MercurHttpTypes.AdminProductAttributeResponse | undefined>,
+                          ) => (
                             <Breadcrumb {...match} />
                           ),
                         },

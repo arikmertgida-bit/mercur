@@ -3,6 +3,7 @@ import { toast } from "@medusajs/ui";
 import { useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import { z } from "zod";
 
 import { TabbedForm } from "../../../../../components/tabbed-form";
 import { useRouteModal } from "../../../../../components/modals";
@@ -22,7 +23,14 @@ export const CreateCommissionRuleForm = () => {
   const { currencies } = useStoreCurrencies();
 
   const resolver = useMemo(
-    () => zodResolver(createCommissionRuleSchema(currencies)),
+    () =>
+    // The value inputs already hold parsed numbers (or null when emptied).
+      zodResolver(
+        z.preprocess(
+          (values: CreateCommissionRuleSchemaType) => values,
+          createCommissionRuleSchema(currencies)
+        )
+      ),
     [currencies]
   );
 
@@ -58,7 +66,7 @@ export const CreateCommissionRuleForm = () => {
         name: values.title,
         code: values.code,
         type: values.commissionType,
-        value: isFixed ? 0 : values.value,
+        value: isFixed ? 0 : (values.value ?? 0),
         ...(isFixed
           ? { values: buildValuesPayload(currencies, values.fixed_values) }
           : {}),

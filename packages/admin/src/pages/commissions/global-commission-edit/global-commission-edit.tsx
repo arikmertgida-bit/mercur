@@ -57,7 +57,14 @@ const EditGlobalCommissionForm = ({ rate }: { rate: CommissionRate }) => {
   ];
 
   const resolver = useMemo(
-    () => zodResolver(createEditGlobalCommissionSchema(currencies)),
+    () =>
+    // The value inputs already hold parsed numbers (or null when emptied).
+      zodResolver(
+        zod.preprocess(
+          (values: EditGlobalCommissionSchemaType) => values,
+          createEditGlobalCommissionSchema(currencies)
+        )
+      ),
     [currencies]
   );
 
