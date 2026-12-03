@@ -15,6 +15,8 @@ export const AdminGetCommissionRateParams = createSelectParams()
 export type AdminGetCommissionRatesParamsType = z.infer<
   typeof AdminGetCommissionRatesParams
 >
+/** The list query as clients send it. */
+export type AdminGetCommissionRatesParamsInput = Partial<AdminGetCommissionRatesParamsType>
 export const AdminGetCommissionRatesParams = createFindParams({
   offset: 0,
   limit: 50,

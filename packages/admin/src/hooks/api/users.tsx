@@ -102,24 +102,6 @@ export const useUsers = (
   return { ...data, ...rest }
 }
 
-export const useCreateUser = (
-  options?: UseMutationOptions<
-    InferClientOutput<typeof sdk.admin.users.mutate>,
-    ClientError,
-    InferClientInput<typeof sdk.admin.users.mutate>
-  >
-) => {
-  return useMutation({
-    ...options,
-    mutationFn: (payload) => sdk.admin.users.mutate(payload),
-    onSuccess: (data, variables, context) => {
-      queryClient.invalidateQueries({ queryKey: usersQueryKeys.lists() })
-
-      options?.onSuccess?.(data, variables, context)
-    },
-  })
-}
-
 export const useUpdateMe = (
   options?: UseMutationOptions<
     InferClientOutput<typeof sdk.admin.users.me.mutate>,

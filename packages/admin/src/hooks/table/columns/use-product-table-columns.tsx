@@ -1,3 +1,4 @@
+import type { AdminProductListItem } from "../../api/products"
 import { createColumnHelper } from "@tanstack/react-table"
 import { useMemo } from "react"
 
@@ -21,9 +22,8 @@ import {
   VariantCell,
   VariantHeader,
 } from "../../../components/table/table-cells/product/variant-cell"
-import { ProductDTO } from "@mercurjs/types"
 
-const columnHelper = createColumnHelper<ProductDTO>()
+const columnHelper = createColumnHelper<AdminProductListItem>()
 
 export const useProductTableColumns = () => {
   return useMemo(

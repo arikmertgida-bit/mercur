@@ -251,7 +251,6 @@ export type Routes = {
         productCategories: typeof import("../src/api/admin/product-categories/route") & {
             $id: typeof import("../src/api/admin/product-categories/[id]/route") & {
                 products: typeof import("../src/api/admin/product-categories/[id]/products/route");
-                sellers: typeof import("../src/api/admin/product-categories/[id]/sellers/route");
             };
         };
         productChanges: {

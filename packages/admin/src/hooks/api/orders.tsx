@@ -5,7 +5,6 @@ import {
 } from "@mercurjs/client";
 import {
   AdminOrderResponse,
-  CreateOrderCreditLineDTO,
   HttpTypes,
 } from "@medusajs/types";
 import {
@@ -279,9 +278,9 @@ export const useCancelOrderTransfer = (
 export const useCreateOrderCreditLine = (
   orderId: string,
   options?: UseMutationOptions<
-    HttpTypes.AdminOrderResponse,
+    InferClientOutput<typeof sdk.admin.orders.$id.creditLines.mutate>,
     ClientError,
-    Omit<CreateOrderCreditLineDTO, "order_id">
+    Omit<InferClientInput<typeof sdk.admin.orders.$id.creditLines.mutate>, "$id">
   >,
 ) => {
   return useMutation({

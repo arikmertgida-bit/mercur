@@ -69,8 +69,9 @@ export const useFulfillmentSetServiceZone = (
 ) => {
   const { data, ...rest } = useQuery({
     queryFn: () =>
-      sdk.admin.fulfillmentSets.$id.serviceZones.$id.query({
-        $id: serviceZoneId,
+      sdk.admin.fulfillmentSets.$id.serviceZones.$zoneId.query({
+        $id: fulfillmentSetId,
+        $zoneId: serviceZoneId,
         ...query,
       }),
     queryKey: fulfillmentSetsQueryKeys.detail(fulfillmentSetId, query),
@@ -128,8 +129,9 @@ export const useUpdateFulfillmentSetServiceZone = (
   return useMutation({
     ...options,
     mutationFn: (payload) =>
-      sdk.admin.fulfillmentSets.$id.serviceZones.$id.mutate({
-        $id: serviceZoneId,
+      sdk.admin.fulfillmentSets.$id.serviceZones.$zoneId.mutate({
+        $id: fulfillmentSetId,
+        $zoneId: serviceZoneId,
         ...payload,
       }),
     onSuccess: async (data, variables, context) => {
@@ -160,8 +162,9 @@ export const useDeleteFulfillmentServiceZone = (
   return useMutation({
     ...options,
     mutationFn: () =>
-      sdk.admin.fulfillmentSets.$id.serviceZones.$id.delete({
-        $id: serviceZoneId,
+      sdk.admin.fulfillmentSets.$id.serviceZones.$zoneId.delete({
+        $id: fulfillmentSetId,
+        $zoneId: serviceZoneId,
       }),
     onSuccess: async (data, variables, context) => {
       await queryClient.invalidateQueries({

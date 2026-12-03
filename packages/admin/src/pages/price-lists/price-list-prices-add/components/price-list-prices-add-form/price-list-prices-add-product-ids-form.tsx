@@ -1,5 +1,5 @@
+import type { AdminProductListItem } from "../../../../../hooks/api/products"
 import { HttpTypes } from "@medusajs/types"
-import type { ProductDTO } from "@mercurjs/types"
 import { Checkbox, Tooltip } from "@medusajs/ui"
 import { keepPreviousData } from "@tanstack/react-query"
 import {
@@ -157,7 +157,7 @@ const Root = ({
   )
 }
 
-const columnHelper = createColumnHelper<ProductDTO>()
+const columnHelper = createColumnHelper<AdminProductListItem>()
 
 const useColumns = (variantIdMap: Record<string, boolean>) => {
   const { t } = useTranslation()

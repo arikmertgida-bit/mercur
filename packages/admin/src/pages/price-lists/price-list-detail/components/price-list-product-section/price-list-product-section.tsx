@@ -1,6 +1,6 @@
+import type { AdminProductListItem } from "../../../../../hooks/api/products"
 import { ExclamationCircle, PencilSquare, Plus, Trash } from "@medusajs/icons"
 import type { HttpTypes } from "@medusajs/types"
-import type { ProductDTO } from "@mercurjs/types"
 import { Checkbox, Container, Heading, Text, toast, usePrompt } from "@medusajs/ui"
 import { keepPreviousData } from "@tanstack/react-query"
 import type { RowSelectionState } from "@tanstack/react-table"
@@ -191,7 +191,7 @@ const ProductRowAction = ({
   product,
   priceList,
 }: {
-  product: ProductDTO
+  product: AdminProductListItem
   priceList: HttpTypes.AdminPriceList
 }) => {
   const { t } = useTranslation()
@@ -257,7 +257,7 @@ const ProductRowAction = ({
   )
 }
 
-const columnHelper = createColumnHelper<ProductDTO>()
+const columnHelper = createColumnHelper<AdminProductListItem>()
 
 const useColumns = (priceList: HttpTypes.AdminPriceList) => {
   const base = useProductTableColumns()

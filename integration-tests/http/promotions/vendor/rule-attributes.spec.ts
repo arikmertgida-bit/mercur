@@ -1,5 +1,6 @@
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
-import { MedusaContainer } from "@medusajs/framework/types"
+import { IProductModuleService, MedusaContainer } from "@medusajs/framework/types"
+import { Modules } from "@medusajs/framework/utils"
 import { createSellerUser } from "../../../helpers/create-seller-user"
 import { syncTestCustomFields } from "../../../helpers/custom-fields"
 import { createVendorProduct } from "../../../helpers/create-product"
@@ -174,14 +175,45 @@ medusaIntegrationTestRunner({
         expect(error.response.status).toEqual(400)
       })
 
-      it("returns seller-scoped product category value options", async () => {
-        const response = await api.get(
-          `/vendor/promotions/rule-value-options/target-rules/product_category?limit=10&offset=0&application_method_target_type=items`,
-          headers
+      it("offers every visible category to each seller, never a requested one", async () => {
+        const first = await createSellerUser(appContainer, {
+          email: "rule-category-first@test.com",
+          name: "Rule Category First",
+          autoApprove: true,
+        })
+        const second = await createSellerUser(appContainer, {
+          email: "rule-category-second@test.com",
+          name: "Rule Category Second",
+          autoApprove: true,
+        })
+        const [platformCategory] = await appContainer
+          .resolve<IProductModuleService>(Modules.PRODUCT)
+          .createProductCategories([
+            { name: "Rule Platform Category", handle: "rule-platform-category", is_active: true },
+          ])
+        const requested = await api.post(
+          `/vendor/requests/product-categories`,
+          { name: "Rule Requested Category", handle: "rule-requested-category", is_active: true },
+          second.headers
         )
+        expect(requested.status).toEqual(201)
 
-        expect(response.status).toEqual(200)
-        expect(Array.isArray(response.data.values)).toBe(true)
+        const categoryValues = async (sellerHeaders: typeof headers): Promise<string[]> => {
+          const response = await api.get(
+            `/vendor/promotions/rule-value-options/target-rules/product_category?limit=50&offset=0&application_method_target_type=items`,
+            sellerHeaders
+          )
+          expect(response.status).toEqual(200)
+          return response.data.values.map((v: { value: string }) => v.value)
+        }
+
+        for (const values of await Promise.all([
+          categoryValues(first.headers),
+          categoryValues(second.headers),
+        ])) {
+          expect(values).toContain(platformCategory.id)
+          expect(values).not.toContain(requested.data.request.id)
+        }
       })
 
       it("returns global rule value options for non seller-scoped attributes", async () => {

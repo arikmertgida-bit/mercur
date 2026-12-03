@@ -1,3 +1,4 @@
+import type { AdminProductListItem } from "../../../../../hooks/api/products"
 import { PencilSquare, Trash } from "@medusajs/icons"
 import {
   Button,
@@ -13,7 +14,7 @@ import { useTranslation } from "react-i18next"
 import { Link } from "react-router-dom"
 import { PermissionAction } from "@mercurjs/dashboard-shared"
 
-import { HttpTypes, SalesChannelDTO } from "@medusajs/types"
+import { SalesChannelDTO } from "@medusajs/types"
 import { keepPreviousData } from "@tanstack/react-query"
 import { ActionMenu } from "../../../../../components/common/action-menu"
 import { _DataTable } from "../../../../../components/table/data-table"
@@ -156,7 +157,7 @@ export const SalesChannelProductSection = ({
   )
 }
 
-const columnHelper = createColumnHelper<HttpTypes.AdminProduct>()
+const columnHelper = createColumnHelper<AdminProductListItem>()
 
 const useColumns = () => {
   const base = useProductTableColumns()

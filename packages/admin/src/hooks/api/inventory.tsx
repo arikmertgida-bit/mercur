@@ -36,12 +36,12 @@ export const inventoryItemLevelsQueryKeys = queryKeysFactory(
 )
 
 export const useInventoryItems = (
-  query?: HttpTypes.AdminInventoryItemParams,
+  query?: InferClientInput<typeof sdk.admin.inventoryItems.query>,
   options?: Omit<
     UseQueryOptions<
-      HttpTypes.AdminInventoryItemListResponse,
+      InferClientOutput<typeof sdk.admin.inventoryItems.query>,
       ClientError,
-      HttpTypes.AdminInventoryItemListResponse,
+      InferClientOutput<typeof sdk.admin.inventoryItems.query>,
       QueryKey
     >,
     "queryKey" | "queryFn"
@@ -253,9 +253,12 @@ export const useUpdateInventoryLevel = (
 export const useBatchInventoryItemLocationLevels = (
   inventoryItemId: string,
   options?: UseMutationOptions<
-    HttpTypes.AdminBatchInventoryItemLocationLevelsResponse,
+    InferClientOutput<typeof sdk.admin.inventoryItems.$id.locationLevels.batch.mutate>,
     ClientError,
-    HttpTypes.AdminBatchInventoryItemLocationLevels
+    Omit<
+      InferClientInput<typeof sdk.admin.inventoryItems.$id.locationLevels.batch.mutate>,
+      "$id"
+    >
   >
 ) => {
   return useMutation({

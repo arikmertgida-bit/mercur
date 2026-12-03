@@ -7,7 +7,7 @@ import {
   UseQueryOptions,
 } from "@tanstack/react-query"
 
-import { ClientError, InferClientInput } from "@mercurjs/client"
+import { ClientError, InferClientInput, InferClientOutput } from "@mercurjs/client"
 import { sdk } from "../../lib/client"
 import { queryClient } from "../../lib/query-client"
 import { queryKeysFactory } from "../../lib/query-key-factory"
@@ -157,7 +157,10 @@ export const useConfirmReturnRequest = (
 export const useCancelReturnRequest = (
   id: string,
   orderId: string,
-  options?: UseMutationOptions<HttpTypes.AdminReturnResponse, ClientError>
+  options?: UseMutationOptions<
+    InferClientOutput<typeof sdk.admin.returns.$id.request.delete>,
+    ClientError
+  >
 ) => {
   return useMutation({
     ...options,
@@ -657,7 +660,10 @@ export const useConfirmReturnReceive = (
 export const useCancelReceiveReturn = (
   id: string,
   orderId: string,
-  options?: UseMutationOptions<HttpTypes.AdminReturnResponse, ClientError>
+  options?: UseMutationOptions<
+    InferClientOutput<typeof sdk.admin.returns.$id.receive.delete>,
+    ClientError
+  >
 ) => {
   return useMutation({
     ...options,

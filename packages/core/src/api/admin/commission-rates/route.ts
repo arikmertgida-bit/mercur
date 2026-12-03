@@ -5,11 +5,18 @@ import {
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { HttpTypes } from "@mercurjs/types"
 
-import { AdminCreateCommissionRateType } from "./validators"
+import {
+  AdminCreateCommissionRateType,
+  AdminGetCommissionRatesParamsInput,
+  AdminGetCommissionRatesParamsType,
+} from "./validators"
 import { createCommissionRatesWorkflow } from "../../../workflows/commission"
 
 export const GET = async (
-  req: AuthenticatedMedusaRequest,
+  req: AuthenticatedMedusaRequest<
+    AdminGetCommissionRatesParamsInput,
+    AdminGetCommissionRatesParamsType
+  >,
   res: MedusaResponse<HttpTypes.AdminCommissionRateListResponse>
 ) => {
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)

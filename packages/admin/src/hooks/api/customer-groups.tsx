@@ -223,29 +223,3 @@ export const useAddCustomersToGroup = (
     },
   })
 }
-
-export const useCustomerGroupCustomers = (
-  id: string,
-  query?: Omit<
-    InferClientInput<typeof sdk.admin.customerGroups.$id.customers.query>,
-    "$id"
-  >,
-  options?: Omit<
-    UseQueryOptions<
-      InferClientOutput<typeof sdk.admin.customerGroups.$id.customers.query>,
-      ClientError,
-      InferClientOutput<typeof sdk.admin.customerGroups.$id.customers.query>,
-      QueryKey
-    >,
-    "queryKey" | "queryFn"
-  >
-) => {
-  const { data, ...rest } = useQuery({
-    queryFn: () =>
-      sdk.admin.customerGroups.$id.customers.query({ $id: id, ...query }),
-    queryKey: customerGroupsQueryKeys.detail(id),
-    ...options,
-  })
-
-  return { ...data, ...rest }
-}

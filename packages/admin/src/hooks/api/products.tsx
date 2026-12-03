@@ -54,6 +54,8 @@ export const useProduct = (
   return { ...data, ...rest };
 };
 
+export type AdminProductListItem = HttpTypes.AdminProductListResponse["products"][number];
+
 export const useProducts = (
   query?: InferClientInput<typeof sdk.admin.products.query>,
   options?: Omit<

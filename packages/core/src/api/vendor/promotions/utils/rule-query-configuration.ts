@@ -52,11 +52,13 @@ export const ruleQueryConfigurations: Record<string, RuleQueryConfiguration> = {
     valueAttr: "id",
     sellerScoped: true,
   },
+  // Categories are not restricted per store (every store may use every
+  // visible category), so the category_seller link is not read here.
   product_category: {
     entryPoint: "product_category",
     labelAttr: "name",
     valueAttr: "id",
-    sellerScoped: true,
+    sellerScoped: false,
   },
   product_collection: {
     entryPoint: "product_collection",

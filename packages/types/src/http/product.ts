@@ -16,8 +16,8 @@ import { SellerDTO } from "../seller/common"
 import { VendorProductCategory } from "./product-category"
 
 /**
- * A product as the admin product detail routes send it: Mercur's product plus
- * the linked sales channels and shipping profile the admin queries can select.
+ * A product as the admin product routes send it: Mercur's product plus the
+ * linked sales channels and shipping profile the admin queries can select.
  */
 export type AdminProduct = ProductDTO & {
   sales_channels?: SalesChannelDTO[]
@@ -29,7 +29,7 @@ export interface AdminProductResponse {
 }
 
 export type AdminProductListResponse = PaginatedResponse<{
-  products: ProductDTO[]
+  products: AdminProduct[]
 }>
 
 export type AdminProductDeleteResponse = DeleteResponse<"product">

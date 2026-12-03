@@ -1,3 +1,4 @@
+import type { AdminProductListItem } from "../../../../../hooks/api/products"
 import { PencilSquare, Plus, Trash } from "@medusajs/icons"
 import { HttpTypes } from "@medusajs/types"
 import { Checkbox, Container, Heading, toast, usePrompt } from "@medusajs/ui"
@@ -30,7 +31,6 @@ export const CollectionProductSection = ({
   const { searchParams, raw } = useProductTableQuery({ pageSize: PAGE_SIZE })
   const { products, count, isLoading, isError, error } = useProducts(
     {
-      limit: PAGE_SIZE,
       ...searchParams,
       collection_id: [collection.id],
     },
@@ -157,7 +157,7 @@ const ProductActions = ({
   product,
   collectionId,
 }: {
-  product: HttpTypes.AdminProduct
+  product: AdminProductListItem
   collectionId: string
 }) => {
   const { t } = useTranslation()
@@ -225,7 +225,7 @@ const ProductActions = ({
   )
 }
 
-const columnHelper = createColumnHelper<HttpTypes.AdminProduct>()
+const columnHelper = createColumnHelper<AdminProductListItem>()
 
 const useColumns = () => {
   const columns = useProductTableColumns()

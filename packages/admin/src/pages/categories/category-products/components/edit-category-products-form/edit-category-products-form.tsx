@@ -1,8 +1,8 @@
+import type { AdminProductListItem } from "../../../../../hooks/api/products"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 
-import { ProductDTO } from "@mercurjs/types"
 import { Button, Checkbox, Hint, Tooltip, toast } from "@medusajs/ui"
 import {
   OnChangeFn,
@@ -27,7 +27,7 @@ import { useDataTable } from "../../../../../hooks/use-data-table"
 
 type EditCategoryProductsFormProps = {
   categoryId: string
-  products?: Pick<ProductDTO, "id">[]
+  products?: Pick<AdminProductListItem, "id">[]
 }
 
 const EditCategoryProductsSchema = z.object({
@@ -198,7 +198,7 @@ export const EditCategoryProductsForm = ({
   )
 }
 
-const columnHelper = createColumnHelper<ProductDTO>()
+const columnHelper = createColumnHelper<AdminProductListItem>()
 
 const useColumns = () => {
   const { t } = useTranslation()

@@ -1,3 +1,4 @@
+import type { AdminProductListItem } from "../../../../../hooks/api/products"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { HttpTypes } from "@medusajs/types"
 import { Button, Checkbox, Hint, Tooltip, toast } from "@medusajs/ui"
@@ -93,10 +94,7 @@ export const AddProductsToCollectionForm = ({
   })
 
   const { products, count, isLoading, isError, error } = useProducts(
-    {
-      fields: "*variants,*sales_channels",
-      ...searchParams,
-    },
+    searchParams,
     {
       placeholderData: keepPreviousData,
     }
@@ -207,7 +205,7 @@ export const AddProductsToCollectionForm = ({
   )
 }
 
-const columnHelper = createColumnHelper<HttpTypes.AdminProduct>()
+const columnHelper = createColumnHelper<AdminProductListItem>()
 
 const useColumns = () => {
   const { t } = useTranslation()

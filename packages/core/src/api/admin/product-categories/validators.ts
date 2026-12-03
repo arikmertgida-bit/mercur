@@ -45,15 +45,24 @@ const AdminProductCategoriesParamsFields = z.object({
   deleted_at: createOperatorMap().optional(),
 })
 
+const AdminFindProductCategoriesParams = createFindParams({
+  offset: 0,
+  limit: 50,
+}).merge(AdminProductCategoriesParamsFields)
+/**
+ * The list query as clients send it. Medusa's `applyAndAndOrOperators` types its
+ * result as an open record, so the input is read off the fields before it.
+ */
+export type AdminProductCategoriesParamsInput = Partial<
+  z.infer<typeof AdminFindProductCategoriesParams>
+>
+
 export type AdminProductCategoriesParamsType = z.infer<
   typeof AdminProductCategoriesParams
 >
-export const AdminProductCategoriesParams = createFindParams({
-  offset: 0,
-  limit: 50,
-})
-  .merge(AdminProductCategoriesParamsFields)
-  .merge(applyAndAndOrOperators(AdminProductCategoriesParamsFields))
+export const AdminProductCategoriesParams = AdminFindProductCategoriesParams.merge(
+  applyAndAndOrOperators(AdminProductCategoriesParamsFields)
+)
 
 const ProductCategoryMedia = z.object({
   url: z.string(),
@@ -110,14 +119,6 @@ export type AdminBatchLinkProductsToCategoryType = z.infer<
   typeof AdminBatchLinkProductsToCategory
 >
 export const AdminBatchLinkProductsToCategory = z.object({
-  add: z.array(z.string()).optional(),
-  remove: z.array(z.string()).optional(),
-})
-
-export type AdminBatchLinkSellersToCategoryType = z.infer<
-  typeof AdminBatchLinkSellersToCategory
->
-export const AdminBatchLinkSellersToCategory = z.object({
   add: z.array(z.string()).optional(),
   remove: z.array(z.string()).optional(),
 })

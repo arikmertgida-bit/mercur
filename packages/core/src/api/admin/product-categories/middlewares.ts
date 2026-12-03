@@ -8,7 +8,6 @@ import {
 import { adminProductCategoryQueryConfig } from "./query-config"
 import {
   AdminBatchLinkProductsToCategory,
-  AdminBatchLinkSellersToCategory,
   AdminCreateProductCategory,
   AdminProductCategoriesParams,
   AdminProductCategoryParams,
@@ -76,13 +75,6 @@ const overrides: MiddlewareRoute[] = [
     middlewares: [
       requirePermission("product_categories", "edit"),
       validateAndTransformBody(AdminBatchLinkProductsToCategory)],
-  },
-  {
-    method: ["POST"],
-    matcher: "/admin/product-categories/:id/sellers",
-    middlewares: [
-      requirePermission("product_categories", "edit"),
-      validateAndTransformBody(AdminBatchLinkSellersToCategory)],
   },
 ]
 

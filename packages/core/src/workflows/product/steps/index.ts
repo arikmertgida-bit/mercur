@@ -1,4 +1,3 @@
-export * from "./validate-seller-product-permissions"
 export * from "./associate-sellers-with-product-category"
 export * from "./detach-sellers-from-product-category"
 export * from "./associate-sellers-with-product"

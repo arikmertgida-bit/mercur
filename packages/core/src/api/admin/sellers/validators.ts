@@ -112,15 +112,15 @@ export type AdminTerminateSellerType = z.infer<typeof TerminateSeller> &
   AdditionalData
 export const AdminTerminateSeller = WithAdditionalData(TerminateSeller)
 
+// These lifecycle actions take no fields of their own. z.infer of an empty
+// object is Record<string, never>, which would forbid the path params the
+// typed client merges into the body, so the type is only the additional data.
 const SellerLifecycleAction = z.object({})
-export type AdminApproveSellerType = z.infer<typeof SellerLifecycleAction> &
-  AdditionalData
+export type AdminApproveSellerType = AdditionalData
 export const AdminApproveSeller = WithAdditionalData(SellerLifecycleAction)
-export type AdminUnsuspendSellerType = z.infer<typeof SellerLifecycleAction> &
-  AdditionalData
+export type AdminUnsuspendSellerType = AdditionalData
 export const AdminUnsuspendSeller = WithAdditionalData(SellerLifecycleAction)
-export type AdminUnterminateSellerType = z.infer<typeof SellerLifecycleAction> &
-  AdditionalData
+export type AdminUnterminateSellerType = AdditionalData
 export const AdminUnterminateSeller = WithAdditionalData(SellerLifecycleAction)
 
 export type AdminAddSellerMemberType = z.infer<typeof AdminAddSellerMember>

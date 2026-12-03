@@ -76,7 +76,7 @@ const buildCreateReservationSchema = (t: (key: string) => string) =>
     description: zod.string().optional(),
   })
 
-export const ReservationCreateForm = (props: { inventoryItemId?: string }) => {
+export const ReservationCreateForm = (props: { inventoryItemId?: string | null }) => {
   const { t } = useTranslation()
   const { handleSuccess } = useRouteModal()
   const [inventorySearch, setInventorySearch] = React.useState<string | null>(
@@ -100,7 +100,7 @@ export const ReservationCreateForm = (props: { inventoryItemId?: string }) => {
 
   const { inventory_items: searchedItems } = useInventoryItems(
     {
-      q: inventorySearch,
+      q: inventorySearch ?? undefined,
       fields: "id,title,sku,+variants.product.title",
     },
     { enabled: itemsGate.allowed }

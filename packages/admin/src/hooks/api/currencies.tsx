@@ -35,14 +35,14 @@ export const useCurrencies = (
 export const useCurrency = (
   id: string,
   query?: Omit<
-    InferClientInput<typeof sdk.admin.currencies.$id.query>,
-    "$id"
+    InferClientInput<typeof sdk.admin.currencies.$code.query>,
+    "$code"
   >,
   options?: Omit<
     UseQueryOptions<
-      InferClientOutput<typeof sdk.admin.currencies.$id.query>,
+      InferClientOutput<typeof sdk.admin.currencies.$code.query>,
       ClientError,
-      InferClientOutput<typeof sdk.admin.currencies.$id.query>,
+      InferClientOutput<typeof sdk.admin.currencies.$code.query>,
       QueryKey
     >,
     "queryFn" | "queryKey"
@@ -50,7 +50,7 @@ export const useCurrency = (
 ) => {
   const { data, ...rest } = useQuery({
     queryKey: currenciesQueryKeys.detail(id),
-    queryFn: () => sdk.admin.currencies.$id.query({ $id: id, ...query }),
+    queryFn: () => sdk.admin.currencies.$code.query({ $code: id, ...query }),
     ...options,
   })
 

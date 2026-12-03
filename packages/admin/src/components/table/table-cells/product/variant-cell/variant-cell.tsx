@@ -1,10 +1,10 @@
 import { useTranslation } from "react-i18next"
 
 import { PlaceholderCell } from "../../common/placeholder-cell"
-import { HttpTypes } from "@medusajs/types"
+import type { ProductVariantDTO } from "@mercurjs/types"
 
 type VariantCellProps = {
-  variants?: HttpTypes.AdminProductVariant[] | null
+  variants?: ProductVariantDTO[] | null
 }
 
 export const VariantCell = ({ variants }: VariantCellProps) => {

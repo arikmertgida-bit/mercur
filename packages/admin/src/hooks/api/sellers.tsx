@@ -115,23 +115,6 @@ export const useCreateSeller = (
   });
 };
 
-export const useInviteSeller = (
-  options?: UseMutationOptions<
-    InferClientOutput<typeof sdk.admin.sellers.invite.mutate>,
-    ClientError,
-    InferClientInput<typeof sdk.admin.sellers.invite.mutate>
-  >
-) => {
-  return useMutation({
-    ...options,
-    mutationFn: (payload) => sdk.admin.sellers.invite.mutate(payload),
-    onSuccess: (data, variables, context) => {
-      queryClient.invalidateQueries({ queryKey: sellersQueryKeys.lists() })
-      options?.onSuccess?.(data, variables, context)
-    },
-  })
-}
-
 export const useSuspendSeller = (
   id: string,
   options?: UseMutationOptions<

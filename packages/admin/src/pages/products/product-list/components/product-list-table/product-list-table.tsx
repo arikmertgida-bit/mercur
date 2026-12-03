@@ -1,3 +1,4 @@
+import type { AdminProductListItem } from "../../../../../hooks/api/products"
 import { PencilSquare, Trash } from "@medusajs/icons";
 import {
   Button,
@@ -28,7 +29,6 @@ import { useDataTable } from "../../../../../hooks/use-data-table";
 import { PRODUCT_IDS_KEY } from "../../../common/constants";
 import { productsLoader } from "../../loader";
 import { PermissionGuard } from "@mercurjs/dashboard-shared"
-import { ProductDTO } from "@mercurjs/types";
 
 const PAGE_SIZE = 20;
 
@@ -241,7 +241,7 @@ export const ProductListTable = ({ children }: { children?: ReactNode }) => {
   );
 };
 
-const ProductActions = ({ product }: { product: ProductDTO }) => {
+const ProductActions = ({ product }: { product: AdminProductListItem }) => {
   const { t } = useTranslation();
   const prompt = usePrompt();
   const { mutateAsync } = useDeleteProduct(product.id);
@@ -305,11 +305,11 @@ const ProductActions = ({ product }: { product: ProductDTO }) => {
   );
 };
 
-const columnHelper = createColumnHelper<ProductDTO>();
+const columnHelper = createColumnHelper<AdminProductListItem>();
 
 const useColumns = () => {
   const base = useProductTableColumns();
-  const { columns: extended, filters } = useExtendableTable<ProductDTO>({
+  const { columns: extended, filters } = useExtendableTable<AdminProductListItem>({
     model: "product",
     columns: base,
   });

@@ -45,12 +45,10 @@ export const InventoryStockForm = ({
   const { mutateAsync, isPending } = useBatchInventoryItemsLocationLevels()
 
   const onSubmit = form.handleSubmit(async (data) => {
-    const payload: HttpTypes.AdminBatchInventoryItemsLocationLevels = {
-      create: [],
-      update: [],
-      delete: [],
-      force: true,
-    }
+    type Batch = HttpTypes.AdminBatchInventoryItemsLocationLevels
+    const toCreate: NonNullable<Batch["create"]> = []
+    const toUpdate: NonNullable<Batch["update"]> = []
+    const toDelete: NonNullable<Batch["delete"]> = []
 
     for (const [inventory_item_id, item] of Object.entries(
       data.inventory_items
@@ -62,7 +60,7 @@ export const InventoryStockForm = ({
               ?.locations?.[location_id]?.checked
 
           if (wasChecked && !level.checked) {
-            payload.delete.push(level.id)
+            toDelete.push(level.id)
           } else {
             const newQuantity =
               level.quantity !== "" ? castNumber(level.quantity) : 0
@@ -71,7 +69,7 @@ export const InventoryStockForm = ({
                 ?.locations?.[location_id]?.quantity
 
             if (newQuantity !== originalQuantity) {
-              payload.update.push({
+              toUpdate.push({
                 id: level.id,
                 inventory_item_id,
                 location_id,
@@ -82,7 +80,7 @@ export const InventoryStockForm = ({
         }
 
         if (!level.id && level.quantity !== "") {
-          payload.create.push({
+          toCreate.push({
             inventory_item_id,
             location_id,
             stocked_quantity: castNumber(level.quantity),
@@ -100,6 +98,13 @@ export const InventoryStockForm = ({
 
     if (!confirmed) {
       return
+    }
+
+    const payload: Batch = {
+      create: toCreate,
+      update: toUpdate,
+      delete: toDelete,
+      force: true,
     }
 
     await mutateAsync(payload, {

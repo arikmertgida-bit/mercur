@@ -1,5 +1,5 @@
+import type { AdminProductListItem } from "../../../../../hooks/api/products"
 import type { HttpTypes } from "@medusajs/types"
-import type { ProductDTO } from "@mercurjs/types"
 import { Button, Checkbox } from "@medusajs/ui"
 import { SectionNoAccess, isForbidden, useCan } from "@mercurjs/dashboard-shared"
 import { keepPreviousData } from "@tanstack/react-query"
@@ -363,7 +363,7 @@ const ProductTable = ({
   )
 }
 
-const pColumnHelper = createColumnHelper<ProductDTO>()
+const pColumnHelper = createColumnHelper<AdminProductListItem>()
 
 const useProductColumns = () => {
   const base = useProductTableColumns()

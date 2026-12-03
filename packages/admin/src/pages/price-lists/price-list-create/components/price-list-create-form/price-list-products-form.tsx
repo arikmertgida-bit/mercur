@@ -1,4 +1,4 @@
-import type { ProductDTO } from "@mercurjs/types"
+import type { AdminProductListItem } from "../../../../../hooks/api/products"
 import { Checkbox } from "@medusajs/ui"
 import { keepPreviousData } from "@tanstack/react-query"
 import {
@@ -140,7 +140,7 @@ const Root = () => {
   )
 }
 
-const columnHelper = createColumnHelper<ProductDTO>()
+const columnHelper = createColumnHelper<AdminProductListItem>()
 
 const useColumns = () => {
   const base = useProductTableColumns()

@@ -20,9 +20,19 @@ type StoreClosureFormProps = {
 
 const StoreClosureSchema = z
   .object({
-    closed_from: z.date({
-      error: () => i18n.t("store.scheduledClosure.validation.closedFromRequired"),
-    }),
+    closed_from: z
+      .date()
+      .nullable()
+      .transform((value, ctx) => {
+        if (value === null) {
+          ctx.addIssue({
+            code: "custom",
+            message: i18n.t("store.scheduledClosure.validation.closedFromRequired"),
+          });
+          return z.NEVER;
+        }
+        return value;
+      }),
     closed_to: z.date().nullable(),
   })
   .refine((data) => data.closed_from >= new Date(new Date().toDateString()), {
@@ -34,7 +44,7 @@ export const StoreClosureForm = ({ seller }: StoreClosureFormProps) => {
   const { t } = useTranslation();
   const { handleSuccess } = useRouteModal();
 
-  const form = useForm<z.infer<typeof StoreClosureSchema>>({
+  const form = useForm({
     defaultValues: {
       closed_from: seller.closed_from
         ? new Date(seller.closed_from)
@@ -49,7 +59,7 @@ export const StoreClosureForm = ({ seller }: StoreClosureFormProps) => {
   const handleSubmit = form.handleSubmit(async (data) => {
     await mutateAsync(
       {
-        closed_from: data.closed_from || null,
+        closed_from: data.closed_from,
         closed_to: data.closed_to || null,
       },
       {

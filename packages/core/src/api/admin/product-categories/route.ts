@@ -6,11 +6,18 @@ import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { AdditionalData } from "@medusajs/framework/types"
 import { HttpTypes } from "@mercurjs/types"
 
-import { AdminCreateProductCategoryType } from "./validators"
+import {
+  AdminCreateProductCategoryType,
+  AdminProductCategoriesParamsInput,
+  AdminProductCategoriesParamsType,
+} from "./validators"
 import { createProductCategoryWithImagesWorkflow } from "../../../workflows/media/workflows/create-product-category-with-images"
 
 export const GET = async (
-  req: AuthenticatedMedusaRequest,
+  req: AuthenticatedMedusaRequest<
+    AdminProductCategoriesParamsInput,
+    AdminProductCategoriesParamsType
+  >,
   res: MedusaResponse<HttpTypes.AdminProductCategoryListResponse>
 ) => {
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)

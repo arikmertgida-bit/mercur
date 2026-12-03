@@ -24,7 +24,7 @@ export const useMembers = (
   >,
 ) => {
   const { data, ...rest } = useQuery({
-    queryFn: () => sdk.admin.members.query(query),
+    queryFn: () => sdk.admin.members.query({ ...query }),
     queryKey: membersQueryKeys.list(query ?? {}),
     ...options,
   });

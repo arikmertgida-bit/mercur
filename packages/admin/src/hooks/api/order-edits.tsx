@@ -1,4 +1,4 @@
-import { ClientError, InferClientOutput } from "@mercurjs/client"
+import { ClientError, InferClientInput, InferClientOutput } from "@mercurjs/client"
 import { HttpTypes } from "@medusajs/types"
 import { useMutation, UseMutationOptions } from "@tanstack/react-query"
 import { sdk } from "../../lib/client"
@@ -10,14 +10,14 @@ import { inventoryItemsQueryKeys } from "./inventory.tsx"
 export const useCreateOrderEdit = (
   orderId: string,
   options?: UseMutationOptions<
-    HttpTypes.AdminOrderEditPreviewResponse,
+    InferClientOutput<typeof sdk.admin.orderEdits.mutate>,
     ClientError,
-    HttpTypes.AdminInitiateOrderEditRequest
+    InferClientInput<typeof sdk.admin.orderEdits.mutate>
   >
 ) => {
   return useMutation({
     ...options,
-    mutationFn: (payload: HttpTypes.AdminInitiateOrderEditRequest) =>
+    mutationFn: (payload) =>
       sdk.admin.orderEdits.mutate(payload),
     onSuccess: (data, variables, context) => {
       queryClient.invalidateQueries({
@@ -168,17 +168,17 @@ export const useAddOrderEditItems = (
 export const useUpdateOrderEditOriginalItem = (
   id: string,
   options?: UseMutationOptions<
-    HttpTypes.AdminOrderEditPreviewResponse,
+    InferClientOutput<typeof sdk.admin.orderEdits.$id.items.item.$itemId.mutate>,
     ClientError,
-    HttpTypes.AdminUpdateOrderEditItem & { itemId: string }
+    Omit<
+      InferClientInput<typeof sdk.admin.orderEdits.$id.items.item.$itemId.mutate>,
+      "$id" | "$itemId"
+    > & { itemId: string }
   >
 ) => {
   return useMutation({
     ...options,
-    mutationFn: ({
-      itemId,
-      ...payload
-    }: HttpTypes.AdminUpdateOrderEditItem & { itemId: string }) => {
+    mutationFn: ({ itemId, ...payload }) => {
       return sdk.admin.orderEdits.$id.items.item.$itemId.mutate({
         $id: id,
         $itemId: itemId,

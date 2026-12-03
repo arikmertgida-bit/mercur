@@ -1,6 +1,7 @@
 import {
   ClientError,
   InferClientInput,
+  InferClientOutput,
 } from "@mercurjs/client";
 import { AdminPaymentResponse, HttpTypes } from "@medusajs/types";
 import {
@@ -24,12 +25,12 @@ export const paymentProvidersQueryKeys = queryKeysFactory(
 );
 
 export const usePaymentProviders = (
-  query?: HttpTypes.AdminGetPaymentProvidersParams,
+  query?: InferClientInput<typeof sdk.admin.payments.paymentProviders.query>,
   options?: Omit<
     UseQueryOptions<
-      HttpTypes.AdminGetPaymentProvidersParams,
+      InferClientOutput<typeof sdk.admin.payments.paymentProviders.query>,
       ClientError,
-      HttpTypes.AdminPaymentProviderListResponse,
+      InferClientOutput<typeof sdk.admin.payments.paymentProviders.query>,
       QueryKey
     >,
     "queryKey" | "queryFn"

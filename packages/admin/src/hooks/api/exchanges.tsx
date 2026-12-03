@@ -1,4 +1,4 @@
-import { ClientError } from "@mercurjs/client"
+import { ClientError, InferClientInput, InferClientOutput } from "@mercurjs/client"
 import { HttpTypes } from "@medusajs/types"
 import {
   QueryKey,
@@ -122,14 +122,14 @@ export const useAddExchangeInboundItems = (
   id: string,
   orderId: string,
   options?: UseMutationOptions<
-    HttpTypes.AdminExchangeResponse,
+    InferClientOutput<typeof sdk.admin.exchanges.$id.inbound.items.mutate>,
     ClientError,
-    HttpTypes.AdminAddExchangeInboundItems
+    Omit<InferClientInput<typeof sdk.admin.exchanges.$id.inbound.items.mutate>, "$id">
   >
 ) => {
   return useMutation({
     ...options,
-    mutationFn: (payload: HttpTypes.AdminAddExchangeInboundItems) =>
+    mutationFn: (payload) =>
       sdk.admin.exchanges.$id.inbound.items.mutate({ $id: id, ...payload }),
     onSuccess: (data, variables, context) => {
       queryClient.invalidateQueries({
@@ -144,17 +144,17 @@ export const useUpdateExchangeInboundItem = (
   id: string,
   orderId: string,
   options?: UseMutationOptions<
-    HttpTypes.AdminExchangeResponse,
+    InferClientOutput<typeof sdk.admin.exchanges.$id.inbound.items.$actionId.mutate>,
     ClientError,
-    HttpTypes.AdminUpdateExchangeInboundItem & { actionId: string }
+    Omit<
+      InferClientInput<typeof sdk.admin.exchanges.$id.inbound.items.$actionId.mutate>,
+      "$id" | "$actionId"
+    > & { actionId: string }
   >
 ) => {
   return useMutation({
     ...options,
-    mutationFn: ({
-      actionId,
-      ...payload
-    }: HttpTypes.AdminUpdateExchangeInboundItem & { actionId: string }) => {
+    mutationFn: ({ actionId, ...payload }) => {
       return sdk.admin.exchanges.$id.inbound.items.$actionId.mutate({
         $id: id,
         $actionId: actionId,
@@ -174,7 +174,7 @@ export const useRemoveExchangeInboundItem = (
   id: string,
   orderId: string,
   options?: UseMutationOptions<
-    HttpTypes.AdminExchangeResponse,
+    InferClientOutput<typeof sdk.admin.exchanges.$id.inbound.items.$actionId.delete>,
     ClientError,
     string
   >
@@ -208,14 +208,14 @@ export const useAddExchangeInboundShipping = (
   id: string,
   orderId: string,
   options?: UseMutationOptions<
-    HttpTypes.AdminExchangeResponse,
+    InferClientOutput<typeof sdk.admin.exchanges.$id.inbound.shippingMethod.mutate>,
     ClientError,
-    HttpTypes.AdminExchangeAddInboundShipping
+    Omit<InferClientInput<typeof sdk.admin.exchanges.$id.inbound.shippingMethod.mutate>, "$id">
   >
 ) => {
   return useMutation({
     ...options,
-    mutationFn: (payload: HttpTypes.AdminExchangeAddInboundShipping) =>
+    mutationFn: (payload) =>
       sdk.admin.exchanges.$id.inbound.shippingMethod.mutate({
         $id: id,
         ...payload,
@@ -262,7 +262,7 @@ export const useDeleteExchangeInboundShipping = (
   id: string,
   orderId: string,
   options?: UseMutationOptions<
-    HttpTypes.AdminExchangeResponse,
+    InferClientOutput<typeof sdk.admin.exchanges.$id.inbound.shippingMethod.$actionId.delete>,
     ClientError,
     string
   >
@@ -483,7 +483,10 @@ export const useExchangeConfirmRequest = (
 export const useCancelExchangeRequest = (
   id: string,
   orderId: string,
-  options?: UseMutationOptions<HttpTypes.AdminExchangeResponse, ClientError>
+  options?: UseMutationOptions<
+    InferClientOutput<typeof sdk.admin.exchanges.$id.request.delete>,
+    ClientError
+  >
 ) => {
   return useMutation({
     ...options,

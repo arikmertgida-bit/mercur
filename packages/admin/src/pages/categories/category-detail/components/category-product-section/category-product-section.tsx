@@ -1,7 +1,7 @@
+import type { AdminProductListItem } from "../../../../../hooks/api/products"
 import { ExclamationCircle, PlusMini } from "@medusajs/icons";
 import { HttpTypes } from "@mercurjs/types"
 import { DisplayExtensionZone, usePermissionGate } from "@mercurjs/dashboard-shared";
-import { ProductDTO } from "@mercurjs/types";
 import {
   Checkbox,
   CommandBar,
@@ -177,7 +177,7 @@ export const CategoryProductSection = ({
   );
 };
 
-const columnHelper = createColumnHelper<ProductDTO>();
+const columnHelper = createColumnHelper<AdminProductListItem>();
 
 const useColumns = () => {
   const base = useProductTableColumns();

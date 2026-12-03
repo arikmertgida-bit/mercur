@@ -1,4 +1,4 @@
-import { ClientError } from "@mercurjs/client"
+import { ClientError, InferClientInput, InferClientOutput } from "@mercurjs/client"
 import { HttpTypes } from "@medusajs/types"
 import {
   QueryKey,
@@ -215,9 +215,9 @@ export const useAddClaimInboundItems = (
   id: string,
   orderId: string,
   options?: UseMutationOptions<
-    HttpTypes.AdminClaimReturnPreviewResponse,
+    InferClientOutput<typeof sdk.admin.claims.$id.inbound.items.mutate>,
     ClientError,
-    HttpTypes.AdminAddClaimInboundItems
+    Omit<InferClientInput<typeof sdk.admin.claims.$id.inbound.items.mutate>, "$id">
   >
 ) => {
   return useMutation({
@@ -242,17 +242,17 @@ export const useUpdateClaimInboundItem = (
   id: string,
   orderId: string,
   options?: UseMutationOptions<
-    HttpTypes.AdminClaimResponse,
+    InferClientOutput<typeof sdk.admin.claims.$id.inbound.items.$actionId.mutate>,
     ClientError,
-    HttpTypes.AdminUpdateClaimInboundItem & { actionId: string }
+    Omit<
+      InferClientInput<typeof sdk.admin.claims.$id.inbound.items.$actionId.mutate>,
+      "$id" | "$actionId"
+    > & { actionId: string }
   >
 ) => {
   return useMutation({
     ...options,
-    mutationFn: ({
-      actionId,
-      ...payload
-    }: HttpTypes.AdminUpdateClaimInboundItem & { actionId: string }) => {
+    mutationFn: ({ actionId, ...payload }) => {
       return sdk.admin.claims.$id.inbound.items.$actionId.mutate({
         $id: id,
         $actionId: actionId,
@@ -276,7 +276,11 @@ export const useUpdateClaimInboundItem = (
 export const useRemoveClaimInboundItem = (
   id: string,
   orderId: string,
-  options?: UseMutationOptions<HttpTypes.AdminClaimResponse, ClientError, string>
+  options?: UseMutationOptions<
+    InferClientOutput<typeof sdk.admin.claims.$id.inbound.items.$actionId.delete>,
+    ClientError,
+    string
+  >
 ) => {
   return useMutation({
     ...options,
@@ -307,14 +311,14 @@ export const useAddClaimInboundShipping = (
   id: string,
   orderId: string,
   options?: UseMutationOptions<
-    HttpTypes.AdminClaimResponse,
+    InferClientOutput<typeof sdk.admin.claims.$id.inbound.shippingMethod.mutate>,
     ClientError,
-    HttpTypes.AdminClaimAddInboundShipping
+    Omit<InferClientInput<typeof sdk.admin.claims.$id.inbound.shippingMethod.mutate>, "$id">
   >
 ) => {
   return useMutation({
     ...options,
-    mutationFn: (payload: HttpTypes.AdminClaimAddInboundShipping) =>
+    mutationFn: (payload) =>
       sdk.admin.claims.$id.inbound.shippingMethod.mutate({
         $id: id,
         ...payload,
@@ -370,7 +374,11 @@ export const useUpdateClaimInboundShipping = (
 export const useDeleteClaimInboundShipping = (
   id: string,
   orderId: string,
-  options?: UseMutationOptions<HttpTypes.AdminClaimResponse, ClientError, string>
+  options?: UseMutationOptions<
+    InferClientOutput<typeof sdk.admin.claims.$id.inbound.shippingMethod.$actionId.delete>,
+    ClientError,
+    string
+  >
 ) => {
   return useMutation({
     ...options,
@@ -609,7 +617,10 @@ export const useClaimConfirmRequest = (
 export const useCancelClaimRequest = (
   id: string,
   orderId: string,
-  options?: UseMutationOptions<HttpTypes.AdminClaimResponse, ClientError>
+  options?: UseMutationOptions<
+    InferClientOutput<typeof sdk.admin.claims.$id.request.delete>,
+    ClientError
+  >
 ) => {
   return useMutation({
     ...options,

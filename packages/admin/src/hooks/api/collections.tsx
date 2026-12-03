@@ -16,7 +16,6 @@ import { queryKeysFactory } from "../../lib/query-key-factory";
 import { productsQueryKeys } from "./products";
 import {
   AdminCollectionResponse,
-  AdminDeletePaymentCollectionResponse,
 } from "@mercurjs/types";
 
 const COLLECTION_QUERY_KEY = "collections" as const;
@@ -141,7 +140,7 @@ export const useCreateCollection = (
 export const useDeleteCollection = (
   id: string,
   options?: UseMutationOptions<
-    AdminDeletePaymentCollectionResponse,
+    InferClientOutput<typeof sdk.admin.collections.$id.delete>,
     ClientError,
     void
   >,

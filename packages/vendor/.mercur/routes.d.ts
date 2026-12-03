@@ -251,7 +251,6 @@ export type Routes = {
         productCategories: typeof import("@mercurjs/core/api/admin/product-categories/route") & {
             $id: typeof import("@mercurjs/core/api/admin/product-categories/[id]/route") & {
                 products: typeof import("@mercurjs/core/api/admin/product-categories/[id]/products/route");
-                sellers: typeof import("@mercurjs/core/api/admin/product-categories/[id]/sellers/route");
             };
         };
         productChanges: {

@@ -1,5 +1,6 @@
+import type { AdminProductListItem } from "../../../../hooks/api/products"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { HttpTypes, SalesChannelDTO } from "@medusajs/types"
+import { SalesChannelDTO } from "@medusajs/types"
 import { Button, Checkbox, Hint, Tooltip, toast } from "@medusajs/ui"
 import { SectionNoAccess, isForbidden, useCan } from "@mercurjs/dashboard-shared"
 import { keepPreviousData } from "@tanstack/react-query"
@@ -22,6 +23,7 @@ import { useProductTableFilters } from "../../../../hooks/table/filters/use-prod
 import { useProductTableQuery } from "../../../../hooks/table/query/use-product-table-query"
 import { useDataTable } from "../../../../hooks/use-data-table"
 import { getTableMetaString } from "@lib/table-meta"
+import { withSalesChannelFields } from "./sales-channel-product-query"
 
 type AddProductsToSalesChannelFormProps = {
   salesChannel: SalesChannelDTO
@@ -74,10 +76,7 @@ export const AddProductsToSalesChannelForm = ({
     isError,
     error,
   } = useProducts(
-    {
-      fields: "*variants,*sales_channels",
-      ...searchParams,
-    },
+    withSalesChannelFields(searchParams),
     {
       placeholderData: keepPreviousData,
       enabled: canViewProducts,
@@ -189,7 +188,7 @@ export const AddProductsToSalesChannelForm = ({
   )
 }
 
-const columnHelper = createColumnHelper<HttpTypes.AdminProduct>()
+const columnHelper = createColumnHelper<AdminProductListItem>()
 
 const useColumns = () => {
   const base = useProductTableColumns()
