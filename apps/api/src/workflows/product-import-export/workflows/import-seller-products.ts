@@ -8,6 +8,7 @@ import { createProductsWorkflow } from "@mercurjs/core/workflows"
 import { validateProductsToImportStep } from "../steps/validate-products-to-import"
 import { validateImportShippingProfilesStep } from "../steps/validate-import-shipping-profiles"
 import { validateImportImagesStep } from "../steps/validate-import-images"
+import { validateImportCatalogRecordsStep } from "../steps/validate-import-catalog-records"
 import { normalizeImportText } from "../normalize-import-text"
 import { resolveImportAttributesStep } from "../steps/resolve-import-attributes"
 
@@ -33,6 +34,7 @@ export const importSellerProductsWorkflow = createWorkflow(
       products: parsedProducts,
       seller_id: input.seller_id,
     })
+    validateImportCatalogRecordsStep({ products: parsedProducts })
 
     const importProducts = resolveImportAttributesStep({
       products: parsedProducts,

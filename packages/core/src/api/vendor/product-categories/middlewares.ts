@@ -42,6 +42,7 @@ export const vendorProductCategoriesMiddlewares: MiddlewareRoute[] = [
     middlewares: [
       requirePermission("product_categories", "edit"),
       validateAndTransformBody(VendorBatchLinkProductsToCategory),
+      requireSellerOwned({ entity: "product_category", from: "params.id" }),
       requireSellerOwned({
         entity: "product",
         from: ["body.add[]", "body.remove[]"],

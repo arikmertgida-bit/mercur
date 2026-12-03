@@ -8,10 +8,14 @@ import {
 } from "@medusajs/framework/utils"
 import { HttpTypes } from "@mercurjs/types"
 
+import { validateVisibleRequestRecords } from "../../../../utils/request-visibility"
+
 export const GET = async (
   req: AuthenticatedMedusaRequest,
   res: MedusaResponse<HttpTypes.VendorProductTagResponse>
 ) => {
+  await validateVisibleRequestRecords(req.scope, "product_tag", [req.params.id])
+
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
 
   const {

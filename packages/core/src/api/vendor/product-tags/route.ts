@@ -5,6 +5,7 @@ import {
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { HttpTypes } from "@mercurjs/types"
 
+import { excludeUnapprovedRequests } from "../../../utils/request-visibility"
 import { VendorGetProductTagsParamsInput, VendorGetProductTagsParamsType } from "./validators"
 
 export const GET = async (
@@ -19,7 +20,11 @@ export const GET = async (
   const { data: product_tags, metadata } = await query.graph({
     entity: "product_tag",
     fields: req.queryConfig.fields,
-    filters: req.filterableFields,
+    filters: await excludeUnapprovedRequests(
+      req.scope,
+      "product_tag",
+      req.filterableFields
+    ),
     pagination: req.queryConfig.pagination,
   })
 

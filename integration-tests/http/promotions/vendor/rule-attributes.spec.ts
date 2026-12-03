@@ -1,6 +1,7 @@
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import { MedusaContainer } from "@medusajs/framework/types"
 import { createSellerUser } from "../../../helpers/create-seller-user"
+import { syncTestCustomFields } from "../../../helpers/custom-fields"
 import { createVendorProduct } from "../../../helpers/create-product"
 
 jest.setTimeout(60000)
@@ -18,6 +19,10 @@ medusaIntegrationTestRunner({
           name: "Rule Attrs Seller",
         })
         headers = seller.headers
+      })
+
+      beforeEach(async () => {
+        await syncTestCustomFields(appContainer)
       })
 
       const idsOf = (attributes: any[]) => attributes.map((a) => a.id)

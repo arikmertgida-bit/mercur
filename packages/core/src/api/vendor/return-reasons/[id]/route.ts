@@ -5,13 +5,13 @@ import {
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { HttpTypes } from "@mercurjs/types"
 
-import { validateVisibleReturnReasons } from "../../../../utils/return-reason-visibility"
+import { validateVisibleRequestRecords } from "../../../../utils/request-visibility"
 
 export const GET = async (
   req: AuthenticatedMedusaRequest,
   res: MedusaResponse<HttpTypes.VendorReturnReasonResponse>
 ) => {
-  await validateVisibleReturnReasons(req.scope, [req.params.id])
+  await validateVisibleRequestRecords(req.scope, "return_reason", [req.params.id])
 
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
 

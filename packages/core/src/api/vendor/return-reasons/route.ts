@@ -5,22 +5,23 @@ import {
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { HttpTypes } from "@mercurjs/types"
 
-import { getUnapprovedReturnReasonIds } from "../../../utils/return-reason-visibility"
+import { excludeUnapprovedRequests } from "../../../utils/request-visibility"
 
 export const GET = async (
   req: AuthenticatedMedusaRequest,
   res: MedusaResponse<HttpTypes.VendorReturnReasonListResponse>
 ) => {
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
-  const unapprovedIds = await getUnapprovedReturnReasonIds(req.scope)
+  const filters = await excludeUnapprovedRequests(
+    req.scope,
+    "return_reason",
+    req.filterableFields
+  )
 
   const { data: return_reasons, metadata } = await query.graph({
     entity: "return_reason",
     fields: req.queryConfig.fields,
-    filters: {
-      ...req.filterableFields,
-      ...(unapprovedIds.length ? { id: { $nin: unapprovedIds } } : {}),
-    },
+    filters,
     pagination: req.queryConfig.pagination,
   })
 

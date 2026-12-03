@@ -45,6 +45,7 @@ export const vendorCollectionsMiddlewares: MiddlewareRoute[] = [
     middlewares: [
       requirePermission("product_collections", "edit"),
       validateAndTransformBody(createLinkBody()),
+      requireSellerOwned({ entity: "product_collection", from: "params.id" }),
       requireSellerOwned({
         entity: "product",
         from: ["body.add[]", "body.remove[]"],

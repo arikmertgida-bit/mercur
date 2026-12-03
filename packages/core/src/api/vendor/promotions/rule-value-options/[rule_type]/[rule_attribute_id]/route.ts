@@ -19,9 +19,17 @@ import {
   toRuleValueOptions,
 } from "../../../../../utils/promotion-rules"
 import { parseGraphRow } from "../../../../../../utils/graph-rows"
-import { QueryFilter } from "../../../../../../utils/query-filter"
+import { AndQueryFilter } from "../../../../../../utils/query-filter"
+import {
+  excludeUnapprovedRequests,
+  REQUESTABLE_ENTITIES,
+  RequestableEntity,
+} from "../../../../../../utils/request-visibility"
 
 const LinkedIdSchema = z.string()
+
+const isRequestableEntity = (entity: string): entity is RequestableEntity =>
+  REQUESTABLE_ENTITIES.some((requestable) => requestable === entity)
 
 export const GET = async (
   req: AuthenticatedMedusaRequest<
@@ -35,7 +43,7 @@ export const GET = async (
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
   const { value, application_method_target_type: targetType } =
     req.filterableFields
-  const filterableFields: QueryFilter = { ...req.filterableFields }
+  const filterableFields: AndQueryFilter = { ...req.filterableFields }
 
   if (value) {
     filterableFields[queryConfig.valueAttr] = value
@@ -72,9 +80,12 @@ export const GET = async (
     )
   }
 
+  const entryPoint = queryConfig.entryPoint
   const { data: rows, metadata } = await query.graph({
-    entity: queryConfig.entryPoint,
-    filters: filterableFields,
+    entity: entryPoint,
+    filters: isRequestableEntity(entryPoint)
+      ? await excludeUnapprovedRequests(req.scope, entryPoint, filterableFields)
+      : filterableFields,
     fields: [queryConfig.labelAttr, queryConfig.valueAttr],
     pagination: req.queryConfig.pagination,
   })

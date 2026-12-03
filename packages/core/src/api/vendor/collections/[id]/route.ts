@@ -8,6 +8,7 @@ import {
 } from "@medusajs/framework/utils"
 import { HttpTypes } from "@mercurjs/types"
 import { wrapCollectionsWithProducts } from "../helpers"
+import { validateVisibleRequestRecords } from "../../../../utils/request-visibility"
 import { VendorGetCollectionParamsType } from "../validators"
 
 export const GET = async (
@@ -17,6 +18,8 @@ export const GET = async (
   >,
   res: MedusaResponse<HttpTypes.VendorCollectionResponse>
 ) => {
+  await validateVisibleRequestRecords(req.scope, "product_collection", [req.params.id])
+
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
 
   const withProducts = req.queryConfig.fields.some((field) =>

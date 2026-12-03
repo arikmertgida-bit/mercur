@@ -2,7 +2,7 @@ import { MedusaContainer } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/utils"
 import { z } from "zod"
 
-import { validateVisibleReturnReasons } from "../../utils/return-reason-visibility"
+import { validateVisibleRequestRecords } from "../../utils/request-visibility"
 import { parseGraphRows } from "../../utils/graph-rows"
 import { validateSellerShippingOption } from "../vendor/shipping-options/helpers"
 import { validateSellerStockLocations } from "../vendor/stock-locations/helpers"
@@ -33,7 +33,7 @@ export const assertStoreReturnBodyOwned = async (
     .map((item) => item.reason_id)
     .filter((id): id is string => !!id)
 
-  await validateVisibleReturnReasons(scope, reasonIds)
+  await validateVisibleRequestRecords(scope, "return_reason", reasonIds)
 
   if (!optionId && !locationId) {
     return

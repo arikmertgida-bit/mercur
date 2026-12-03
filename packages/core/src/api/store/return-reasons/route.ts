@@ -2,7 +2,7 @@ import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { HttpTypes } from "@medusajs/framework/types"
 
-import { getUnapprovedReturnReasonIds } from "../../../utils/return-reason-visibility"
+import { excludeUnapprovedRequests } from "../../../utils/request-visibility"
 
 /**
  * Overrides Medusa's native `/store/return-reasons` — return reasons
@@ -14,15 +14,16 @@ export const GET = async (
   res: MedusaResponse<HttpTypes.StoreReturnReasonListResponse>
 ): Promise<void> => {
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
-  const unapprovedIds = await getUnapprovedReturnReasonIds(req.scope)
+  const filters = await excludeUnapprovedRequests(
+    req.scope,
+    "return_reason",
+    req.filterableFields
+  )
 
   const { data: return_reasons, metadata } = await query.graph({
     entity: "return_reason",
     fields: req.queryConfig.fields,
-    filters: {
-      ...req.filterableFields,
-      ...(unapprovedIds.length ? { id: { $nin: unapprovedIds } } : {}),
-    },
+    filters,
     pagination: req.queryConfig.pagination,
   })
 

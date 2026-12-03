@@ -8,6 +8,7 @@ import { storeProductCategoriesMiddlewares } from "./product-categories/middlewa
 import { storeProductsMiddlewares } from "./products/middlewares"
 import { storeSellersMiddlewares } from "./sellers/middlewares"
 import { storeReturnReasonsMiddlewares } from "./return-reasons/middlewares"
+import { storeRequestedRecordsMiddlewares } from "./requested-records/middlewares"
 
 export const storeMiddlewares: MiddlewareRoute[] = [
   ...storeCartsMiddlewares,
@@ -18,4 +19,5 @@ export const storeMiddlewares: MiddlewareRoute[] = [
   ...storeProductsMiddlewares,
   ...storeSellersMiddlewares,
   ...storeReturnReasonsMiddlewares,
+  ...storeRequestedRecordsMiddlewares,
 ]

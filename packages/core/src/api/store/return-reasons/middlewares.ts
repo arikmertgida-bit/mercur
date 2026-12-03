@@ -6,7 +6,7 @@ import {
 } from "@medusajs/framework/http"
 import { validateAndTransformQuery } from "@medusajs/framework"
 
-import { validateVisibleReturnReasons } from "../../../utils/return-reason-visibility"
+import { validateVisibleRequestRecords } from "../../../utils/request-visibility"
 import { listTransformQueryConfig } from "./query-config"
 import { StoreReturnReasonsParams } from "./validators"
 
@@ -20,7 +20,7 @@ const ensureVisibleReturnReason = async (
   next: MedusaNextFunction
 ): Promise<void> => {
   try {
-    await validateVisibleReturnReasons(req.scope, [req.params.id])
+    await validateVisibleRequestRecords(req.scope, "return_reason", [req.params.id])
     return next()
   } catch (error) {
     return next(error)

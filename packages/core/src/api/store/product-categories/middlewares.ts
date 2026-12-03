@@ -1,4 +1,9 @@
-import { MiddlewareRoute } from "@medusajs/framework/http"
+import {
+  MedusaNextFunction,
+  MedusaRequest,
+  MedusaResponse,
+  MiddlewareRoute,
+} from "@medusajs/framework/http"
 import { validateAndTransformQuery } from "@medusajs/framework"
 
 import { storeProductCategoryQueryConfig } from "./query-config"
@@ -7,10 +12,16 @@ import {
   StoreProductCategoryParams,
 } from "./validators"
 
-const applyCategoryFilters = (req, _, next) => {
-  req.filterableFields = req.filterableFields ?? {}
-  req.filterableFields.is_active = true
-  req.filterableFields.is_internal = false
+const applyCategoryFilters = (
+  req: MedusaRequest,
+  _res: MedusaResponse,
+  next: MedusaNextFunction
+) => {
+  req.filterableFields = {
+    ...req.filterableFields,
+    is_active: true,
+    is_internal: false,
+  }
   next()
 }
 

@@ -40,6 +40,17 @@ import { getSellerId } from "../../utils/seller-context"
 import { assertSellerImageUrls } from "../../utils/seller-upload"
 import { AndQueryFilter } from "../../../utils/query-filter"
 
+/**
+ * Tags, types, categories and collections are platform records; a product
+ * may only use the ones an admin created or accepted.
+ */
+const requireVisibleCatalogRecords = [
+  requireSellerOwned({ entity: "product_tag", from: "body.tags[].id" }),
+  requireSellerOwned({ entity: "product_type", from: "body.type_id" }),
+  requireSellerOwned({ entity: "product_category", from: "body.categories[].id" }),
+  requireSellerOwned({ entity: "product_collection", from: "body.collection_id" }),
+]
+
 const applySellerProductLinkFilter = async (
   req: AuthenticatedMedusaRequest<never, AndQueryFilter>,
   _res: MedusaResponse,
@@ -214,6 +225,7 @@ export const vendorProductsMiddlewares: MiddlewareRoute[] = [
         entity: "product_attribute_value",
         from: "body.attributes[].value_ids[]",
       }),
+      ...requireVisibleCatalogRecords,
       ensureOwnImageUrls,
       validateAndTransformQuery(
         VendorGetProductParams,
@@ -245,6 +257,7 @@ export const vendorProductsMiddlewares: MiddlewareRoute[] = [
         entity: "shipping_profile",
         from: "body.shipping_profile_id",
       }),
+      ...requireVisibleCatalogRecords,
       requireSellerOwned({
         entity: "product_image",
         from: "body.images[].id",

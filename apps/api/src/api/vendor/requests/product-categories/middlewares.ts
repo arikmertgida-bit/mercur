@@ -3,6 +3,7 @@ import {
   validateAndTransformBody,
   validateAndTransformQuery,
 } from "@medusajs/framework"
+import { requireSellerOwned } from "@mercurjs/core/api/utils/require-seller-owned"
 
 import { listTransformQueryConfig, retrieveTransformQueryConfig } from "./query-config"
 import {
@@ -28,6 +29,10 @@ export const vendorProductCategoryRequestsMiddlewares: MiddlewareRoute[] = [
     matcher: "/vendor/requests/product-categories",
     middlewares: [
       validateAndTransformBody(VendorCreateProductCategoryRequest),
+      requireSellerOwned({
+        entity: "product_category",
+        from: "body.parent_category_id",
+      }),
       validateAndTransformQuery(
         VendorGetProductCategoryRequestsParams,
         retrieveTransformQueryConfig

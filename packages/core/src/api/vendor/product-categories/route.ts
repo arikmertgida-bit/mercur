@@ -5,6 +5,11 @@ import {
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { HttpTypes } from "@mercurjs/types"
 
+import {
+  excludeIds,
+  getUnapprovedRequestIds,
+  pruneCategoryChildren,
+} from "../../../utils/request-visibility"
 import { VendorGetProductCategoriesParamsInput, VendorGetProductCategoriesParamsType } from "./validators"
 
 export const GET = async (
@@ -29,12 +34,19 @@ export const GET = async (
     filters.name = { $ilike: `%${q}%` }
   }
 
+  const hiddenIds = await getUnapprovedRequestIds(req.scope, "product_category")
+
   const { data: product_categories, metadata } = await query.graph({
     entity: "product_category",
     fields: req.queryConfig.fields,
-    filters,
+    filters: excludeIds(filters, hiddenIds),
     pagination: req.queryConfig.pagination,
   })
+
+  const hidden = new Set(hiddenIds)
+  for (const category of product_categories) {
+    pruneCategoryChildren(category, hidden, { publicOnly: false })
+  }
 
   res.json({
     product_categories,

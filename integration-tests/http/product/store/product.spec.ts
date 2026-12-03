@@ -13,6 +13,7 @@ import {
     generateStoreHeaders,
 } from "../../../helpers/create-admin-user"
 import { createSellerUser } from "../../../helpers/create-seller-user"
+import { syncTestCustomFields } from "../../../helpers/custom-fields"
 import { ensureVendorShippingProfile } from "../../../helpers/create-product"
 
 jest.setTimeout(60000)
@@ -35,6 +36,7 @@ medusaIntegrationTestRunner({
             })
 
             beforeEach(async () => {
+                await syncTestCustomFields(appContainer)
                 await createAdminUser(dbConnection, adminHeaders, appContainer)
 
                 const salesChannelModule =

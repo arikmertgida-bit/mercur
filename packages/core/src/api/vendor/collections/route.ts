@@ -6,6 +6,7 @@ import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { HttpTypes } from "@mercurjs/types"
 import { VendorGetCollectionsParamsType } from "./validators"
 import { wrapCollectionsWithProducts } from "./helpers"
+import { excludeUnapprovedRequests } from "../../../utils/request-visibility"
 
 export const GET = async (
   req: AuthenticatedMedusaRequest<VendorGetCollectionsParamsType>,
@@ -20,7 +21,11 @@ export const GET = async (
   const { data: collections, metadata } = await query.graph({
     entity: "product_collection",
     fields: req.queryConfig.fields.filter(field => !field.includes("products")),
-    filters: req.filterableFields,
+    filters: await excludeUnapprovedRequests(
+      req.scope,
+      "product_collection",
+      req.filterableFields
+    ),
     pagination: req.queryConfig.pagination,
   })
 

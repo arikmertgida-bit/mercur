@@ -53,7 +53,10 @@ import {
   validateSellerStockLocationAddresses,
   validateSellerStockLocations,
 } from "../vendor/stock-locations/helpers"
-import { validateVisibleReturnReasons } from "../../utils/return-reason-visibility"
+import {
+  RequestableEntity,
+  validateVisibleRequestRecords,
+} from "../../utils/request-visibility"
 import { getSellerId } from "./seller-context"
 
 /**
@@ -97,6 +100,15 @@ const withinParent =
     }
     await check(scope, within, ids)
   }
+
+/**
+ * Platform catalog records a seller may name once they are visible: created
+ * by an admin, or requested and accepted.
+ */
+const visibleRequestRecords =
+  (entity: RequestableEntity): OwnershipCheck =>
+  async ({ scope }, ids) =>
+    validateVisibleRequestRecords(scope, entity, ids)
 
 const rulesOf = (kind: PromotionRuleKind): OwnershipCheck =>
   withinParent((scope, promotionId, ids) =>
@@ -160,7 +172,11 @@ const OWNERSHIP_CHECKS = {
   claim_order_item: itemsOfOrderOf("order_claim"),
   exchange_order_item: itemsOfOrderOf("order_exchange"),
   return_order_item: itemsOfOrderOf("return"),
-  return_reason: async ({ scope }, ids) => validateVisibleReturnReasons(scope, ids),
+  return_reason: visibleRequestRecords("return_reason"),
+  product_tag: visibleRequestRecords("product_tag"),
+  product_type: visibleRequestRecords("product_type"),
+  product_category: visibleRequestRecords("product_category"),
+  product_collection: visibleRequestRecords("product_collection"),
   seller_membership: async ({ scope, actorId }, ids) =>
     validateMemberOfSellers(scope, actorId, ids),
 } satisfies Record<string, OwnershipCheck>

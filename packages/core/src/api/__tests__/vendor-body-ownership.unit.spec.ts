@@ -39,19 +39,19 @@ import {
  * and has no seller link:
  * - region_id, provider_id, tax_id: marketplace regions, fulfillment and
  *   payment providers, tax settings.
- * - collection_id: the marketplace collection catalog.
  * - external_id: free text from an outside system.
  * - refund_reason_id: refund reasons are admin-managed; GET /vendor/refund-reasons
  *   lists them all, unfiltered.
- * - type_id: product types and shipping option types are admin-managed;
- *   /vendor/product-types and /vendor/shipping-option-types are GET only.
+ * - type_id: on the routes left (shipping options) a shipping option type,
+ *   admin-managed; /vendor/shipping-option-types is GET only. A product's
+ *   type_id, like its tags, categories and collection, is declared: a
+ *   requested record stays unusable until an admin accepts it.
  * Anything else that names a record is declared with `requireSellerOwned`
  * on its route.
  */
 const PLATFORM_KEYS = new Set([
   "region_id",
   "provider_id",
-  "collection_id",
   "external_id",
   "tax_id",
   "refund_reason_id",
@@ -59,15 +59,10 @@ const PLATFORM_KEYS = new Set([
 ])
 
 /**
- * Route fields that name platform records: categories and tags are the
- * marketplace catalog (GET only on the vendor API, no seller link), and
- * fulfillment providers and sales channels are platform settings.
+ * Route fields that name platform settings: fulfillment providers and sales
+ * channels.
  */
 const PLATFORM_ROUTE_FIELDS = new Set([
-  "POST /vendor/products body.categories[].id",
-  "POST /vendor/products/:id body.categories[].id",
-  "POST /vendor/products body.tags[].id",
-  "POST /vendor/products/:id body.tags[].id",
   "POST /vendor/stock-locations/:id/fulfillment-providers body.add[]",
   "POST /vendor/stock-locations/:id/fulfillment-providers body.remove[]",
   "POST /vendor/stock-locations/:id/sales-channels body.add[]",
