@@ -42,7 +42,7 @@ export const useReturns = (
   query?: HttpTypes.AdminReturnFilters,
   options?: Omit<
     UseQueryOptions<
-      HttpTypes.AdminReturnFilters,
+      HttpTypes.AdminReturnsResponse,
       ClientError,
       HttpTypes.AdminReturnsResponse,
       QueryKey
@@ -62,22 +62,18 @@ export const useReturns = (
 export const useInitiateReturn = (
   orderId: string,
   options?: UseMutationOptions<
-    HttpTypes.AdminReturnResponse,
+    InferClientOutput<typeof sdk.admin.returns.mutate>,
     ClientError,
-    HttpTypes.AdminInitiateReturnRequest
+    InferClientInput<typeof sdk.admin.returns.mutate>
   >
 ) => {
   return useMutation({
     ...options,
-    mutationFn: (payload: HttpTypes.AdminInitiateReturnRequest) =>
+    mutationFn: (payload: InferClientInput<typeof sdk.admin.returns.mutate>) =>
       sdk.admin.returns.mutate(payload),
     onSuccess: (data, variables, context) => {
       queryClient.invalidateQueries({
         queryKey: ordersQueryKeys.details(),
-      })
-
-      queryClient.invalidateQueries({
-        queryKey: ordersQueryKeys.preview(orderId),
       })
 
       queryClient.invalidateQueries({
@@ -339,21 +335,23 @@ export const useAddReturnShipping = (
   })
 }
 
+type UpdateReturnShippingInput = Omit<
+  InferClientInput<typeof sdk.admin.returns.$id.shippingMethod.$actionId.mutate>,
+  "$id" | "$actionId"
+> & { actionId: string }
+
 export const useUpdateReturnShipping = (
   id: string,
   orderId: string,
   options?: UseMutationOptions<
-    HttpTypes.AdminReturnResponse,
+    InferClientOutput<typeof sdk.admin.returns.$id.shippingMethod.$actionId.mutate>,
     ClientError,
-    HttpTypes.AdminAddReturnShipping & { actionId: string }
+    UpdateReturnShippingInput
   >
 ) => {
   return useMutation({
     ...options,
-    mutationFn: ({
-      actionId,
-      ...payload
-    }: HttpTypes.AdminAddReturnShipping & { actionId: string }) =>
+    mutationFn: ({ actionId, ...payload }: UpdateReturnShippingInput) =>
       sdk.admin.returns.$id.shippingMethod.$actionId.mutate({
         $id: id,
         $actionId: actionId,

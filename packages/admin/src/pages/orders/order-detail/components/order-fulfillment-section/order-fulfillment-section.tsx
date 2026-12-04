@@ -1,10 +1,5 @@
-import {
-  AdminOrder,
-  AdminOrderFulfillment,
-  AdminOrderLineItem,
-  HttpTypes,
-  OrderLineItemDTO,
-} from "@medusajs/types"
+import { AdminOrderLineItem } from "@medusajs/types"
+import type { HttpTypes } from "@mercurjs/types"
 import {
   Container,
   Copy,
@@ -25,7 +20,7 @@ import { getLocaleAmount } from "../../../../../lib/money-amount-helpers"
 import { FulfillmentSetType } from "../../../../locations/common/constants"
 
 type OrderFulfillmentSectionProps = {
-  order: AdminOrder
+  order: HttpTypes.AdminOrderDetail
 }
 
 export const OrderFulfillmentSection = ({
@@ -47,7 +42,7 @@ const UnfulfilledItem = ({
   item,
   currencyCode,
 }: {
-  item: OrderLineItemDTO & { variant: HttpTypes.AdminProductVariant }
+  item: AdminOrderLineItem
   currencyCode: string
 }) => {
   return (
@@ -101,7 +96,7 @@ const UnfulfilledItem = ({
   )
 }
 
-const UnfulfilledItemBreakdown = ({ order }: { order: AdminOrder }) => {
+const UnfulfilledItemBreakdown = ({ order }: { order: HttpTypes.AdminOrderDetail }) => {
   const unfulfilledItemsWithShipping = order.items.filter(
     (i) => i.requires_shipping && i.detail.fulfilled_quantity < i.quantity
   )
@@ -136,7 +131,7 @@ const UnfulfilledItemDisplay = ({
   unfulfilledItems,
   requiresShipping = false,
 }: {
-  order: AdminOrder
+  order: HttpTypes.AdminOrderDetail
   unfulfilledItems: AdminOrderLineItem[]
   requiresShipping: boolean
 }) => {
@@ -180,8 +175,8 @@ const Fulfillment = ({
   fulfillment,
   index,
 }: {
-  fulfillment: AdminOrderFulfillment
-  order: AdminOrder
+  fulfillment: HttpTypes.AdminOrderDetailFulfillment
+  order: HttpTypes.AdminOrderDetail
   index: number
 }) => {
   const { t } = useTranslation()
@@ -189,7 +184,7 @@ const Fulfillment = ({
   const canViewLocations = useCan("stock_locations")
   const showLocation = !!fulfillment.location_id && canViewLocations
   const isPickUpFulfillment =
-    fulfillment.shipping_option?.service_zone.fulfillment_set.type ===
+    fulfillment.shipping_option?.service_zone?.fulfillment_set?.type ===
     FulfillmentSetType.Pickup
 
   const { stock_location, isError, error } = useStockLocation(
@@ -254,7 +249,7 @@ const Fulfillment = ({
           {t("orders.fulfillment.itemsLabel")}
         </Text>
         <ul>
-          {fulfillment.items.map((f_item) => (
+          {(fulfillment.items || []).map((f_item) => (
             <li key={f_item.line_item_id}>
               <Text size="small" leading="compact">
                 {f_item.quantity}x {f_item.title}

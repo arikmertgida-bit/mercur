@@ -58,6 +58,7 @@ import {
 } from "../../../../../hooks/api/orders.tsx";
 import { useMarkPaymentCollectionAsPaid } from "../../../../../hooks/api/payment-collections.tsx";
 import { useReservationItems } from "../../../../../hooks/api/reservations.tsx";
+import { getReturnItemReasonLabel } from "../../../../../lib/return-item-reason";
 import { useReturns } from "../../../../../hooks/api/returns.tsx";
 import { useDate } from "../../../../../hooks/use-date.tsx";
 import {
@@ -102,7 +103,7 @@ export const OrderSummarySection = ({ order }: OrderSummarySectionProps) => {
 
   const { mutateAsync: markAsPaid } = useMarkPaymentCollectionAsPaid(
     order.id,
-    unpaidPaymentCollection?.id,
+    unpaidPaymentCollection?.id ?? "",
   );
 
   const pendingDifference = order.summary?.pending_difference || 0;
@@ -368,7 +369,7 @@ const Item = ({
   const isInventoryManaged = !!item.variant?.inventory_items?.length;
   const hasInventoryKit =
     (item.variant?.inventory_items?.length || 0) > 1 ||
-    item.variant?.inventory_items?.some((i) => i.required_quantity > 1);
+    item.variant?.inventory_items?.some((i) => (i.required_quantity ?? 0) > 1);
   const hasUnfulfilledItems =
     item.quantity - item.detail.fulfilled_quantity > 0;
 
@@ -673,7 +674,7 @@ const CostBreakdown = ({
                   <div>
                     <span className="txt-small">
                       {sm.name}
-                      {sm.detail.return_id &&
+                      {sm.detail?.return_id &&
                         ` (${t("fields.returnShipping")})`}{" "}
                       <ShippingInfoPopover shippingMethod={sm} />
                     </span>
@@ -1058,19 +1059,25 @@ const InventoryKitBreakdown = ({ item }: { item: AdminOrderLineItem }) => {
       {isOpen && (
         <div className="flex flex-col gap-1 px-6 pb-4">
           {inventory.map((i) => {
+            const inventoryItem = i.inventory;
+
+            if (!inventoryItem) {
+              return null;
+            }
+
             return (
               <div
-                key={i.inventory.id}
+                key={inventoryItem.id}
                 className="flex items-center justify-between gap-x-2"
               >
                 <div>
                   <span className="txt-small text-ui-fg-subtle font-medium">
-                    {i.inventory.title}
+                    {inventoryItem.title}
 
-                    {i.inventory.sku && (
+                    {inventoryItem.sku && (
                       <span className="text-ui-fg-subtle font-normal">
                         {" "}
-                        ⋅ {i.inventory.sku}
+                        ⋅ {inventoryItem.sku}
                       </span>
                     )}
                   </span>
@@ -1101,6 +1108,7 @@ const ReturnBreakdownWithDamages = ({
 
   const item = orderReturn?.items?.find((ri) => ri.item_id === itemId);
   const damagedQuantity = item?.damaged_quantity || 0;
+  const reasonLabel = item ? getReturnItemReasonLabel(item) : null;
 
   return (
     item && (
@@ -1122,13 +1130,13 @@ const ReturnBreakdownWithDamages = ({
             </Tooltip>
           )}
 
-          {item?.reason && (
+          {reasonLabel && (
             <Badge
               size="2xsmall"
               className="cursor-default select-none capitalize"
               rounded="full"
             >
-              {item?.reason?.label}
+              {reasonLabel}
             </Badge>
           )}
         </div>
@@ -1166,6 +1174,7 @@ const ReturnBreakdown = ({
   const isRequested = orderReturn.status === "requested";
   const item = orderReturn?.items?.find((ri) => ri.item_id === itemId);
   const damagedQuantity = item?.damaged_quantity || 0;
+  const reasonLabel = item ? getReturnItemReasonLabel(item) : null;
 
   return (
     item && (
@@ -1200,13 +1209,13 @@ const ReturnBreakdown = ({
               </Tooltip>
             )}
 
-            {item?.reason && (
+            {reasonLabel && (
               <Badge
                 size="2xsmall"
                 className="cursor-default select-none capitalize"
                 rounded="full"
               >
-                {item?.reason?.label}
+                {reasonLabel}
               </Badge>
             )}
           </div>

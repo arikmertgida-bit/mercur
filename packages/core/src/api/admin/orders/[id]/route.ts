@@ -1,11 +1,13 @@
 import { getOrderDetailWorkflow } from "@medusajs/core-flows"
 import { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework"
-import { HttpTypes } from "@medusajs/types"
+import { HttpTypes } from "@mercurjs/types"
 
+import { toHttpOrder } from "../../../../utils/http-order"
 import {
   normalizeOrderPaymentCollections,
   withCartPaymentCollectionFields,
 } from "../../../utils/split-order-payment-status"
+import { AdminGetOrderParamsInput, AdminGetOrderParamsType } from "../validators"
 
 // Only GET is overridden. Medusa resolves duplicate routes per method, so the
 // stock POST would keep working on its own — but the generated route manifest
@@ -13,12 +15,13 @@ import {
 // typed client to keep seeing it.
 export { POST } from "@medusajs/medusa/api/admin/orders/[id]/route"
 
-type AdminGetOrderQuery = { version?: number }
-
 export const GET = async (
-  req: AuthenticatedMedusaRequest<never, AdminGetOrderQuery>,
-  res: MedusaResponse<HttpTypes.AdminOrderResponse>
-) => {
+  req: AuthenticatedMedusaRequest<
+    AdminGetOrderParamsInput,
+    AdminGetOrderParamsType
+  >,
+  res: MedusaResponse<HttpTypes.AdminOrderDetailResponse>
+): Promise<void> => {
   const workflow = getOrderDetailWorkflow(req.scope)
   const { result } = await workflow.run({
     input: {
@@ -30,12 +33,5 @@ export const GET = async (
 
   normalizeOrderPaymentCollections(result, req.queryConfig.fields)
 
-  res.json({
-    // @ts-expect-error -- Medusa boundary: getOrderDetailWorkflow is typed as
-    // returning the module `OrderDetailDTO` while the route contract is the
-    // HTTP `AdminOrder`. They differ only in serialization (BigNumber ->
-    // number, optional -> nullable); Medusa's stock route returns the same
-    // object.
-    order: result,
-  })
+  res.json({ order: toHttpOrder(result) })
 }

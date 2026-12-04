@@ -20,17 +20,18 @@ export const ReturnCreate = () => {
   const navigate = useNavigate()
   const { t } = useTranslation()
 
+  // The form warns when the return location has no stock level for an item.
   const { order } = useOrder(id, {
-    fields: DEFAULT_FIELDS,
+    fields: `${DEFAULT_FIELDS},*items.variant.inventory_items.inventory.location_levels`,
   })
 
   const { order: preview } = useOrderPreview(id, undefined, {})
 
-  const [activeReturnId, setActiveReturnId] = useState()
+  const [activeReturnId, setActiveReturnId] = useState<string>()
 
-  const { mutateAsync: initiateReturn } = useInitiateReturn(order.id)
+  const { mutateAsync: initiateReturn } = useInitiateReturn(id)
 
-  const { return: activeReturn } = useReturn(activeReturnId, undefined, {
+  const { return: activeReturn } = useReturn(activeReturnId ?? "", undefined, {
     enabled: !!activeReturnId,
   })
 
@@ -44,7 +45,7 @@ export const ReturnCreate = () => {
         if (preview.order_change.change_type === "return_request") {
           setActiveReturnId(preview.order_change.return_id)
         } else {
-          navigate(`/orders/${order.id}`, { replace: true })
+          navigate(`/orders/${id}`, { replace: true })
           toast.error(t("orders.returns.activeChangeError"))
         }
 
@@ -54,11 +55,11 @@ export const ReturnCreate = () => {
       IS_REQUEST_RUNNING = true
 
       try {
-        const orderReturn = await initiateReturn({ order_id: order.id })
-        setActiveReturnId(orderReturn.id)
+        const { return: createdReturn } = await initiateReturn({ order_id: id })
+        setActiveReturnId(createdReturn.id)
       } catch (e) {
-        navigate(`/orders/${order.id}`, { replace: true })
-        toast.error(e.message)
+        navigate(`/orders/${id}`, { replace: true })
+        toast.error(e instanceof Error ? e.message : t("general.unknownError"))
       } finally {
         IS_REQUEST_RUNNING = false
       }
@@ -70,7 +71,7 @@ export const ReturnCreate = () => {
 	navigate,
 	t,
 	initiateReturn,
-	order.id
+	id
 ])
 
   return (

@@ -61,11 +61,13 @@ export const OrderActiveEditSection = ({
   const { mutateAsync: cancelOrderEdit } = useCancelOrderEdit(order.id);
   const { mutateAsync: confirmOrderEdit } = useConfirmOrderEdit(order.id);
 
-  const isPending = orderPreview.order_change?.status === "pending";
+  const isPending = orderPreview?.order_change?.status === "pending";
 
   const [addedItems, removedItems] = useMemo(() => {
-    const added = [];
-    const removed = [];
+    const added: { item: HttpTypes.AdminOrderLineItem; quantity: number }[] =
+      [];
+    const removed: { item: HttpTypes.AdminOrderLineItem; quantity: number }[] =
+      [];
 
     const orderLookupMap = new Map(order.items.map((i) => [i.id, i]));
 
@@ -101,7 +103,7 @@ export const OrderActiveEditSection = ({
 
       toast.success(t("orders.edits.toast.confirmedSuccessfully"));
     } catch (e) {
-      toast.error(e.message);
+      toast.error(e instanceof Error ? e.message : t("general.unknownError"));
     }
   };
 
@@ -111,7 +113,7 @@ export const OrderActiveEditSection = ({
 
       toast.success(t("orders.edits.toast.canceledSuccessfully"));
     } catch (e) {
-      toast.error(e.message);
+      toast.error(e instanceof Error ? e.message : t("general.unknownError"));
     }
   };
 

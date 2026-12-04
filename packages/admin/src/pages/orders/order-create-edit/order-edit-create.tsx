@@ -22,7 +22,7 @@ export const OrderEditCreate = () => {
   })
 
   const { order: preview } = useOrderPreview(id)
-  const { mutateAsync: createOrderEdit } = useCreateOrderEdit(order.id)
+  const { mutateAsync: createOrderEdit } = useCreateOrderEdit(id)
 
   useEffect(() => {
     async function run() {
@@ -46,7 +46,7 @@ export const OrderEditCreate = () => {
           order_id: preview.id,
         })
       } catch (e) {
-        toast.error(e.message)
+        toast.error(e instanceof Error ? e.message : t("general.unknownError"))
         navigate(`/orders/${preview.id}`, { replace: true })
       } finally {
         IS_REQUEST_RUNNING = false

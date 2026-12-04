@@ -41,6 +41,18 @@ export type VendorOrderListResponse = PaginatedResponse<{
   orders: VendorOrder[]
 }>
 
+// The admin order detail route runs the same detail workflow over the same
+// graph as the vendor route, so its wire shape is the vendor one.
+export type AdminOrderDetailFulfillment = VendorOrderFulfillment
+export type AdminOrderDetail = VendorOrder
+
+export interface AdminOrderDetailResponse {
+  /**
+   * The order's details.
+   */
+  order: AdminOrderDetail
+}
+
 export interface VendorOrderPreviewResponse {
   /**
    * The order preview details.

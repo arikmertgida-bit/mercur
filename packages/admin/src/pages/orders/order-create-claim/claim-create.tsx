@@ -24,12 +24,12 @@ export const ClaimCreate = () => {
 
   const { order: preview } = useOrderPreview(id)
   const [activeClaimId, setActiveClaimId] = useState<string>()
-  const { mutateAsync: createClaim } = useCreateClaim(order.id)
+  const { mutateAsync: createClaim } = useCreateClaim(id)
 
   const { claim } = useClaim(activeClaimId ?? "", undefined, {
     enabled: !!activeClaimId,
   })
-  const { return: orderReturn } = useReturn(claim?.return_id, undefined, {
+  const { return: orderReturn } = useReturn(claim?.return_id ?? "", undefined, {
     enabled: !!claim?.return_id,
   })
 
@@ -60,7 +60,7 @@ export const ClaimCreate = () => {
 
         setActiveClaimId(createdClaim.id)
       } catch (e) {
-        toast.error(e.message)
+        toast.error(e instanceof Error ? e.message : t("general.unknownError"))
         navigate(`/orders/${preview.id}`, { replace: true })
       } finally {
         IS_REQUEST_RUNNING = false

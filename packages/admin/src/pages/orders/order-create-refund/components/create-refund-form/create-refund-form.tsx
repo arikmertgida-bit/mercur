@@ -120,9 +120,16 @@ export const CreateRefundForm = ({ order }: CreateRefundFormProps) => {
     seedAmount(selectedPaymentAmount);
   }, [seedAmount, selectedPaymentAmount]);
 
-  const { mutateAsync, isPending } = useRefundPayment(order.id, payment?.id);
+  const { mutateAsync, isPending } = useRefundPayment(
+    order.id,
+    payment?.id ?? "",
+  );
 
   const handleSubmit = form.handleSubmit(async (data) => {
+    if (!payment) {
+      return;
+    }
+
     // The schema only accepts a positive amount.
     const amount = data.amount.float ?? 0;
 
@@ -136,7 +143,7 @@ export const CreateRefundForm = ({ order }: CreateRefundFormProps) => {
         onSuccess: () => {
           toast.success(
             t("orders.payment.refundPaymentSuccess", {
-              amount: formatCurrency(amount, payment?.currency_code),
+              amount: formatCurrency(amount, payment.currency_code),
             }),
           );
 
@@ -373,7 +380,10 @@ export const CreateRefundForm = ({ order }: CreateRefundFormProps) => {
               type="submit"
               variant="primary"
               size="small"
-              disabled={!!Object.keys(form.formState.errors || {}).length}
+              disabled={
+                !payment ||
+                !!Object.keys(form.formState.errors || {}).length
+              }
               data-testid="order-create-refund-save-button"
             >
               {t("actions.save")}

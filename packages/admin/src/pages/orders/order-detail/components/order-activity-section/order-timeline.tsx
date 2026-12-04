@@ -6,11 +6,10 @@ import { PropsWithChildren, ReactNode, useMemo, useState } from "react";
 import {
   AdminClaim,
   AdminExchange,
-  AdminFulfillment,
-  AdminOrder,
   AdminOrderChange,
   AdminReturn,
 } from "@medusajs/types";
+import type { HttpTypes } from "@mercurjs/types";
 import { useTranslation } from "react-i18next";
 import {
   PermissionAction,
@@ -27,7 +26,7 @@ import {
   useOrderChanges,
   useOrderLineItems,
 } from "../../../../../hooks/api";
-import { useCancelClaim, useClaims } from "../../../../../hooks/api/claims";
+import { useClaims } from "../../../../../hooks/api/claims";
 import {
   useCancelExchange,
   useExchanges,
@@ -37,12 +36,18 @@ import { useDate } from "../../../../../hooks/use-date";
 import { getFormattedAddress } from "../../../../../lib/addresses";
 import { getStylizedAmount } from "../../../../../lib/money-amount-helpers";
 import { getPaymentsFromOrder } from "../../../../../lib/orders";
-import { getOrderChangeActionDetails } from "../../../../../lib/order-change-action";
+import {
+  getChangedAddress,
+  getChangedText,
+  getOrderChangeActionDetails,
+  getOrderUpdateDetails,
+} from "../../../../../lib/order-change-action";
 import ActivityItems from "./activity-items";
 import ChangeDetailsTooltip from "./change-details-tooltip";
+import { ClaimBody } from "./claim-body";
 
 type OrderTimelineProps = {
-  order: AdminOrder;
+  order: HttpTypes.AdminOrderDetail;
 };
 
 /**
@@ -112,12 +117,11 @@ export const OrderTimeline = ({ order }: OrderTimelineProps) => {
 
 type Activity = {
   title: ReactNode;
-  timestamp: string | Date;
+  timestamp: string | Date | null;
   children?: ReactNode;
-  itemsToSend?: (
+  itemsToSend?:
     | AdminClaim["additional_items"]
-    | AdminExchange["additional_items"]
-  )[];
+    | AdminExchange["additional_items"];
   itemsToReturn?: AdminReturn["items"];
   itemsMap?: Map<string, AdminOrderLineItem>;
 };
@@ -125,8 +129,8 @@ type Activity = {
 export const getActivityContentKey = (item: Activity): string =>
   `${typeof item.title === "string" ? item.title : ""}|${String(item.timestamp)}`;
 
-const useActivityItems = (order: AdminOrder): Activity[] => {
-  const { t } = useTranslation();
+const useActivityItems = (order: HttpTypes.AdminOrderDetail): Activity[] => {
+  const { t, i18n } = useTranslation();
   const extensionActivity = useExtensionActivity("order", order);
 
   const { order_changes: orderChanges = [] } = useOrderChanges(order.id, {
@@ -141,7 +145,7 @@ const useActivityItems = (order: AdminOrder): Activity[] => {
   });
 
   const rmaChanges = orderChanges.filter(
-    (oc) => !NON_RMA_CHANGE_TYPES.includes(oc.change_type),
+    (oc) => !NON_RMA_CHANGE_TYPES.includes(oc.change_type ?? ""),
   );
 
   const missingLineItemIds = getMissingLineItemIds(order, rmaChanges);
@@ -149,7 +153,6 @@ const useActivityItems = (order: AdminOrder): Activity[] => {
     order.id,
 
     {
-      fields: "+quantity",
       item_id: missingLineItemIds,
     },
     {
@@ -158,13 +161,15 @@ const useActivityItems = (order: AdminOrder): Activity[] => {
   );
 
   const itemsMap = useMemo(() => {
-    const _itemsMap = new Map(order?.items?.map((i) => [i.id, i]));
+    const _itemsMap = new Map<string, AdminOrderLineItem>(
+      order?.items?.map((i) => [i.id, i]),
+    );
 
     for (const id of missingLineItemIds) {
       const i = removedLineItems.find((i) => i.item.id === id);
 
       if (i) {
-        _itemsMap.set(id, { ...i.item, quantity: i.quantity }); // copy quantity from OrderItem to OrderLineItem
+        _itemsMap.set(id, i.item);
       }
     }
 
@@ -199,7 +204,6 @@ const useActivityItems = (order: AdminOrder): Activity[] => {
 
   const payments = getPaymentsFromOrder(order);
 
-  const _notes = [];
   const isLoading = false;
   // const { notes, isLoading, isError, error } = useNotes(
   //   {
@@ -285,7 +289,6 @@ const useActivityItems = (order: AdminOrder): Activity[] => {
         children: (
           <FulfillmentCreatedBody
             fulfillment={fulfillment}
-            itemsMap={itemsMap}
           />
         ),
       });
@@ -297,7 +300,6 @@ const useActivityItems = (order: AdminOrder): Activity[] => {
           children: (
             <FulfillmentCreatedBody
               fulfillment={fulfillment}
-              itemsMap={itemsMap}
             />
           ),
         });
@@ -311,7 +313,6 @@ const useActivityItems = (order: AdminOrder): Activity[] => {
             <FulfillmentCreatedBody
               fulfillment={fulfillment}
               isShipment
-              itemsMap={itemsMap}
             />
           ),
         });
@@ -362,7 +363,9 @@ const useActivityItems = (order: AdminOrder): Activity[] => {
           timestamp: ret.received_at,
           itemsToReturn: ret?.items,
           itemsMap,
-          children: <ReturnBody orderReturn={ret} isReceived />,
+          children: (
+            <ReturnBody orderReturn={ret} isCreated={false} isReceived />
+          ),
         });
       }
     }
@@ -473,49 +476,34 @@ const useActivityItems = (order: AdminOrder): Activity[] => {
     for (const update of orderChanges.filter(
       (oc) => oc.change_type === "update_order",
     )) {
-      const updateType = update.actions[0]?.details?.type;
+      const details = getOrderUpdateDetails(update.actions[0]);
+      const updateType = details.type;
+      const byLine = update.created_by ? (
+        <div className="text-ui-fg-subtle mt-2 flex gap-x-2 text-sm">
+          {t("fields.by")} <By id={update.created_by} />
+        </div>
+      ) : null;
 
-      if (updateType === "shipping_address") {
+      if (
+        updateType === "shipping_address" ||
+        updateType === "billing_address"
+      ) {
         items.push({
           title: (
             <ChangeDetailsTooltip
-              title={t(`orders.activity.events.update_order.shipping_address`)}
+              title={t(`orders.activity.events.update_order.${updateType}`)}
               previous={getFormattedAddress({
-                address: update.actions[0].details.old,
+                address: getChangedAddress(details.old),
+                locale: i18n.language,
               }).join(", ")}
               next={getFormattedAddress({
-                address: update.actions[0].details.new,
+                address: getChangedAddress(details.new),
+                locale: i18n.language,
               }).join(", ")}
             />
           ),
           timestamp: update.created_at,
-          children: (
-            <div className="text-ui-fg-subtle mt-2 flex gap-x-2 text-sm">
-              {t("fields.by")} <By id={update.created_by} />
-            </div>
-          ),
-        });
-      }
-
-      if (updateType === "billing_address") {
-        items.push({
-          title: (
-            <ChangeDetailsTooltip
-              title={t(`orders.activity.events.update_order.billing_address`)}
-              previous={getFormattedAddress({
-                address: update.actions[0].details.old,
-              }).join(", ")}
-              next={getFormattedAddress({
-                address: update.actions[0].details.new,
-              }).join(", ")}
-            />
-          ),
-          timestamp: update.created_at,
-          children: (
-            <div className="text-ui-fg-subtle mt-2 flex gap-x-2 text-sm">
-              {t("fields.by")} <By id={update.created_by} />
-            </div>
-          ),
+          children: byLine,
         });
       }
 
@@ -524,16 +512,12 @@ const useActivityItems = (order: AdminOrder): Activity[] => {
           title: (
             <ChangeDetailsTooltip
               title={t(`orders.activity.events.update_order.email`)}
-              previous={update.actions[0].details.old}
-              next={update.actions[0].details.new}
+              previous={getChangedText(details.old)}
+              next={getChangedText(details.new)}
             />
           ),
           timestamp: update.created_at,
-          children: (
-            <div className="text-ui-fg-subtle mt-2 flex gap-x-2 text-sm">
-              {t("fields.by")} <By id={update.created_by} />
-            </div>
-          ),
+          children: byLine,
         });
       }
     }
@@ -556,7 +540,10 @@ const useActivityItems = (order: AdminOrder): Activity[] => {
     items.push(...extensionActivity);
 
     const sortedActivities = items.sort((a, b) => {
-      return new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime();
+      return (
+        new Date(b.timestamp ?? 0).getTime() -
+        new Date(a.timestamp ?? 0).getTime()
+      );
     });
 
     const createdAt = {
@@ -580,13 +567,14 @@ const useActivityItems = (order: AdminOrder): Activity[] => {
 	itemsMap,
 	claims,
 	extensionActivity,
-	t
+	t,
+	i18n.language
 ]);
 };
 
 type OrderActivityItemProps = PropsWithChildren<{
   title: ReactNode;
-  timestamp: string | Date;
+  timestamp: string | Date | null;
   isFirst?: boolean;
   itemsToSend?:
     | AdminClaim["additional_items"]
@@ -790,13 +778,13 @@ const OrderActivityCollapsible = ({
 const FulfillmentCreatedBody = ({
   fulfillment,
 }: {
-  fulfillment: AdminFulfillment;
-  itemsMap: Map<string, AdminOrderLineItem>;
+  fulfillment: HttpTypes.AdminOrderDetailFulfillment;
+  isShipment?: boolean;
 }) => {
   const { t } = useTranslation();
 
   const numberOfItems = (fulfillment.items || []).reduce(
-    (acc, item) => acc + item.quantity,
+    (acc, item) => acc + (item.quantity || 0),
     0,
   );
 
@@ -870,81 +858,6 @@ const ReturnBody = ({
             </Button>
           </PermissionAction>
         </>
-      )}
-    </div>
-  );
-};
-
-const ClaimBody = ({
-  claim,
-  claimReturn,
-}: {
-  claim: AdminClaim;
-  claimReturn?: AdminReturn;
-}) => {
-  const prompt = usePrompt();
-  const { t } = useTranslation();
-
-  const isCanceled = !!claim.created_at;
-
-  const { mutateAsync: cancelClaim } = useCancelClaim(claim.id, claim.order_id);
-
-  const onCancel = async () => {
-    const res = await prompt({
-      title: t("orders.claims.cancel.title"),
-      description: t("orders.claims.cancel.description"),
-      confirmText: t("actions.confirm"),
-      cancelText: t("actions.cancel"),
-    });
-
-    if (!res) {
-      return;
-    }
-
-    await cancelClaim().catch((error) => {
-      toast.error(error.message);
-    });
-  };
-
-  const outboundItems = (claim.additional_items || []).reduce(
-    (acc, item) => acc + item.quantity,
-    0,
-  );
-
-  const inboundItems = (claimReturn?.items || []).reduce(
-    (acc, item) => acc + item.quantity,
-    0,
-  );
-
-  return (
-    <div>
-      {outboundItems > 0 && (
-        <Text size="small" className="text-ui-fg-subtle">
-          {t("orders.activity.events.claim.itemsInbound", {
-            count: outboundItems,
-          })}
-        </Text>
-      )}
-
-      {inboundItems > 0 && (
-        <Text size="small" className="text-ui-fg-subtle">
-          {t("orders.activity.events.claim.itemsOutbound", {
-            count: inboundItems,
-          })}
-        </Text>
-      )}
-
-      {!isCanceled && (
-        <PermissionAction permission="orders.returns:edit">
-          <Button
-            onClick={onCancel}
-            className="text-ui-fg-subtle h-auto px-0 leading-none hover:bg-transparent"
-            variant="transparent"
-            size="small"
-          >
-            {t("actions.cancel")}
-          </Button>
-        </PermissionAction>
       )}
     </div>
   );
@@ -1097,7 +1010,7 @@ const TransferOrderRequestBody = ({
   return (
     <div>
       <Text size="small" className="text-ui-fg-subtle">
-        {t("orders.activity.from")}: {action.details?.original_email}
+        {t("orders.activity.from")}: {String(action.details?.original_email ?? "")}
       </Text>
 
       <Text size="small" className="text-ui-fg-subtle">
@@ -1154,7 +1067,10 @@ function countItemsChange(actions: AdminOrderChange["actions"]) {
 /**
  * Get IDs of missing line items that were removed from the order.
  */
-function getMissingLineItemIds(order: AdminOrder, changes: AdminOrderChange[]) {
+function getMissingLineItemIds(
+  order: HttpTypes.AdminOrderDetail,
+  changes: AdminOrderChange[],
+) {
   if (!changes?.length) {
     return [];
   }

@@ -66,7 +66,7 @@ export const OrderEditCreateForm = ({ order, preview }: ReturnCreateFormProps) =
       handleSuccess();
     } catch (e) {
       toast.error(t('general.error'), {
-        description: e.message
+        description: e instanceof Error ? e.message : t("general.unknownError")
       });
     }
   });

@@ -1,6 +1,9 @@
 import { z } from "zod"
 
-import { AdminGetOrdersParams as CoreAdminGetOrdersParams } from "@medusajs/medusa/api/admin/orders/validators"
+import {
+  AdminGetOrdersOrderParams as CoreAdminGetOrdersOrderParams,
+  AdminGetOrdersParams as CoreAdminGetOrdersParams,
+} from "@medusajs/medusa/api/admin/orders/validators"
 
 // Core's schema is a `.transform(...)` (ZodEffects), so we can't `.merge()` on
 // it directly. Compose via intersection, then re-wrap in a noop `.transform()`
@@ -14,3 +17,8 @@ export const AdminGetOrdersParams = CoreAdminGetOrdersParams.and(
 ).transform((v) => v)
 
 export type AdminGetOrdersParamsType = z.infer<typeof AdminGetOrdersParams>
+
+export type AdminGetOrderParamsType = z.infer<
+  typeof CoreAdminGetOrdersOrderParams
+>
+export type AdminGetOrderParamsInput = Partial<AdminGetOrderParamsType>

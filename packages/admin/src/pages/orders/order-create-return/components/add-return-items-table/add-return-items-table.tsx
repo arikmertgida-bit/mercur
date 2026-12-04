@@ -173,8 +173,8 @@ const sortItems = (
       aValue = a.variant_sku ?? ""
       bValue = b.variant_sku ?? ""
     } else if (field === "returnable_quantity") {
-      aValue = a.quantity - (a.returned_quantity || 0)
-      bValue = b.quantity - (b.returned_quantity || 0)
+      aValue = getReturnableQuantity(a)
+      bValue = getReturnableQuantity(b)
     } else if (field === "refundable_amount") {
       aValue = a.refundable_total ?? 0
       bValue = b.refundable_total ?? 0

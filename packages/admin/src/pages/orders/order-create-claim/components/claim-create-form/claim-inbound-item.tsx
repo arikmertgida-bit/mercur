@@ -22,7 +22,9 @@ import { ConditionalTooltip } from "../../../../../components/common/conditional
 
 type OrderEditItemProps = {
   item: AdminOrderLineItem
-  previewItem: AdminOrderLineItem
+  previewItem: AdminOrderLineItem & {
+    return_requested_total: number
+  }
   currencyCode: string
   index: number
 
@@ -260,6 +262,7 @@ function ClaimInboundItem({
                         <Form.Control>
                           <Input
                             {...field}
+                            value={field.value ?? ""}
                             onBlur={() => {
                               field.onChange(field.value)
                               onUpdate({ internal_note: field.value })

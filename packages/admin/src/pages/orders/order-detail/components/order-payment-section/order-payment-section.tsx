@@ -9,13 +9,9 @@ import { getOrderPaymentStatus } from "@lib/order-helpers";
 import { getPaymentsFromOrder } from "@lib/orders";
 import { getTotalCaptured, getTotalPending } from "@lib/payment";
 import { getCreditLineAmount } from "@lib/credit-line";
+import { CreditLineRefund, CreditLineRefundEntry } from "./credit-line-refund";
 import { ArrowDownRightMini, DocumentText, XCircle } from "@medusajs/icons";
-import type {
-  AdminOrder,
-  AdminPayment,
-  HttpTypes,
-  OrderCreditLineDTO,
-} from "@medusajs/types";
+import type { AdminPayment, HttpTypes } from "@medusajs/types";
 import {
   Badge,
   Button,
@@ -33,8 +29,7 @@ import { Trans, useTranslation } from "react-i18next";
 
 type PaymentBreakdownEntry =
   | { type: "payment"; event: HttpTypes.AdminPayment }
-  | { type: "refund"; event: HttpTypes.AdminRefund }
-  | { type: "credit_line_refund"; event: OrderCreditLineDTO };
+  | { type: "credit_line_refund"; event: CreditLineRefundEntry };
 
 type OrderPaymentSectionProps = {
   order: HttpTypes.AdminOrder;
@@ -42,8 +37,6 @@ type OrderPaymentSectionProps = {
 
 export const OrderPaymentSection = ({ order }: OrderPaymentSectionProps) => {
   const payments = getPaymentsFromOrder(order);
-
-  const refunds = payments.flatMap((payment) => payment?.refunds ?? []);
 
   return (
     <Container
@@ -55,7 +48,6 @@ export const OrderPaymentSection = ({ order }: OrderPaymentSectionProps) => {
       <PaymentBreakdown
         order={order}
         payments={payments}
-        refunds={refunds}
         currencyCode={order.currency_code}
       />
 
@@ -329,85 +321,20 @@ const Payment = ({
   );
 };
 
-const CreditLine = ({
-  creditLine,
-  currencyCode,
-}: {
-  creditLine: OrderCreditLineDTO;
-  currencyCode: string;
-}) => {
-  if (!loyaltyPlugin) {
-    return null;
-  }
-
-  const prettyReference = creditLine.reference
-    ?.split("_")
-    .join(" ")
-    .split("-")
-    .join(" ");
-
-  const prettyReferenceId = creditLine.reference_id ? (
-    <DisplayId id={creditLine.reference_id} />
-  ) : null;
-
-  return (
-    <div className="divide-y">
-      <div className="grid grid-cols-[1fr_1fr_20px] items-center gap-x-4 px-6 py-4 text-ui-fg-subtle sm:grid-cols-[1fr_1fr_1fr_20px]">
-        <div className="w-full min-w-[60px] overflow-hidden">
-          <Text
-            size="small"
-            leading="compact"
-            weight="plus"
-            className="truncate"
-          >
-            <DisplayId id={creditLine.id} />
-          </Text>
-          <Text size="small" leading="compact">
-            {creditLine.created_at
-              ? format(
-                  new Date(creditLine.created_at),
-                  "dd MMM, yyyy, HH:mm:ss",
-                )
-              : "-"}
-          </Text>
-        </div>
-        <div className="hidden items-center justify-end sm:flex">
-          <Text size="small" leading="compact" className="capitalize">
-            {prettyReference} ({prettyReferenceId})
-          </Text>
-        </div>
-        <div className="flex items-center justify-end">
-          <Text size="small" leading="compact">
-            {getLocaleAmount(getCreditLineAmount(creditLine), currencyCode)}
-          </Text>
-        </div>
-      </div>
-    </div>
-  );
-};
-
 const PaymentBreakdown = ({
   order,
   payments,
-  refunds,
   currencyCode,
 }: {
   order: HttpTypes.AdminOrder;
   payments: HttpTypes.AdminPayment[];
-  refunds: HttpTypes.AdminRefund[];
   currencyCode: string;
 }) => {
-  /**
-   * Refunds that are not associated with a payment.
-   */
-  const orderRefunds = refunds.filter((refund) => refund.payment_id === null);
-  const creditLines = order.credit_lines ?? [];
-  const creditLineRefunds = creditLines.filter(
+  const creditLineRefunds = (order.credit_lines ?? []).filter(
     (creditLine) => getCreditLineAmount(creditLine) < 0,
   );
 
   const entries: PaymentBreakdownEntry[] = [
-    ...orderRefunds.map((event) => ({ type: "refund" as const, event })),
     ...payments.map((event) => ({ type: "payment" as const, event })),
     ...creditLineRefunds.map((event) => ({
       type: "credit_line_refund" as const,
@@ -432,23 +359,13 @@ const PaymentBreakdown = ({
                 key={event.id}
                 order={order}
                 payment={event}
-                refunds={refunds.filter(
-                  (refund) => refund.payment_id === event.id,
-                )}
-                currencyCode={currencyCode}
-              />
-            );
-          case "refund":
-            return (
-              <Refund
-                key={event.id}
-                refund={event}
+                refunds={event.refunds ?? []}
                 currencyCode={currencyCode}
               />
             );
           case "credit_line_refund":
             return (
-              <CreditLine
+              <CreditLineRefund
                 key={event.id}
                 creditLine={event}
                 currencyCode={currencyCode}
@@ -460,7 +377,7 @@ const PaymentBreakdown = ({
   );
 };
 
-const Total = ({ order }: { order: AdminOrder }) => {
+const Total = ({ order }: { order: HttpTypes.AdminOrder }) => {
   const { t } = useTranslation();
   const totalPending = getTotalPending(order.payment_collections);
 

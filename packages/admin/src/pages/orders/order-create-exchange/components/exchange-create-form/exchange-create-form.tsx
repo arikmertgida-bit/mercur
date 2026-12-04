@@ -32,7 +32,10 @@ import {
   useUpdateExchangeOutboundShipping,
 } from "../../../../../hooks/api/exchanges.tsx";
 import { currencies } from "../../../../../lib/data/currencies.ts";
-import { getOrderChangeActionDetails } from "../../../../../lib/order-change-action";
+import {
+  getOrderChangeActionAmount,
+  getOrderChangeActionDetails,
+} from "../../../../../lib/order-change-action";
 import { ExchangeInboundSection } from "./exchange-inbound-section.tsx";
 import { ExchangeOutboundSection } from "./exchange-outbound-section.tsx";
 
@@ -250,7 +253,7 @@ export const ExchangeCreateForm = ({
       handleSuccess();
     } catch (e) {
       toast.error(t("general.error"), {
-        description: e.message,
+        description: e instanceof Error ? e.message : t("general.unknownError"),
       });
     }
   });
@@ -368,7 +371,7 @@ export const ExchangeCreateForm = ({
                       const action = item.actions?.find(
                         (act) => act.action === "RETURN_ITEM",
                       );
-                      acc = acc + (action?.amount || 0);
+                      acc = acc + getOrderChangeActionAmount(action);
 
                       return acc;
                     }, 0) * -1,
@@ -397,7 +400,7 @@ export const ExchangeCreateForm = ({
                       const action = item.actions?.find(
                         (act) => act.action === "ITEM_ADD",
                       );
-                      acc = acc + (action?.amount || 0);
+                      acc = acc + getOrderChangeActionAmount(action);
 
                       return acc;
                     }, 0),

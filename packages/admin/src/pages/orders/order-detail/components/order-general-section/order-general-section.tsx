@@ -11,6 +11,7 @@ import {
 } from "@medusajs/ui"
 import { useTranslation } from "react-i18next"
 import { DisplayExtensionZone, DisplayField } from "@mercurjs/dashboard-shared"
+import type { HttpTypes as MercurHttpTypes } from "@mercurjs/types"
 import { ActionMenu } from "../../../../../components/common/action-menu"
 import { useCancelOrder } from "../../../../../hooks/api/orders"
 import { useDate } from "../../../../../hooks/use-date"
@@ -21,7 +22,7 @@ import {
 } from "../../../../../lib/order-helpers"
 
 type OrderGeneralSectionProps = {
-  order: HttpTypes.AdminOrder
+  order: MercurHttpTypes.AdminOrderDetail
 }
 
 const GENERAL_FIELD_IDS = [

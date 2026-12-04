@@ -5,7 +5,6 @@ import {
   AdminOrder,
   AdminOrderPreview,
   AdminReturn,
-  InventoryLevelDTO,
 } from "@medusajs/types"
 import {
   Alert,
@@ -48,7 +47,6 @@ import {
 } from "../../../../../hooks/api/returns"
 import { useShippingOptions } from "../../../../../hooks/api/shipping-options"
 import { useStockLocations } from "../../../../../hooks/api/stock-locations"
-import { sdk } from "../../../../../lib/client"
 import { currencies } from "../../../../../lib/data/currencies"
 import { getStylizedAmount } from "../../../../../lib/money-amount-helpers"
 import { ReturnShippingPlaceholder } from "../../../common/placeholders"
@@ -108,9 +106,6 @@ export const ReturnCreateForm = ({
     value: "0",
     float: 0,
   })
-  const [inventoryMap, setInventoryMap] = useState<
-    Record<string, InventoryLevelDTO[]>
-  >({})
 
   /**
    * HOOKS
@@ -195,16 +190,21 @@ export const ReturnCreateForm = ({
       )
 
       return Promise.resolve({
-        items: previewItems.map((i) => ({
-          item_id: i.id,
-          quantity: i.detail.return_requested_quantity,
-          note: i.actions?.find((a) => a.action === "RETURN_ITEM")
-            ?.internal_note,
-          reason_id: i.actions?.find((a) => a.action === "RETURN_ITEM")?.details
-            ?.reason_id,
-        })),
-        option_id: method ? method.shipping_option_id : "",
-        location_id: activeReturn?.location_id,
+        items: previewItems.map((i) => {
+          const returnAction = i.actions?.find(
+            (a) => a.action === "RETURN_ITEM"
+          )
+
+          return {
+            item_id: i.id,
+            quantity: i.detail.return_requested_quantity,
+            note: returnAction?.internal_note ?? undefined,
+            reason_id:
+              getOrderChangeActionDetails(returnAction).reason_id ?? undefined,
+          }
+        }),
+        option_id: method ? (method.shipping_option_id ?? "") : "",
+        location_id: activeReturn?.location_id ?? undefined,
         send_notification: false,
       })
     },
@@ -246,7 +246,7 @@ export const ReturnCreateForm = ({
             ...items[ind],
             quantity: i.detail.return_requested_quantity,
             note: returnItemAction?.internal_note,
-            reason_id: returnItemAction?.details?.reason_id,
+            reason_id: getOrderChangeActionDetails(returnItemAction).reason_id,
           })
         }
       } else {
@@ -305,8 +305,7 @@ export const ReturnCreateForm = ({
       handleSuccess()
     } catch (e) {
       toast.error(t("general.error"), {
-        description: e.message,
-        dismissLabel: t("actions.close"),
+        description: e instanceof Error ? e.message : t("general.unknownError"),
       })
     }
   })
@@ -330,9 +329,14 @@ export const ReturnCreateForm = ({
     selectedOptionId: string | undefined
   ) => {
     const promises = preview.shipping_methods
-      .map((s) => s.actions?.find((a) => a.action === "SHIPPING_ADD")?.id)
-      .filter(Boolean)
-      .map(deleteReturnShipping)
+      .flatMap((s) => {
+        const actionId = s.actions?.find(
+          (a) => a.action === "SHIPPING_ADD"
+        )?.id
+
+        return actionId ? [actionId] : []
+      })
+      .map((actionId) => deleteReturnShipping(actionId))
 
     await Promise.all(promises)
 
@@ -343,7 +347,7 @@ export const ReturnCreateForm = ({
 
   useEffect(() => {
     if (isShippingPriceEdit) {
-      document.getElementById("js-shipping-input").focus()
+      document.getElementById("js-shipping-input")?.focus()
     }
   }, [isShippingPriceEdit])
 
@@ -356,74 +360,21 @@ export const ReturnCreateForm = ({
       return false
     }
 
-    const allItemsHaveLocation = items
-      .map((_i) => {
-        const item = itemsMap.get(_i.item_id)
-        if (!item?.variant_id) {
-          return true
-        }
+    const allItemsHaveLocation = items.every((_i) => {
+      const item = itemsMap.get(_i.item_id)
 
-        if (!item.variant?.manage_inventory) {
-          return true
-        }
-
-        return inventoryMap[item.variant_id]?.find(
-          (l) => l.location_id === locationId
-        )
-      })
-      .every(Boolean)
-
-    return !allItemsHaveLocation
-  }, [
-	items,
-	inventoryMap,
-	locationId,
-	itemsMap
-])
-
-  useEffect(() => {
-    const getInventoryMap = async () => {
-      const ret: Record<string, InventoryLevelDTO[]> = {}
-
-      if (!items.length) {
-        return ret
+      if (!item?.variant_id || !item.variant?.manage_inventory) {
+        return true
       }
 
-      (
-        await Promise.all(
-          items.map(async (_i) => {
-            const item = itemsMap.get(_i.item_id)
+      const levels =
+        item.variant.inventory_items?.[0]?.inventory?.location_levels ?? []
 
-            if (!item.variant_id) {
-              return undefined
-            }
-            return await sdk.admin.product.retrieveVariant(
-              item.product_id,
-              item.variant_id,
-              { fields: "*inventory,*inventory.location_levels" }
-            )
-          })
-        )
-      )
-        .filter((it) => it?.variant)
-        .forEach((item) => {
-          const { variant } = item
-          const levels = variant.inventory[0]?.location_levels
-
-          if (!levels) {
-            return
-          }
-
-          ret[variant.id] = levels
-        })
-
-      return ret
-    }
-
-    getInventoryMap().then((map) => {
-      setInventoryMap(map)
+      return levels.some((l) => l.location_id === locationId)
     })
-  }, [items, itemsMap])
+
+    return !allItemsHaveLocation
+  }, [items, locationId, itemsMap])
 
   const returnTotal = preview.return_requested_total
 
@@ -590,7 +541,9 @@ export const ReturnCreateForm = ({
                                   onChange={(next) => {
                                     const v = getSingleComboboxValue(next)
                                     onChange(v)
-                                    onLocationChange(v)
+                                    if (v) {
+                                      onLocationChange(v)
+                                    }
                                   }}
                                   {...field}
                                   disabled={locationsGate.denied}
@@ -730,22 +683,16 @@ export const ReturnCreateForm = ({
                     <PanelCurrencyInput
                       id="js-shipping-input"
                       onBlur={() => {
-                        let actionId
-
-                        preview.shipping_methods.forEach((s) => {
-                          if (s.actions) {
-                            for (const a of s.actions) {
-                              if (a.action === "SHIPPING_ADD") {
-                                actionId = a.id
-                              }
-                            }
-                          }
-                        })
+                        const actionId = preview.shipping_methods
+                          .flatMap((s) => s.actions ?? [])
+                          .filter((a) => a.action === "SHIPPING_ADD")
+                          .pop()?.id
 
                         if (actionId) {
                           updateReturnShipping({
                             actionId,
-                            custom_amount: customShippingAmount.float,
+                            custom_amount:
+                              customShippingAmount.float ?? undefined,
                           })
                         }
                         setIsShippingPriceEdit(false)

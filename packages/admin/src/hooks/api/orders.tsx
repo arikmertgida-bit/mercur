@@ -3,10 +3,7 @@ import {
   InferClientInput,
   InferClientOutput,
 } from "@mercurjs/client";
-import {
-  AdminOrderResponse,
-  HttpTypes,
-} from "@medusajs/types";
+import { HttpTypes } from "@medusajs/types";
 import {
   QueryKey,
   useMutation,
@@ -41,9 +38,9 @@ export const useOrder = (
   >,
   options?: Omit<
     UseQueryOptions<
-      AdminOrderResponse,
+      InferClientOutput<typeof sdk.admin.orders.$id.query>,
       ClientError,
-      AdminOrderResponse,
+      InferClientOutput<typeof sdk.admin.orders.$id.query>,
       QueryKey
     >,
     "queryFn" | "queryKey"
