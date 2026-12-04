@@ -13,6 +13,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./image-position": {
+      "types": "./dist/image-position.d.ts",
+      "import": "./dist/image-position.js"
     }
   },
   "files": [

@@ -1,9 +1,11 @@
-import { Avatar, Copy, Text } from "@medusajs/ui";
+import { Copy, Text } from "@medusajs/ui";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { HttpTypes } from "@mercurjs/types";
 import { z } from "zod";
 import { getFormattedAddress, isSameAddress } from "../../../lib/addresses";
+import { parseImagePosition } from "../../../lib/image-position";
+import { CustomerAvatar } from "../customer-avatar";
 
 const CustomerAvatarMetadataSchema = z.object({
   avatar_url: z.string().nullable().optional(),
@@ -24,6 +26,7 @@ const ID = ({ data }: { data: HttpTypes.AdminOrder }) => {
   const email = data.email;
   const fallback = (name || email || "").charAt(0).toUpperCase();
   const avatarUrl = getCustomerAvatarUrl(data.customer);
+  const avatarPosition = parseImagePosition(data.customer?.metadata?.avatar_position);
 
   return (
     <div className="text-ui-fg-subtle grid grid-cols-2 items-center px-6 py-4">
@@ -35,7 +38,7 @@ const ID = ({ data }: { data: HttpTypes.AdminOrder }) => {
         className="focus:shadow-borders-focus rounded-[4px] outline-none transition-shadow"
       >
         <div className="flex items-center gap-x-2 overflow-hidden">
-          <Avatar size="2xsmall" src={avatarUrl} fallback={fallback} />
+          <CustomerAvatar size="2xsmall" src={avatarUrl} position={avatarPosition} fallback={fallback} />
           <Text
             size="small"
             leading="compact"

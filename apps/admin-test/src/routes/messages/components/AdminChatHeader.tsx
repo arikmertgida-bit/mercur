@@ -3,12 +3,14 @@ import { ChevronLeft, XMark } from "@medusajs/icons"
 import { IconButton } from "@medusajs/ui"
 import type { MessageContext, UserType } from "../../../lib/messenger/types"
 import { DynamicAvatar } from "./DynamicAvatar"
+import type { ImagePosition } from "@mercurjs/dashboard-shared/image-position"
 
 interface AdminChatHeaderProps {
   context: MessageContext | null
   otherName: string
   otherParticipantType: UserType | ""
   customerAvatarUrl: string | null
+  customerAvatarPosition: ImagePosition | null
   sellerAvatarUrl?: string | null
   onBack: () => void
   onClose: () => void
@@ -19,6 +21,7 @@ export function AdminChatHeader({
   otherName,
   otherParticipantType,
   customerAvatarUrl,
+  customerAvatarPosition,
   sellerAvatarUrl,
   onBack,
   onClose,
@@ -53,7 +56,7 @@ export function AdminChatHeader({
       </IconButton>
 
       {otherParticipantType === "CUSTOMER" ? (
-        <DynamicAvatar src={customerAvatarUrl} alt={otherName} className="w-8 h-8" type="CUSTOMER" />
+        <DynamicAvatar src={customerAvatarUrl} position={customerAvatarPosition} alt={otherName} className="w-8 h-8" type="CUSTOMER" />
       ) : otherParticipantType === "SELLER" ? (
         <DynamicAvatar src={sellerAvatarUrl} alt={otherName} className="w-8 h-8" type="SELLER" />
       ) : (

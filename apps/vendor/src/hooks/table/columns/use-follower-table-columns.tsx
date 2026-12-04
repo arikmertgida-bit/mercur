@@ -1,8 +1,8 @@
 import { createColumnHelper } from "@tanstack/react-table"
 import { useMemo } from "react"
 import { useTranslation } from "react-i18next"
-import { Avatar, StatusBadge, Text } from "@medusajs/ui"
-import { DateCell } from "@mercurjs/dashboard-shared"
+import { StatusBadge, Text } from "@medusajs/ui"
+import { CustomerAvatar, DateCell } from "@mercurjs/dashboard-shared"
 import { FollowerDTO } from "../../api/followers"
 
 const columnHelper = createColumnHelper<FollowerDTO>()
@@ -40,8 +40,9 @@ export const useFollowerTableColumns = () => {
           const follower = row.original
           return (
             <div className="flex items-center gap-x-3 overflow-hidden">
-              <Avatar
+              <CustomerAvatar
                 src={follower.avatar_url || DEFAULT_CUSTOMER_AVATAR}
+                position={follower.avatar_position}
                 fallback=""
                 size="small"
               />

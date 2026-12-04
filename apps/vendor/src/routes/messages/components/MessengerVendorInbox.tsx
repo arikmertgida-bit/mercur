@@ -99,7 +99,7 @@ export function MessengerVendorInbox({ sellerLogo }: MessengerVendorInboxProps):
   const isOtherCustomer =
     otherParticipant?.userType === "CUSTOMER" || otherParticipant?.userId?.startsWith("cus_")
 
-  const { avatarUrl: customerAvatarUrl } = useCustomerAvatar(
+  const { avatarUrl: customerAvatarUrl, avatarPosition: customerAvatarPosition } = useCustomerAvatar(
     isOtherCustomer ? otherParticipant?.userId : undefined
   )
 
@@ -359,6 +359,7 @@ export function MessengerVendorInbox({ sellerLogo }: MessengerVendorInboxProps):
               otherParticipantType={otherParticipant?.userType ?? ""}
               participantCount={activeConv.participants?.length ?? 0}
               customerAvatarUrl={isOtherCustomer ? (customerAvatarUrl ?? null) : null}
+              customerAvatarPosition={isOtherCustomer ? customerAvatarPosition : null}
               onBack={() => { if (isMobile) setMobileView("list") }}
               onClose={() => {
                 closeConversation()
@@ -402,6 +403,7 @@ export function MessengerVendorInbox({ sellerLogo }: MessengerVendorInboxProps):
                   ) : (
                     <DynamicAvatar
                       src={customerAvatarUrl}
+                      position={customerAvatarPosition}
                       alt={otherName}
                       className="w-10 h-10 mb-3"
                       type="CUSTOMER"
@@ -455,7 +457,7 @@ export function MessengerVendorInbox({ sellerLogo }: MessengerVendorInboxProps):
                             isOtherAdmin ? (
                               <DynamicAvatar src={null} alt={t("messages.helpSupport")} className="w-7 h-7" type="ADMIN" />
                             ) : (
-                              <DynamicAvatar src={otherCustomerSrc} alt={otherName} className="w-7 h-7" type="CUSTOMER" />
+                              <DynamicAvatar src={otherCustomerSrc} position={isOtherAdmin ? null : customerAvatarPosition} alt={otherName} className="w-7 h-7" type="CUSTOMER" />
                             )
                           ) : (
                             <div className="w-7" />

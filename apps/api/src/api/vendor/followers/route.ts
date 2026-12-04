@@ -4,7 +4,13 @@ import type { Query } from "@medusajs/framework"
 import type {} from "@mercurjs/core/types/seller-context"
 
 import sellerFollowLink from "../../../links/seller-follow-link"
-import { SellerFollowerLinkRowSchema, extractAvatarUrl, parseRows } from "../../../lib/graph-schemas"
+import {
+  SellerFollowerLinkRowSchema,
+  extractAvatarPosition,
+  extractAvatarUrl,
+  parseRows,
+  type ImagePosition,
+} from "../../../lib/graph-schemas"
 import { resolveOrderCountsByCustomer, resolveReviewStatsByCustomer } from "./helpers"
 
 export type VendorFollowerListItem = {
@@ -13,6 +19,7 @@ export type VendorFollowerListItem = {
   first_name: string | null
   last_name: string | null
   avatar_url: string | null
+  avatar_position: ImagePosition | null
   followed_at: string | Date
   orders_count: number
   reviews_count: number
@@ -71,6 +78,7 @@ export const GET = async (
       first_name: customer.first_name,
       last_name: customer.last_name,
       avatar_url: extractAvatarUrl(customer.metadata) ?? null,
+      avatar_position: extractAvatarPosition(customer.metadata),
       followed_at: follow.created_at,
       orders_count: ordersCountByCustomer[customer.id] ?? 0,
       reviews_count: stats?.count ?? 0,

@@ -7,6 +7,7 @@ import type { Conversation } from "../../../lib/messenger/types"
 import { DynamicAvatar } from "./DynamicAvatar"
 import { MEDUSA_STOREFRONT_URL } from "../../../lib/storefront"
 import { toIntlLocale } from "../../../lib/intl-locale"
+import type { ImagePosition } from "@mercurjs/dashboard-shared/image-position"
 
 // ── Relative time without date-fns ────────────────────────────────────────────
 
@@ -29,11 +30,13 @@ function formatRelativeTime(dateStr: string, locale: string): string {
 
 function ContextThumbnail({
   customerAvatarUrl,
+  customerAvatarPosition,
   customerName,
   isProduct,
   isAdmin,
 }: {
   customerAvatarUrl: string | null
+  customerAvatarPosition: ImagePosition | null
   customerName: string
   isProduct: boolean
   isAdmin: boolean
@@ -47,10 +50,10 @@ function ContextThumbnail({
   }
 
   if (isProduct) {
-    return <DynamicAvatar src={customerAvatarUrl} alt={customerName} className="w-10 h-10" type="CUSTOMER" />
+    return <DynamicAvatar src={customerAvatarUrl} position={customerAvatarPosition} alt={customerName} className="w-10 h-10" type="CUSTOMER" />
   }
 
-  return <DynamicAvatar src={customerAvatarUrl} alt={customerName} className="w-10 h-10" type="CUSTOMER" />
+  return <DynamicAvatar src={customerAvatarUrl} position={customerAvatarPosition} alt={customerName} className="w-10 h-10" type="CUSTOMER" />
 }
 
 // ── Component ─────────────────────────────────────────────────────────────────
@@ -72,7 +75,7 @@ export function ThreadListItem({ conv, isActive, onOpen, onDelete }: ThreadListI
     !isAdmin && (other?.userType === "CUSTOMER" || !!other?.userId?.startsWith("cus_"))
   const { t, i18n } = useTranslation()
 
-  const { avatarUrl: resolvedAvatarUrl } = useCustomerAvatar(
+  const { avatarUrl: resolvedAvatarUrl, avatarPosition: resolvedAvatarPosition } = useCustomerAvatar(
     isOtherCustomer ? other?.userId : undefined
   )
 
@@ -107,6 +110,7 @@ export function ThreadListItem({ conv, isActive, onOpen, onDelete }: ThreadListI
             <div className="relative w-10 h-10 flex-shrink-0">
               <ContextThumbnail
                 customerAvatarUrl={resolvedAvatarUrl}
+                customerAvatarPosition={resolvedAvatarPosition}
                 customerName={name}
                 isProduct={isProduct}
                 isAdmin={isAdmin}

@@ -7,7 +7,13 @@ import { REVIEW_REPLY_IMAGE_MODULE } from "../modules/review-reply-images"
 import ReviewReplyImageService from "../modules/review-reply-images/service"
 import { REVIEW_SOCIAL_MODULE } from "../modules/review-social"
 import ReviewSocialModuleService from "../modules/review-social/service"
-import { extractAvatarUrl, JsonRecordSchema, parseRows } from "./graph-schemas"
+import {
+  extractAvatarPosition,
+  extractAvatarUrl,
+  JsonRecordSchema,
+  parseRows,
+  type ImagePosition,
+} from "./graph-schemas"
 
 type ReviewActivityRow = {
   id: string
@@ -113,7 +119,12 @@ export type ReviewReplyDTO = {
   id: string
   review_id: string
   customer_id: string | null
-  customer: { first_name: string; last_name: string; avatar_url?: string } | null
+  customer: {
+    first_name: string
+    last_name: string
+    avatar_url?: string
+    avatar_position: ImagePosition | null
+  } | null
   is_seller_reply: boolean
   seller_id: string | null
   seller_name: string | null
@@ -200,6 +211,7 @@ export const enrichReplies = async (
             first_name: customer.first_name ?? "",
             last_name: customer.last_name ?? "",
             avatar_url: extractAvatarUrl(customer.metadata),
+            avatar_position: extractAvatarPosition(customer.metadata),
           }
         : null,
       is_seller_reply: reply.is_seller_reply,

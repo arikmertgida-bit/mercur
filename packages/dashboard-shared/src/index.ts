@@ -24,6 +24,7 @@ export {
 export { getActiveIntlLocale } from "./lib/active-intl-locale"
 export * from "./lib/addresses"
 export * from "./lib/content-keys"
+export * from "./lib/image-position"
 export * from "./lib/order-status"
 export * from "./lib/data/countries"
 export * from "./lib/data/currencies"

@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { toObjectPosition, type ImagePosition } from "@mercurjs/dashboard-shared/image-position"
 import { MEDUSA_STOREFRONT_URL } from "../../../lib/storefront"
 import type { UserType } from "../../../lib/messenger/types"
 
@@ -8,6 +9,7 @@ interface DynamicAvatarProps {
   className?: string
   type?: UserType | "SUPPORT" | string
   isRectangular?: boolean
+  position?: ImagePosition | null
 }
 
 export function DynamicAvatar({
@@ -16,6 +18,7 @@ export function DynamicAvatar({
   className = "",
   type = "CUSTOMER",
   isRectangular = false,
+  position = null,
 }: DynamicAvatarProps) {
   const defaultClasses = isRectangular
     ? "object-contain flex-shrink-0 bg-ui-bg-component"
@@ -55,6 +58,7 @@ export function DynamicAvatar({
       src={currentSrc}
       alt={alt}
       className={finalClassName}
+      style={{ objectPosition: toObjectPosition(isInvalidSrc ? null : position) }}
       onError={handleError}
     />
   )

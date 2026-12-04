@@ -6,6 +6,7 @@ import { useCustomerAvatar } from "../../../hooks/useCustomerAvatar"
 import { resolveParticipantDisplayName } from "../../../lib/messenger/resolve-participant-display-name"
 import { useAdminSellerAvatar } from "../../../hooks/api/seller-avatar"
 import { DynamicAvatar } from "./DynamicAvatar"
+import type { ImagePosition } from "@mercurjs/dashboard-shared/image-position"
 
 // ── Relative time ─────────────────────────────────────────────────────────────
 
@@ -31,6 +32,7 @@ function ContextThumbnail({
   isProduct,
   isSeller,
   avatarUrl,
+  avatarPosition,
   sellerAvatarUrl,
   productAlt,
   sellerAlt,
@@ -40,6 +42,7 @@ function ContextThumbnail({
   isProduct: boolean
   isSeller: boolean
   avatarUrl: string | null
+  avatarPosition: ImagePosition | null
   sellerAvatarUrl: string | null
   productAlt: string
   sellerAlt: string
@@ -74,7 +77,7 @@ function ContextThumbnail({
 
   // Customer conversation
   return (
-    <DynamicAvatar src={avatarUrl} alt={customerAlt} className="w-10 h-10" type="CUSTOMER" />
+    <DynamicAvatar src={avatarUrl} position={avatarPosition} alt={customerAlt} className="w-10 h-10" type="CUSTOMER" />
   )
 }
 
@@ -99,7 +102,7 @@ export function ThreadListItem({ conv, isActive, onOpen, onDelete }: ThreadListI
   const isFromCustomer =
     !isFromSeller && (other?.userType === "CUSTOMER" || !!other?.userId?.startsWith("cus_"))
 
-  const { avatarUrl: resolvedAvatarUrl } = useCustomerAvatar(
+  const { avatarUrl: resolvedAvatarUrl, avatarPosition: resolvedAvatarPosition } = useCustomerAvatar(
     isFromCustomer ? other?.userId : undefined
   )
 
@@ -142,6 +145,7 @@ export function ThreadListItem({ conv, isActive, onOpen, onDelete }: ThreadListI
                 isProduct={isProduct}
                 isSeller={isFromSeller}
                 avatarUrl={isFromCustomer ? resolvedAvatarUrl : null}
+                avatarPosition={isFromCustomer ? resolvedAvatarPosition : null}
                 sellerAvatarUrl={sellerAvatarUrl}
                 productAlt={t("messages.product")}
                 sellerAlt={t("messenger.seller")}

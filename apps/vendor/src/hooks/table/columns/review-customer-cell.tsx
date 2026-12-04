@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { Avatar, Text } from "@medusajs/ui";
+import { Text } from "@medusajs/ui";
+import { CustomerAvatar } from "@mercurjs/dashboard-shared";
 import type { ReviewDTO } from "../../api/reviews";
 import { useCustomerAvatar } from "../../useCustomerAvatar";
 
@@ -9,7 +10,7 @@ const DEFAULT_CUSTOMER_AVATAR = "/images/customer-default-avatar.jpeg";
 
 export const ReviewCustomerCell = ({ review }: { review: ReviewDTO }): React.JSX.Element => {
   const { t } = useTranslation();
-  const { avatarUrl } = useCustomerAvatar(review.customer?.id ?? undefined);
+  const { avatarUrl, avatarPosition } = useCustomerAvatar(review.customer?.id ?? undefined);
 
   const fullName = [review.customer?.first_name, review.customer?.last_name]
     .filter((part): part is string => Boolean(part && part.trim().length > 0))
@@ -18,7 +19,7 @@ export const ReviewCustomerCell = ({ review }: { review: ReviewDTO }): React.JSX
 
   return (
     <div className="flex items-center gap-x-3 overflow-hidden">
-      <Avatar src={avatarUrl || DEFAULT_CUSTOMER_AVATAR} fallback="" size="small" />
+      <CustomerAvatar src={avatarUrl || DEFAULT_CUSTOMER_AVATAR} position={avatarPosition} fallback="" size="small" />
       <Text size="small" leading="compact" className="truncate">
         {displayName}
       </Text>

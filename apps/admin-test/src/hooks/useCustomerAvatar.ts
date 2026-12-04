@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react"
 import { z } from "zod"
+import { parseImagePosition, type ImagePosition } from "@mercurjs/dashboard-shared/image-position"
 
 import { client } from "../lib/client"
 
 interface CustomerAvatarInfo {
   avatarUrl: string | null
+  avatarPosition: ImagePosition | null
 }
 
 const CustomerMetadataSchema = z.object({
@@ -14,7 +16,7 @@ const CustomerMetadataSchema = z.object({
 const avatarCache = new Map<string, CustomerAvatarInfo>()
 const inFlight = new Map<string, Promise<CustomerAvatarInfo>>()
 
-const EMPTY: CustomerAvatarInfo = { avatarUrl: null }
+const EMPTY: CustomerAvatarInfo = { avatarUrl: null, avatarPosition: null }
 
 function fetchCustomerAvatar(customerId: string): Promise<CustomerAvatarInfo> {
   const cached = avatarCache.get(customerId)
@@ -34,7 +36,10 @@ function fetchCustomerAvatar(customerId: string): Promise<CustomerAvatarInfo> {
     .then((raw): CustomerAvatarInfo => {
       const parsed = CustomerMetadataSchema.safeParse(raw.customers?.[0]?.metadata)
       if (!parsed.success) return EMPTY
-      const result: CustomerAvatarInfo = { avatarUrl: parsed.data.avatar_url ?? null }
+      const result: CustomerAvatarInfo = {
+        avatarUrl: parsed.data.avatar_url ?? null,
+        avatarPosition: parseImagePosition(raw.customers?.[0]?.metadata?.avatar_position),
+      }
       avatarCache.set(customerId, result)
       return result
     })

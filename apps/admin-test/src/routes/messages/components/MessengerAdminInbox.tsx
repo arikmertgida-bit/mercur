@@ -111,7 +111,7 @@ export function MessengerAdminInbox({ adminId }: MessengerAdminInboxProps): Reac
     t("messenger.unknown")
   )
 
-  const { avatarUrl: customerAvatarUrl } = useCustomerAvatar(
+  const { avatarUrl: customerAvatarUrl, avatarPosition: customerAvatarPosition } = useCustomerAvatar(
     isOtherCustomer ? otherParticipant?.userId : undefined
   )
 
@@ -352,6 +352,7 @@ export function MessengerAdminInbox({ adminId }: MessengerAdminInboxProps): Reac
               otherName={otherName}
               otherParticipantType={otherParticipantType}
               customerAvatarUrl={isOtherCustomer ? customerAvatarUrl : null}
+              customerAvatarPosition={isOtherCustomer ? customerAvatarPosition : null}
               sellerAvatarUrl={sellerAvatarUrl}
               onBack={() => { if (isMobile) setMobileView("list") }}
               onClose={() => {
@@ -433,7 +434,7 @@ export function MessengerAdminInbox({ adminId }: MessengerAdminInboxProps): Reac
                           <div className="flex-shrink-0 mb-0.5">
                             {isLastInGroup ? (
                               otherParticipantType === "CUSTOMER" ? (
-                                <DynamicAvatar src={customerAvatarUrl} alt={otherName} className="w-7 h-7" type="CUSTOMER" />
+                                <DynamicAvatar src={customerAvatarUrl} position={customerAvatarPosition} alt={otherName} className="w-7 h-7" type="CUSTOMER" />
                               ) : otherParticipantType === "SELLER" ? (
                                 <DynamicAvatar src={sellerAvatarUrl} alt={otherName} className="w-7 h-7" type="SELLER" />
                               ) : (

@@ -116,6 +116,21 @@ export function extractAvatarUrl(
   return typeof value === "string" ? value : undefined
 }
 
+const PercentSchema = z.number().min(0).max(100).transform((value) => Math.round(value))
+
+// Where the customer centred their photo inside its frame (CSS object-position
+// percentages). Written by the storefront profile page next to avatar_url.
+export const ImagePositionSchema = z.object({ x: PercentSchema, y: PercentSchema })
+
+export type ImagePosition = z.infer<typeof ImagePositionSchema>
+
+export function extractAvatarPosition(
+  metadata: JsonRecord | null | undefined
+): ImagePosition | null {
+  const parsed = ImagePositionSchema.safeParse(metadata?.avatar_position)
+  return parsed.success ? parsed.data : null
+}
+
 export const WishlistRowSchema = z.object({
   id: z.string(),
   reference: z.string(),

@@ -3,7 +3,12 @@ import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import type { Query } from "@medusajs/framework"
 import { z } from "zod"
 
-import { extractAvatarUrl, JsonRecordSchema } from "../../../../../lib/graph-schemas"
+import {
+  extractAvatarPosition,
+  extractAvatarUrl,
+  JsonRecordSchema,
+  type ImagePosition,
+} from "../../../../../lib/graph-schemas"
 
 const CustomerAvatarRowSchema = z.object({
   id: z.string(),
@@ -12,6 +17,7 @@ const CustomerAvatarRowSchema = z.object({
 
 export type VendorCustomerAvatarResponse = {
   avatar_url: string | null
+  avatar_position: ImagePosition | null
 }
 
 /**
@@ -40,7 +46,10 @@ export const GET = async (
   })
 
   const parsed = CustomerAvatarRowSchema.safeParse(customers[0])
-  const avatarUrl = parsed.success ? extractAvatarUrl(parsed.data.metadata) : undefined
+  const metadata = parsed.success ? parsed.data.metadata : null
 
-  res.json({ avatar_url: avatarUrl ?? null })
+  res.json({
+    avatar_url: extractAvatarUrl(metadata) ?? null,
+    avatar_position: extractAvatarPosition(metadata),
+  })
 }

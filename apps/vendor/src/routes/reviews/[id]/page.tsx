@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Photo, XMarkMini } from "@medusajs/icons";
 import {
-  Avatar,
   Button,
   Container,
   Heading,
@@ -15,6 +14,7 @@ import {
 } from "@medusajs/ui";
 
 import {
+  CustomerAvatar,
   ImageLightbox,
   Thumbnail,
   TwoColumnPageSkeleton,
@@ -195,8 +195,9 @@ const ReviewReplyMessage = ({ reply }: { reply: ReviewReplyDTO }) => {
 
   return (
     <div className="flex items-start gap-x-3">
-      <Avatar
+      <CustomerAvatar
         src={!reply.is_seller_reply ? reply.customer?.avatar_url : undefined}
+        position={!reply.is_seller_reply ? reply.customer?.avatar_position : null}
         fallback={replyInitials(name)}
         size="small"
       />

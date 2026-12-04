@@ -1,8 +1,8 @@
-import { Avatar, Copy, Text } from "@medusajs/ui"
+import { Copy, Text } from "@medusajs/ui"
 import { useTranslation } from "react-i18next"
 import { Link } from "react-router-dom"
 import { HttpTypes } from "@medusajs/types"
-import { useCan } from "@mercurjs/dashboard-shared"
+import { CustomerAvatar, parseImagePosition, useCan } from "@mercurjs/dashboard-shared"
 import { z } from "zod"
 import { getFormattedAddress, isSameAddress } from "../../../lib/addresses"
 
@@ -29,11 +29,12 @@ const ID = ({ data }: { data: HttpTypes.AdminOrder }) => {
   const name = getOrderCustomer(data)
   const email = data.email
   const avatarUrl = getCustomerAvatarUrl(data.customer)
+  const avatarPosition = parseImagePosition(data.customer?.metadata?.avatar_position)
   const canViewCustomers = useCan("customers")
 
   const customer = (
     <div className="flex items-center gap-x-2 overflow-hidden">
-      <Avatar size="2xsmall" src={avatarUrl} fallback="" />
+      <CustomerAvatar size="2xsmall" src={avatarUrl} position={avatarPosition} fallback="" />
       <Text
         size="small"
         leading="compact"

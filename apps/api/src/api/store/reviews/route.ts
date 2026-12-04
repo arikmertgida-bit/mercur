@@ -10,7 +10,9 @@ import {
   CustomerReviewRowSchema,
   CustomerSummarySchema,
   buildCustomerDisplayName,
+  extractAvatarPosition,
   extractAvatarUrl,
+  type ImagePosition,
   parseFirstRow,
   parseRows,
 } from "../../../lib/graph-schemas";
@@ -33,7 +35,12 @@ export type StoreCustomerReviewRow = {
   seller_note: string | null
   created_at: string | Date
   updated_at: string | Date
-  customer: { first_name: string; last_name: string; avatar_url?: string } | null
+  customer: {
+    first_name: string
+    last_name: string
+    avatar_url?: string
+    avatar_position: ImagePosition | null
+  } | null
   seller: {
     id: string
     name: string
@@ -180,6 +187,7 @@ export const GET = async (
             first_name: review.customer.first_name ?? "",
             last_name: review.customer.last_name ?? "",
             avatar_url: extractAvatarUrl(review.customer.metadata),
+            avatar_position: extractAvatarPosition(review.customer.metadata),
           }
         : null,
       seller: review.seller

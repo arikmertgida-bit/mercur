@@ -2,7 +2,8 @@
 import { act, renderHook } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 
-type AvatarResponse = { avatar_url: string | null }
+type Position = { x: number; y: number }
+type AvatarResponse = { avatar_url: string | null; avatar_position?: Position | string | null }
 
 const pending = new Map<string, (response: AvatarResponse) => void>()
 const avatarQuery = vi.fn(
@@ -18,11 +19,15 @@ vi.mock("../../lib/client", () => ({
 
 const { useCustomerAvatar } = await import("../useCustomerAvatar")
 
-const answer = async (customerId: string, avatarUrl: string | null): Promise<void> => {
+const answer = async (
+  customerId: string,
+  avatarUrl: string | null,
+  avatarPosition?: Position | string
+): Promise<void> => {
   const resolve = pending.get(customerId)
   if (!resolve) throw new Error(`no pending avatar request for ${customerId}`)
   await act(async (): Promise<void> => {
-    resolve({ avatar_url: avatarUrl })
+    resolve({ avatar_url: avatarUrl, avatar_position: avatarPosition ?? null })
   })
 }
 
@@ -55,5 +60,20 @@ describe("useCustomerAvatar", () => {
     const { result } = renderHook(() => useCustomerAvatar("sel_not_a_customer"))
     expect(result.current.avatarUrl).toBeNull()
     expect(avatarQuery).not.toHaveBeenCalledWith({ $id: "sel_not_a_customer" })
+  })
+
+  it("returns the position the customer chose for their photo", async () => {
+    const { result } = renderHook(() => useCustomerAvatar("cus_positioned"))
+    await answer("cus_positioned", "https://media.test/positioned.jpg", { x: 25, y: 80 })
+
+    expect(result.current.avatarPosition).toEqual({ x: 25, y: 80 })
+  })
+
+  it("ignores a malformed position", async () => {
+    const { result } = renderHook(() => useCustomerAvatar("cus_malformed"))
+    await answer("cus_malformed", "https://media.test/malformed.jpg", "top left")
+
+    expect(result.current.avatarUrl).toBe("https://media.test/malformed.jpg")
+    expect(result.current.avatarPosition).toBeNull()
   })
 })
