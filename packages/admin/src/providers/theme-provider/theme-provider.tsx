@@ -14,7 +14,9 @@ function getDefaultValue(): ThemeOption {
     return persisted.data
   }
 
-  return "system"
+  // Kayı panels open dark until the user picks another theme; the same
+  // default is applied before the first paint by the app's index.html.
+  return "dark"
 }
 
 function getThemeValue(selected: ThemeOption): ThemeValue {

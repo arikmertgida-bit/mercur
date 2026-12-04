@@ -1,25 +1,46 @@
 import { StepResponse, createStep } from "@medusajs/framework/workflows-sdk"
 
 import { REVIEW_IMAGE_REPORT_MODULE } from "../../../modules/review-image-reports"
+import type {
+  ReviewImageReportAction,
+  ReviewImageReportStatus,
+} from "../../../modules/review-image-reports/constants"
 import ReviewImageReportService from "../../../modules/review-image-reports/service"
 import ReviewImageService from "../../../modules/review-images/service"
 import { REVIEW_IMAGE_MODULE } from "../../../modules/review-images"
 
-type ResolveReviewImageReportInput = {
-  report_id: string
+export type ResolveReviewImageReportInput = {
   image_id: string
   action: "hide" | "publish"
+}
+
+export type ResolveReviewImageReportOutput = {
+  action: "hide" | "publish"
+  /** Every customer whose pending report of the image this decision answered. */
+  reporter_ids: string[]
+}
+
+type PreviousReport = {
+  id: string
+  status: ReviewImageReportStatus
+  action_taken: ReviewImageReportAction | null
 }
 
 type ResolveReviewImageReportCompensateInput = {
-  report_id: string
   image_id: string
   action: "hide" | "publish"
-  previous_status: "pending" | "resolved"
-  previous_action_taken: "hidden" | "published" | null
-  previous_is_hidden: boolean
+  /** null when the image was already gone (deleted with its review). */
+  previous_is_hidden: boolean | null
+  previous_reports: PreviousReport[]
 }
 
+const ACTION_TAKEN: Record<"hide" | "publish", ReviewImageReportAction> = {
+  hide: "hidden",
+  publish: "published",
+}
+
+// Two customers can report the same photo before it disappears from their
+// open pages, so one admin decision answers every pending report of the image.
 export const resolveReviewImageReportStep = createStep(
   "resolve-review-image-report",
   async (input: ResolveReviewImageReportInput, { container }) => {
@@ -30,43 +51,46 @@ export const resolveReviewImageReportStep = createStep(
       REVIEW_IMAGE_MODULE
     )
 
-    const previousReport = await reportService.retrieveReviewImageReport(
-      input.report_id
-    )
-    const previousImage = await reviewImageService.retrieveReviewImage(
-      input.image_id
-    )
+    const pending = await reportService.listReviewImageReports({
+      review_image_id: input.image_id,
+      status: "pending",
+    })
+    const [image] = await reviewImageService.listReviewImages({ id: input.image_id })
 
-    if (input.action === "hide") {
-      await reviewImageService.deleteReviewImages([input.image_id])
-      await reportService.updateReviewImageReports({
-        id: input.report_id,
-        status: "resolved",
-        action_taken: "hidden",
-      })
-    } else {
-      await reviewImageService.updateReviewImages({
-        id: input.image_id,
-        is_hidden: false,
-      })
-      await reportService.updateReviewImageReports({
-        id: input.report_id,
-        status: "resolved",
-        action_taken: "published",
-      })
+    if (image) {
+      if (input.action === "hide") {
+        await reviewImageService.deleteReviewImages([image.id])
+      } else {
+        await reviewImageService.updateReviewImages({ id: image.id, is_hidden: false })
+      }
     }
 
-    return new StepResponse(
-      { success: true, action: input.action },
-      {
-        report_id: input.report_id,
-        image_id: input.image_id,
-        action: input.action,
-        previous_status: previousReport.status,
-        previous_action_taken: previousReport.action_taken,
-        previous_is_hidden: previousImage.is_hidden,
-      }
-    )
+    if (pending.length > 0) {
+      await reportService.updateReviewImageReports(
+        pending.map((report) => ({
+          id: report.id,
+          status: "resolved" as const,
+          action_taken: ACTION_TAKEN[input.action],
+        }))
+      )
+    }
+
+    const output: ResolveReviewImageReportOutput = {
+      action: input.action,
+      reporter_ids: [...new Set(pending.map((report) => report.customer_id))],
+    }
+    const compensation: ResolveReviewImageReportCompensateInput = {
+      image_id: input.image_id,
+      action: input.action,
+      previous_is_hidden: image ? image.is_hidden : null,
+      previous_reports: pending.map((report) => ({
+        id: report.id,
+        status: report.status,
+        action_taken: report.action_taken ?? null,
+      })),
+    }
+
+    return new StepResponse(output, compensation)
   },
   async (
     compensateInput: ResolveReviewImageReportCompensateInput | undefined,
@@ -82,22 +106,21 @@ export const resolveReviewImageReportStep = createStep(
     const reviewImageService = container.resolve<ReviewImageService>(
       REVIEW_IMAGE_MODULE
     )
-    const { report_id, image_id, action, previous_status, previous_action_taken, previous_is_hidden } =
-      compensateInput
+    const { image_id, action, previous_is_hidden, previous_reports } = compensateInput
 
-    if (action === "hide") {
-      await reviewImageService.restoreReviewImages([image_id])
-    } else {
-      await reviewImageService.updateReviewImages({
-        id: image_id,
-        is_hidden: previous_is_hidden,
-      })
+    if (previous_is_hidden !== null) {
+      if (action === "hide") {
+        await reviewImageService.restoreReviewImages([image_id])
+      } else {
+        await reviewImageService.updateReviewImages({
+          id: image_id,
+          is_hidden: previous_is_hidden,
+        })
+      }
     }
 
-    await reportService.updateReviewImageReports({
-      id: report_id,
-      status: previous_status,
-      action_taken: previous_action_taken,
-    })
+    if (previous_reports.length > 0) {
+      await reportService.updateReviewImageReports(previous_reports)
+    }
   }
 )

@@ -30,6 +30,20 @@ export const POST = async (
 
   const reportService = req.scope.resolve<ProductReportService>(PRODUCT_REPORT_MODULE)
 
+  // One open report per customer and listing; the storefront form shows
+  // "already reported" for this 409. A new report is accepted once the admin
+  // has answered the previous one.
+  const [pending] = await reportService.listProductReports(
+    { product_id: req.params.id, customer_id: customerId, status: "pending" },
+    { take: 1 }
+  )
+  if (pending) {
+    throw new MedusaError(
+      MedusaError.Types.CONFLICT,
+      `Product with id: ${req.params.id} was already reported by this customer`
+    )
+  }
+
   await reportService.createProductReports([
     {
       product_id: req.params.id,

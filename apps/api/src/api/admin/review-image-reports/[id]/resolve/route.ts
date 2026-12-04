@@ -25,7 +25,6 @@ export const POST = async (
   req: AuthenticatedMedusaRequest<AdminResolveReviewImageReportType>,
   res: MedusaResponse<AdminResolveReviewImageReportResponse>
 ) => {
-  const logger = resolveKayiLogger(req.scope)
   const reportService = req.scope.resolve<ReviewImageReportService>(
     REVIEW_IMAGE_REPORT_MODULE
   )
@@ -38,18 +37,40 @@ export const POST = async (
     )
   }
 
+  if (report.status !== "pending") {
+    throw new MedusaError(
+      MedusaError.Types.NOT_ALLOWED,
+      `Review image report with id ${req.params.id} was already resolved`
+    )
+  }
+
   const { action } = req.validatedBody
 
-  await resolveReviewImageReportWorkflow(req.scope).run({
+  const { result } = await resolveReviewImageReportWorkflow(req.scope).run({
     input: {
-      report_id: req.params.id,
       image_id: report.review_image_id,
       action,
     },
   })
 
-  if (report.customer_id && report.customer_id !== "anonymous") {
-    const language = await resolveCustomerNotificationLanguage(req.scope, report.customer_id)
+  const reporterIds = result.reporter_ids.filter((id) => id !== "anonymous")
+  // Every reporter of the photo hears the outcome; a failed message is logged
+  // and never undoes the decision already saved.
+  await Promise.all(
+    reporterIds.map((customerId) => notifyReporter(req, customerId, action))
+  )
+
+  res.json({ success: true, action })
+}
+
+const notifyReporter = async (
+  req: AuthenticatedMedusaRequest<AdminResolveReviewImageReportType>,
+  customerId: string,
+  action: "hide" | "publish"
+): Promise<void> => {
+  const logger = resolveKayiLogger(req.scope)
+  try {
+    const language = await resolveCustomerNotificationLanguage(req.scope, customerId)
     const messages = NOTIFICATION_MESSAGES[language]
     const message =
       action === "hide"
@@ -57,7 +78,7 @@ export const POST = async (
         : messages.review.imagePublishedPreview
 
     const notified = await notifyMessengerUser({
-      targetUserId: report.customer_id,
+      targetUserId: customerId,
       targetUserType: "CUSTOMER",
       senderName: "Kayı.com",
       preview: message,
@@ -70,10 +91,12 @@ export const POST = async (
     })
     if (!notified) {
       logger.warn(
-        `[review-image-reports/resolve] Messenger notification was not accepted for report ${req.params.id}`
+        `[review-image-reports/resolve] Messenger notification was not accepted for report ${req.params.id}, customer ${customerId}`
       )
     }
+  } catch (error) {
+    logger.error(
+      `[review-image-reports/resolve] Messenger notification failed for report ${req.params.id}, customer ${customerId}: ${error instanceof Error ? error.message : String(error)}`
+    )
   }
-
-  res.json({ success: true, action })
 }
