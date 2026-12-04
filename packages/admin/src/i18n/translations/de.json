@@ -3996,7 +3996,7 @@
     "by": "Von",
     "serviceZone": "Servicezone",
     "website": "Website",
-    "premium": "Empfohlener Shop",
+    "premium": "Verifizierter Shop",
     "professional": "Professionell",
     "creditTotal": "Guthabenlinien gesamt",
     "is_giftcard": "Geschenkkarte",
@@ -4317,7 +4317,7 @@
       "province": "Provinz",
       "country_code": "Ländercode",
       "seller": "Shop",
-      "premium": "Empfohlen"
+      "premium": "Verifizierter Shop"
     },
     "status": {
       "open": "Aktiv",
@@ -4329,7 +4329,7 @@
     "premium": {
       "yes": "Ja",
       "no": "Nein",
-      "description": "Wenn aktiviert, wird der Shop mit einem speziellen Abzeichen für interne Zwecke oder Werbezwecke hervorgehoben."
+      "description": "Wenn aktiviert, erhält der Shop im Storefront das Abzeichen „Verifizierter Shop“ und seine Produkte erscheinen bei gleicher Relevanz zuerst."
     },
     "invite": {
       "button": "Einladen",

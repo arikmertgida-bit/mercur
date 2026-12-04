@@ -4041,7 +4041,7 @@
     "promotionCode": "Propagační kód",
     "serviceZone": "Servisní zóna",
     "website": "Web",
-    "premium": "Doporučený obchod",
+    "premium": "Ověřený obchod",
     "professional": "Profesionální",
     "is_giftcard": "Dárková karta",
     "origin_country": "Země původu",
@@ -4369,7 +4369,7 @@
       "province": "Provincie",
       "country_code": "Kód země",
       "seller": "Obchod",
-      "premium": "Doporučené"
+      "premium": "Ověřený obchod"
     },
     "status": {
       "open": "Aktivní",
@@ -4381,7 +4381,7 @@
     "premium": {
       "yes": "Ano",
       "no": "Ne",
-      "description": "Pokud zaškrtnete, obchod bude zvýrazněn speciálním odznakem pro interní nebo propagační účely."
+      "description": "Pokud zaškrtnete, obchod bude mít ve výloze odznak „Ověřený obchod“ a jeho produkty se při stejné relevanci zobrazí jako první."
     },
     "invite": {
       "button": "Pozvat",

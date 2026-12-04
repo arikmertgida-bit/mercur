@@ -4002,7 +4002,7 @@
     "taxInclusivePricing": "Tax inclusive pricing",
     "currency": "Currency",
     "website": "Website",
-    "premium": "Featured Store",
+    "premium": "Verified Store",
     "professional": "Professional",
     "address": "Address",
     "address2": "Apartment, suite, etc.",
@@ -4216,7 +4216,7 @@
       "province": "Province",
       "country_code": "Country Code",
       "seller": "Store",
-      "premium": "Featured"
+      "premium": "Verified Store"
     },
     "status": {
       "open": "Active",
@@ -4228,7 +4228,7 @@
     "premium": {
       "yes": "Yes",
       "no": "No",
-      "description": "If checked, the store will be highlighted with a special badge for internal use or promotional purposes."
+      "description": "If checked, the store shows the Verified Store badge on the storefront and its products come first among equally relevant results."
     },
     "invite": {
       "button": "Invite",

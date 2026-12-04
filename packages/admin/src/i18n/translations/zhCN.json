@@ -3996,7 +3996,7 @@
     "promotionCode": "促销代码",
     "serviceZone": "服务区域",
     "website": "网站",
-    "premium": "精选店铺",
+    "premium": "已认证店铺",
     "professional": "专业",
     "creditTotal": "信用额度总计",
     "is_giftcard": "礼品卡",
@@ -4317,7 +4317,7 @@
       "province": "省份",
       "country_code": "国家代码",
       "seller": "店铺",
-      "premium": "精选"
+      "premium": "已认证店铺"
     },
     "status": {
       "open": "活跃",
@@ -4329,7 +4329,7 @@
     "premium": {
       "yes": "是",
       "no": "否",
-      "description": "勾选后，店铺将带有特殊徽章标记，用于内部使用或推广目的。"
+      "description": "勾选后，店铺在前台显示“已认证店铺”徽章，相关度相同时其商品优先显示。"
     },
     "invite": {
       "button": "邀请",

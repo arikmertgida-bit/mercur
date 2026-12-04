@@ -3996,7 +3996,7 @@
     "promotionCode": "Kode promosi",
     "serviceZone": "Zona layanan",
     "website": "Situs web",
-    "premium": "Toko unggulan",
+    "premium": "Toko Terverifikasi",
     "professional": "Profesional",
     "creditTotal": "Total jalur kredit",
     "is_giftcard": "Kartu hadiah",
@@ -4317,7 +4317,7 @@
       "province": "Provinsi",
       "country_code": "Kode negara",
       "seller": "Toko",
-      "premium": "Unggulan"
+      "premium": "Toko Terverifikasi"
     },
     "status": {
       "open": "Aktif",
@@ -4329,7 +4329,7 @@
     "premium": {
       "yes": "Ya",
       "no": "Tidak",
-      "description": "Jika dicentang, toko akan disorot dengan lencana khusus untuk keperluan internal atau promosi."
+      "description": "Jika dicentang, toko menampilkan lencana \"Toko Terverifikasi\" di etalase dan produknya tampil lebih dulu pada relevansi yang sama."
     },
     "invite": {
       "button": "Undang",

@@ -12,10 +12,10 @@ import {
   escapeMeiliFilterValue,
   MeilisearchIndexedDoc,
   MeilisearchProviderFilters,
-  MeilisearchSort,
   meiliValueList,
   SIZE_ATTRIBUTE_HANDLES,
 } from './meilisearch-types'
+import { mapSort, RANKING_RULES } from './ranking'
 import {
   SearchDoc,
   SearchFacetAttribute,
@@ -71,46 +71,12 @@ const DISJUNCTIVE_FACET_KEYS = [
 
 type DisjunctiveFacetKey = (typeof DISJUNCTIVE_FACET_KEYS)[number]
 
-// Meilisearch's own default ranking rules, with one custom rule spliced in:
-// operator-flagged "featured stores" (`seller_is_premium`, admin: Featured
-// Store) win ties. Placement matters — it sits after `sort` so an explicit
-// caller-requested sort (price/date, see `mapSort` below) always wins outright,
-// but before `exactness` so premium sellers still surface as a tiebreaker on
-// default/browsing listings where no explicit sort or search query narrows
-// the result set. This is a ranking nudge only — premium status is never a
-// hard filter, non-premium products are always fully discoverable.
-const PREMIUM_SELLER_RANKING_RULE = 'seller_is_premium:desc'
-const RANKING_RULES = [
-  'words',
-  'typo',
-  'proximity',
-  'attribute',
-  'sort',
-  PREMIUM_SELLER_RANKING_RULE,
-  'exactness',
-]
-
 // Meilisearch's default pagination.maxTotalHits is 1000 — offset+limit beyond
 // that is rejected/truncated, which silently breaks deep pagination on large
 // categories. Raised to support the project's stated multi-million product
 // scale. Raising this further increases the cost of exhaustive hit counting —
 // monitor Meilisearch resource usage before increasing beyond this value.
 const MAX_TOTAL_HITS = 1_000_000
-
-function mapSort(sort: MeilisearchSort | undefined): string[] | undefined {
-  switch (sort) {
-    case 'price_asc':
-      return ['default_price_amount:asc']
-    case 'price_desc':
-      return ['default_price_amount:desc']
-    case 'created_at':
-      return ['created_at:desc']
-    case 'created_at_asc':
-      return ['created_at:asc']
-    default:
-      return undefined
-  }
-}
 
 class MeilisearchProductIndex {
   private readonly client_: MeilisearchClient

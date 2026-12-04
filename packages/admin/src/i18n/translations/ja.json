@@ -3996,7 +3996,7 @@
     "promotionCode": "プロモーションコード",
     "serviceZone": "サービスゾーン",
     "website": "ウェブサイト",
-    "premium": "注目のストア",
+    "premium": "認証済みストア",
     "professional": "法人",
     "creditTotal": "クレジットライン合計",
     "is_giftcard": "ギフトカード",
@@ -4317,7 +4317,7 @@
       "province": "省",
       "country_code": "国コード",
       "seller": "ストア",
-      "premium": "注目"
+      "premium": "認証済みストア"
     },
     "status": {
       "open": "アクティブ",
@@ -4329,7 +4329,7 @@
     "premium": {
       "yes": "はい",
       "no": "いいえ",
-      "description": "チェックすると、社内利用やプロモーション目的でストアが特別なバッジで強調表示されます。"
+      "description": "チェックすると、ストアフロントでストアに「認証済みストア」バッジが表示され、関連度が同じ場合はその商品が先に表示されます。"
     },
     "invite": {
       "button": "招待",

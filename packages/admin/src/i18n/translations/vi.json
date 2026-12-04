@@ -3997,7 +3997,7 @@
     "promotionCode": "Mã khuyến mãi",
     "serviceZone": "Khu vực dịch vụ",
     "website": "Trang web",
-    "premium": "Cửa hàng nổi bật",
+    "premium": "Cửa hàng đã xác minh",
     "professional": "Chuyên nghiệp",
     "is_giftcard": "Thẻ quà tặng",
     "origin_country": "Xuất xứ",
@@ -4317,7 +4317,7 @@
       "province": "Tỉnh/Thành",
       "country_code": "Mã quốc gia",
       "seller": "Cửa hàng",
-      "premium": "Nổi bật"
+      "premium": "Cửa hàng đã xác minh"
     },
     "status": {
       "open": "Hoạt động",
@@ -4329,7 +4329,7 @@
     "premium": {
       "yes": "Có",
       "no": "Không",
-      "description": "Nếu chọn, cửa hàng sẽ được đánh dấu bằng huy hiệu đặc biệt để sử dụng nội bộ hoặc mục đích quảng bá."
+      "description": "Nếu chọn, cửa hàng hiển thị huy hiệu “Cửa hàng đã xác minh” trên trang bán hàng và sản phẩm của cửa hàng được xếp trước khi mức độ liên quan bằng nhau."
     },
     "invite": {
       "button": "Mời",

@@ -4040,7 +4040,7 @@
     "by": "Da",
     "serviceZone": "Zona di servizio",
     "website": "Sito web",
-    "premium": "Negozio in evidenza",
+    "premium": "Negozio verificato",
     "professional": "Professionale",
     "creditTotal": "Totale linee di credito",
     "is_giftcard": "Buono regalo",
@@ -4369,7 +4369,7 @@
       "province": "Provincia",
       "country_code": "Codice paese",
       "seller": "Negozio",
-      "premium": "In evidenza"
+      "premium": "Negozio verificato"
     },
     "status": {
       "open": "Attivo",
@@ -4381,7 +4381,7 @@
     "premium": {
       "yes": "Sì",
       "no": "No",
-      "description": "Se selezionato, il negozio verrà evidenziato con un badge speciale per uso interno o a scopo promozionale."
+      "description": "Se selezionato, il negozio mostra il badge «Negozio verificato» sulla vetrina e i suoi prodotti compaiono per primi a parità di pertinenza."
     },
     "invite": {
       "button": "Invita",

@@ -4040,7 +4040,7 @@
     "promotionCode": "Cod promoțional",
     "serviceZone": "Zonă de servicii",
     "website": "Site web",
-    "premium": "Magazin recomandat",
+    "premium": "Magazin verificat",
     "professional": "Profesional",
     "creditTotal": "Total linii de credit",
     "is_giftcard": "Card cadou",
@@ -4369,7 +4369,7 @@
       "province": "Provincie",
       "country_code": "Cod țară",
       "seller": "Magazin",
-      "premium": "Recomandat"
+      "premium": "Magazin verificat"
     },
     "status": {
       "open": "Activ",
@@ -4381,7 +4381,7 @@
     "premium": {
       "yes": "Da",
       "no": "Nu",
-      "description": "Dacă este bifat, magazinul va fi evidențiat cu o insignă specială pentru uz intern sau scopuri promoționale."
+      "description": "Dacă este bifat, magazinul afișează insigna „Magazin verificat” în vitrină, iar produsele sale apar primele la relevanță egală."
     },
     "invite": {
       "button": "Invitați",

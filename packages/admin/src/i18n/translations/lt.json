@@ -4040,7 +4040,7 @@
     "promotionCode": "Nuolaidos kodas",
     "serviceZone": "Aptarnavimo zona",
     "website": "Svetainė",
-    "premium": "Rekomenduojama parduotuvė",
+    "premium": "Patikrinta parduotuvė",
     "professional": "Profesionali",
     "creditTotal": "Kredito linijų suma",
     "is_giftcard": "Dovanų kortelė",
@@ -4369,7 +4369,7 @@
       "province": "Provincija",
       "country_code": "Šalies kodas",
       "seller": "Parduotuvė",
-      "premium": "Rekomenduojama"
+      "premium": "Patikrinta parduotuvė"
     },
     "status": {
       "open": "Aktyvus",
@@ -4381,7 +4381,7 @@
     "premium": {
       "yes": "Taip",
       "no": "Ne",
-      "description": "Pažymėjus, parduotuvė bus išryškinta specialiu ženkleliu vidiniam naudojimui arba reklamos tikslais."
+      "description": "Pažymėjus, parduotuvė vitrinoje gauna ženklelį „Patikrinta parduotuvė“, o jos prekės rodomos pirmos esant vienodam aktualumui."
     },
     "invite": {
       "button": "Pakvietimas",

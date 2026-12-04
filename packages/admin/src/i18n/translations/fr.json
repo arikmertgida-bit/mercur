@@ -4040,7 +4040,7 @@
     "by": "Par",
     "serviceZone": "Zone de service",
     "website": "Site web",
-    "premium": "Boutique en vedette",
+    "premium": "Boutique vérifiée",
     "professional": "Professionnel",
     "creditTotal": "Total des lignes de crédit",
     "is_giftcard": "Carte cadeau",
@@ -4369,7 +4369,7 @@
       "province": "Province",
       "country_code": "Code pays",
       "seller": "Boutique",
-      "premium": "En vedette"
+      "premium": "Boutique vérifiée"
     },
     "status": {
       "open": "Actif",
@@ -4381,7 +4381,7 @@
     "premium": {
       "yes": "Oui",
       "no": "Non",
-      "description": "Si coché, la boutique sera mise en évidence avec un badge spécial à usage interne ou promotionnel."
+      "description": "Si coché, la boutique affiche le badge « Boutique vérifiée » sur la vitrine et ses produits apparaissent en premier à pertinence égale."
     },
     "invite": {
       "button": "Inviter",

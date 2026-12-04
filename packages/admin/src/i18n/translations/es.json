@@ -4063,7 +4063,7 @@
     "store": "Tienda",
     "promotionCode": "Código de promoción",
     "website": "Sitio web",
-    "premium": "Tienda destacada",
+    "premium": "Tienda verificada",
     "professional": "Profesional",
     "is_giftcard": "Tarjeta regalo",
     "origin_country": "País de origen",
@@ -4369,7 +4369,7 @@
       "province": "Provincia",
       "country_code": "Código de país",
       "seller": "Tienda",
-      "premium": "Destacada"
+      "premium": "Tienda verificada"
     },
     "status": {
       "open": "Activo",
@@ -4381,7 +4381,7 @@
     "premium": {
       "yes": "Sí",
       "no": "No",
-      "description": "Si está marcado, la tienda se destacará con una insignia especial para uso interno o fines promocionales."
+      "description": "Si está marcado, la tienda muestra la insignia «Tienda verificada» en la tienda online y sus productos aparecen primero a igual relevancia."
     },
     "invite": {
       "button": "Invitar",

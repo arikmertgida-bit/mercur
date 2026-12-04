@@ -3996,7 +3996,7 @@
     "promotionCode": "促銷代碼",
     "serviceZone": "服務區域",
     "website": "網站",
-    "premium": "精選商店",
+    "premium": "已認證商店",
     "professional": "專業",
     "creditTotal": "信用額度總計",
     "is_giftcard": "禮品卡",
@@ -4317,7 +4317,7 @@
       "province": "省/州",
       "country_code": "國家代碼",
       "seller": "商店",
-      "premium": "精選"
+      "premium": "已認證商店"
     },
     "status": {
       "open": "使用中",
@@ -4327,9 +4327,9 @@
       "terminated": "已終止"
     },
     "premium": {
-      "yes": "真",
-      "no": "假",
-      "description": "勾選後，商店將帶有特殊徽章標記，用於內部使用或推廣目的。"
+      "yes": "是",
+      "no": "否",
+      "description": "勾選後，商店在前台顯示「已認證商店」徽章，相關度相同時其商品優先顯示。"
     },
     "invite": {
       "button": "邀請",

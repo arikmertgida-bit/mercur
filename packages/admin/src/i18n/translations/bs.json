@@ -4040,7 +4040,7 @@
     "promotionCode": "Promocijski kod",
     "serviceZone": "Uslužna zona",
     "website": "Web stranica",
-    "premium": "Istaknuta prodavnica",
+    "premium": "Verifikovana prodavnica",
     "professional": "Profesionalna",
     "creditTotal": "Ukupno kreditnih linija",
     "is_giftcard": "Poklon kartica",
@@ -4369,7 +4369,7 @@
       "province": "Pokrajina",
       "country_code": "Šifra zemlje",
       "seller": "Prodavnica",
-      "premium": "Istaknuto"
+      "premium": "Verifikovana prodavnica"
     },
     "status": {
       "open": "Aktivno",
@@ -4381,7 +4381,7 @@
     "premium": {
       "yes": "Da",
       "no": "Ne",
-      "description": "Ako je označeno, prodavnica će biti istaknuta posebnom oznakom za internu upotrebu ili u promotivne svrhe."
+      "description": "Ako je označeno, prodavnica dobija oznaku „Verifikovana prodavnica“ u izlogu, a njeni proizvodi se prikazuju prvi pri jednakoj relevantnosti."
     },
     "invite": {
       "button": "Pozovi",

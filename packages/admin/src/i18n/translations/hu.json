@@ -3996,7 +3996,7 @@
     "promotionCode": "Promóciós kód",
     "serviceZone": "Szolgáltatási zóna",
     "website": "Weboldal",
-    "premium": "Kiemelt áruház",
+    "premium": "Ellenőrzött bolt",
     "professional": "Professzionális",
     "creditTotal": "Jóváírási sorok összesen",
     "is_giftcard": "Ajándékkártya",
@@ -4317,7 +4317,7 @@
       "province": "Tartomány",
       "country_code": "Országkód",
       "seller": "Áruház",
-      "premium": "Kiemelt"
+      "premium": "Ellenőrzött bolt"
     },
     "status": {
       "open": "Aktív",
@@ -4329,7 +4329,7 @@
     "premium": {
       "yes": "Igen",
       "no": "Nem",
-      "description": "Ha bejelöli, az áruház kiemelésre kerül egy speciális jelvénnyel belső használatra vagy promóciós célokra."
+      "description": "Ha bejelöli, a bolt az áruházi felületen „Ellenőrzött bolt” jelvényt kap, és termékei azonos relevancia esetén előre kerülnek."
     },
     "invite": {
       "button": "Meghívás",

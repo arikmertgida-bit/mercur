@@ -3996,7 +3996,7 @@
     "promotionCode": "Promotiecode",
     "serviceZone": "Servicezone",
     "website": "Website",
-    "premium": "Uitgelichte winkel",
+    "premium": "Geverifieerde winkel",
     "professional": "Professioneel",
     "creditTotal": "Totaal tegoedregels",
     "is_giftcard": "Cadeaubon",
@@ -4317,7 +4317,7 @@
       "province": "Provincie",
       "country_code": "Landcode",
       "seller": "Winkel",
-      "premium": "Uitgelicht"
+      "premium": "Geverifieerde winkel"
     },
     "status": {
       "open": "Actief",
@@ -4329,7 +4329,7 @@
     "premium": {
       "yes": "Ja",
       "no": "Nee",
-      "description": "Indien aangevinkt, wordt de winkel gemarkeerd met een speciale badge voor intern gebruik of promotiedoeleinden."
+      "description": "Indien aangevinkt, toont de winkel de badge 'Geverifieerde winkel' in de webwinkel en verschijnen de producten eerst bij gelijke relevantie."
     },
     "invite": {
       "button": "Uitnodigen",

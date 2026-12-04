@@ -3996,7 +3996,7 @@
     "promotionCode": "프로모션 코드",
     "serviceZone": "서비스 지역",
     "website": "웹사이트",
-    "premium": "추천 스토어",
+    "premium": "인증된 스토어",
     "professional": "사업자",
     "creditTotal": "크레딧 라인 합계",
     "is_giftcard": "기프트카드",
@@ -4317,7 +4317,7 @@
       "province": "주/도",
       "country_code": "국가 코드",
       "seller": "스토어",
-      "premium": "추천"
+      "premium": "인증된 스토어"
     },
     "status": {
       "open": "활성",
@@ -4329,7 +4329,7 @@
     "premium": {
       "yes": "예",
       "no": "아니요",
-      "description": "선택하면 스토어가 내부 사용이나 프로모션 목적의 특별 배지로 강조 표시됩니다."
+      "description": "선택하면 스토어프런트에서 스토어에 '인증된 스토어' 배지가 표시되고, 관련도가 같을 때 해당 상품이 먼저 표시됩니다."
     },
     "invite": {
       "button": "초대",

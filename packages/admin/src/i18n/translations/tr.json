@@ -3996,7 +3996,7 @@
     "promotionCode": "Promosyon Kodu",
     "serviceZone": "Hizmet Bölgesi",
     "website": "Web Sitesi",
-    "premium": "Öne Çıkan Mağaza",
+    "premium": "Onaylı Mağaza",
     "professional": "Profesyonel",
     "creditTotal": "Kredi Hatları Toplamı",
     "is_giftcard": "Hediye kartı",
@@ -4317,7 +4317,7 @@
       "province": "İl",
       "country_code": "Ülke Kodu",
       "seller": "Mağaza",
-      "premium": "Öne Çıkan"
+      "premium": "Onaylı Mağaza"
     },
     "status": {
       "open": "Aktif",
@@ -4329,7 +4329,7 @@
     "premium": {
       "yes": "Evet",
       "no": "Hayır",
-      "description": "İşaretlenirse, mağaza dahili kullanım veya tanıtım amaçlı özel bir rozetle vurgulanır."
+      "description": "İşaretlenirse mağaza vitrinde Onaylı Mağaza rozetiyle gösterilir ve eşit alakadaki ürünlerde öne çıkar."
     },
     "invite": {
       "button": "Davet Et",

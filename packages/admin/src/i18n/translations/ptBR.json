@@ -4040,7 +4040,7 @@
     "by": "Por",
     "serviceZone": "Zona de atendimento",
     "website": "Site",
-    "premium": "Loja em destaque",
+    "premium": "Loja verificada",
     "professional": "Profissional",
     "creditTotal": "Total de linhas de crédito",
     "is_giftcard": "Cartão de presente",
@@ -4369,7 +4369,7 @@
       "province": "Província",
       "country_code": "Código do país",
       "seller": "Loja",
-      "premium": "Em destaque"
+      "premium": "Loja verificada"
     },
     "status": {
       "open": "Ativa",
@@ -4381,7 +4381,7 @@
     "premium": {
       "yes": "Sim",
       "no": "Não",
-      "description": "Se marcado, a loja será destacada com um selo especial para uso interno ou fins promocionais."
+      "description": "Se marcado, a loja exibe o selo “Loja verificada” na vitrine e seus produtos aparecem primeiro entre resultados de mesma relevância."
     },
     "invite": {
       "button": "Convite",

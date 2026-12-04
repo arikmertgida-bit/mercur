@@ -4187,7 +4187,7 @@
     "taxInclusivePricing": "Ceny zawierają podatek",
     "currency": "Waluta",
     "website": "Strona internetowa",
-    "premium": "Wyróżniony sklep",
+    "premium": "Zweryfikowany sklep",
     "professional": "Profesjonalny",
     "address": "Adres",
     "address2": "Mieszkanie, apartament itp.",
@@ -4407,7 +4407,7 @@
       "province": "Województwo",
       "country_code": "Kod kraju",
       "seller": "Sklep",
-      "premium": "Wyróżniony"
+      "premium": "Zweryfikowany sklep"
     },
     "status": {
       "open": "Aktywny",
@@ -4419,7 +4419,7 @@
     "premium": {
       "yes": "Tak",
       "no": "Nie",
-      "description": "Jeśli zaznaczone, sklep zostanie wyróżniony specjalną odznaką do użytku wewnętrznego lub w celach promocyjnych."
+      "description": "Jeśli zaznaczone, sklep ma w witrynie odznakę „Zweryfikowany sklep”, a jego produkty pojawiają się jako pierwsze przy równej trafności."
     },
     "invite": {
       "button": "Zaproś",
