@@ -4,6 +4,11 @@ import {
   createOperatorMap,
   createSelectParams,
 } from "@medusajs/medusa/api/utils/validators"
+import {
+  isValidPriceAmount,
+  isValidPriceQuantity,
+  PRICE_LIST_IMPORT_MAX_ROWS,
+} from "@mercurjs/types"
 
 // The values of Medusa's `PriceListStatus` / `PriceListType`, listed as
 // literals so the typed client accepts plain strings (`z.nativeEnum` would
@@ -35,30 +40,65 @@ export const VendorGetPriceListsParams = createFindParams({
   })
 )
 
+// Prices on a seller's list: above zero with at most two decimals, quantity
+// bounds whole numbers from one, the lower bound not above the upper one.
+// The currency must also be one of the store's (`requireStoreCurrencies`).
+const PriceAmountSchema = z.number().refine(isValidPriceAmount, {
+  message: "Amount must be greater than 0 with at most 2 decimals",
+})
+const PriceQuantitySchema = z.number().refine(isValidPriceQuantity, {
+  message: "Quantity must be a whole number of at least 1",
+})
+const CurrencyCodeSchema = z.string().trim().toLowerCase().min(1)
+
+type QuantityRange = {
+  min_quantity?: number | null
+  max_quantity?: number | null
+}
+
+const isQuantityRangeOrdered = ({
+  min_quantity,
+  max_quantity,
+}: QuantityRange): boolean =>
+  min_quantity === null ||
+  min_quantity === undefined ||
+  max_quantity === null ||
+  max_quantity === undefined ||
+  min_quantity <= max_quantity
+
+const quantityRangeIssue = {
+  message: "min_quantity cannot be greater than max_quantity",
+  path: ["min_quantity"],
+}
+
 export type VendorCreatePriceListPriceType = z.infer<
   typeof VendorCreatePriceListPrice
 >
-export const VendorCreatePriceListPrice = z.object({
-  currency_code: z.string(),
-  amount: z.number(),
-  variant_id: z.string(),
-  min_quantity: z.number().nullish(),
-  max_quantity: z.number().nullish(),
-  rules: z.record(z.string(), z.string()).optional(),
-})
+export const VendorCreatePriceListPrice = z
+  .object({
+    currency_code: CurrencyCodeSchema,
+    amount: PriceAmountSchema,
+    variant_id: z.string(),
+    min_quantity: PriceQuantitySchema.nullish(),
+    max_quantity: PriceQuantitySchema.nullish(),
+    rules: z.record(z.string(), z.string()).optional(),
+  })
+  .refine(isQuantityRangeOrdered, quantityRangeIssue)
 
 export type VendorUpdatePriceListPriceType = z.infer<
   typeof VendorUpdatePriceListPrice
 >
-export const VendorUpdatePriceListPrice = z.object({
-  id: z.string(),
-  currency_code: z.string().optional(),
-  amount: z.number().optional(),
-  variant_id: z.string(),
-  min_quantity: z.number().nullish(),
-  max_quantity: z.number().nullish(),
-  rules: z.record(z.string(), z.string()).optional(),
-})
+export const VendorUpdatePriceListPrice = z
+  .object({
+    id: z.string(),
+    currency_code: CurrencyCodeSchema.optional(),
+    amount: PriceAmountSchema.optional(),
+    variant_id: z.string(),
+    min_quantity: PriceQuantitySchema.nullish(),
+    max_quantity: PriceQuantitySchema.nullish(),
+    rules: z.record(z.string(), z.string()).optional(),
+  })
+  .refine(isQuantityRangeOrdered, quantityRangeIssue)
 
 export type VendorGetPriceListPricesParamsType = z.infer<
   typeof VendorGetPriceListPricesParams
@@ -102,4 +142,34 @@ export const VendorUpdatePriceList = z.object({
   status: PriceListStatusSchema.optional(),
   type: PriceListTypeSchema.optional(),
   rules: z.record(z.string(), z.array(z.string())).optional(),
+})
+
+// A row as the panel read it from the file. Its cells are checked one by one
+// in `resolvePriceListImport`, so a broken cell is that row's error instead of
+// a rejected request.
+const ImportCellSchema = z.union([z.number(), z.string()])
+
+export const VendorImportPriceListPriceRow = z.object({
+  row: z.number().int().positive(),
+  variant_id: z.string().optional(),
+  sku: z.string().optional(),
+  currency_code: z.string(),
+  amount: ImportCellSchema,
+  min_quantity: ImportCellSchema.nullish(),
+  max_quantity: ImportCellSchema.nullish(),
+})
+
+export type VendorImportPriceListPriceRowType = z.infer<
+  typeof VendorImportPriceListPriceRow
+>
+
+export type VendorImportPriceListPricesType = z.infer<
+  typeof VendorImportPriceListPrices
+>
+export const VendorImportPriceListPrices = z.object({
+  rows: z
+    .array(VendorImportPriceListPriceRow)
+    .min(1)
+    .max(PRICE_LIST_IMPORT_MAX_ROWS),
+  dry_run: z.boolean(),
 })

@@ -11,6 +11,7 @@ import {
   validateAndTransformQuery,
 } from "@medusajs/framework"
 import { createBatchBody, createLinkBody } from "@medusajs/medusa/api/utils/validators"
+import { z } from "zod"
 
 import * as QueryConfig from "./query-config"
 import {
@@ -20,11 +21,40 @@ import {
   VendorGetPriceListPricesParams,
   VendorGetPriceListProductsParams,
   VendorGetPriceListsParams,
+  VendorImportPriceListPrices,
   VendorUpdatePriceList,
   VendorUpdatePriceListPrice,
 } from "./validators"
 import { getSellerId } from "../../utils/seller-context"
 import { requireSellerOwned } from "../../utils/require-seller-owned"
+import { validateStoreCurrencies } from "./helpers"
+
+const CurrencyEntrySchema = z.object({ currency_code: z.string().optional() })
+const PriceCurrenciesBodySchema = z.object({
+  prices: z.array(CurrencyEntrySchema).optional(),
+  create: z.array(CurrencyEntrySchema).optional(),
+  update: z.array(CurrencyEntrySchema).optional(),
+})
+
+/** Rejects a price in a currency the store does not sell in (400). */
+const requireStoreCurrencies = async (
+  req: AuthenticatedMedusaRequest,
+  _res: MedusaResponse,
+  next: MedusaNextFunction
+) => {
+  try {
+    const body = PriceCurrenciesBodySchema.parse(req.validatedBody)
+    const codes = [
+      ...(body.prices ?? []),
+      ...(body.create ?? []),
+      ...(body.update ?? []),
+    ].flatMap(({ currency_code }) => (currency_code ? [currency_code] : []))
+    await validateStoreCurrencies(req.scope, codes)
+    return next()
+  } catch (error) {
+    return next(error)
+  }
+}
 
 const applySellerPriceListLinkFilter = (
   req: AuthenticatedMedusaRequest,
@@ -75,6 +105,7 @@ export const vendorPriceListsMiddlewares: MiddlewareRoute[] = [
         entity: "product_variant",
         from: "body.prices[].variant_id",
       }),
+      requireStoreCurrencies,
       validateAndTransformQuery(
         VendorGetPriceListParams,
         QueryConfig.retrievePriceListQueryConfig
@@ -161,10 +192,22 @@ export const vendorPriceListsMiddlewares: MiddlewareRoute[] = [
         from: ["body.update[].id", "body.delete[]"],
         within: "params.id",
       }),
+      requireStoreCurrencies,
       validateAndTransformQuery(
         VendorGetPriceListParams,
         QueryConfig.listPriceListPriceQueryConfig
       ),
+    ],
+  },
+  {
+    // Up to 5000 rows: more than the 100 kB default body limit.
+    method: ["POST"],
+    matcher: "/vendor/price-lists/:id/prices/import",
+    bodyParser: { sizeLimit: "4mb" },
+    middlewares: [
+      requirePermission("price_lists", "edit"),
+      requireSellerOwned({ entity: "price_list", from: "params.id" }),
+      validateAndTransformBody(VendorImportPriceListPrices),
     ],
   },
 ]

@@ -69,6 +69,16 @@ const PLATFORM_ROUTE_FIELDS = new Set([
   "POST /vendor/stock-locations/:id/sales-channels body.remove[]",
 ])
 
+/**
+ * Ids looked up row by row inside the seller's own records instead of
+ * rejecting the request: a foreign or missing one is that row's error and
+ * is never written (`planPriceListImport`, covered by
+ * integration-tests/http/price-lists/vendor/price-list-import.spec.ts).
+ */
+const ROW_RESOLVED_FIELDS = new Set([
+  "POST /vendor/price-lists/:id/prices/import body.rows[].variant_id",
+])
+
 type Def = Record<string, unknown>
 
 const defOf = (schema: unknown): Def | undefined => {
@@ -264,9 +274,21 @@ describe("vendor body ownership", () => {
       .map((field) => `${route} body.${field}`)
       .filter(
         (entry) =>
-          !PLATFORM_KEYS.has(leafKey(entry)) && !PLATFORM_ROUTE_FIELDS.has(entry)
+          !PLATFORM_KEYS.has(leafKey(entry)) &&
+          !PLATFORM_ROUTE_FIELDS.has(entry) &&
+          !ROW_RESOLVED_FIELDS.has(entry)
       )
   )
+
+  it("finds the price-list import rows and resolves them per row", () => {
+    const route = routes.find((r) => r.route.includes("/vendor/price-lists/:id/prices/import"))
+    expect(route?.fields).toEqual(["rows[].variant_id"])
+    for (const entry of ROW_RESOLVED_FIELDS) {
+      expect(routes.some(({ route: name, fields }) =>
+        fields.some((field) => `${name} body.${field}` === entry)
+      )).toBe(true)
+    }
+  })
 
   it("checks every id in a vendor request body for ownership or names it a platform record", () => {
     expect(unchecked).toEqual([])

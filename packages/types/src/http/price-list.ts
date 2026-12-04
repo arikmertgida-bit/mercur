@@ -2,6 +2,11 @@
 // admin routes (core `toHttpPriceList`), so the wire shape is the HTTP type.
 import { HttpTypes, PaginatedResponse } from "@medusajs/types"
 
+import type {
+  PriceListImportErrorCode,
+  PriceListImportRowStatus,
+} from "../price-list/import"
+
 export interface VendorPriceListResponse {
   /**
    * The price list's details.
@@ -53,3 +58,27 @@ export type VendorPriceListProductsListResponse = PaginatedResponse<{
    */
   products: PriceListProductGroupDTO[]
 }>
+
+export interface VendorPriceListImportRowResult {
+  /** The row number in the uploaded file, as the panel sent it. */
+  row: number
+  status: PriceListImportRowStatus
+  /** Set when `status` is `error`. */
+  code?: PriceListImportErrorCode
+  /** The matched variant; absent on an error row. */
+  variant_id?: string
+  sku?: string | null
+  /** The list's current price, for `update` and `unchanged` rows. */
+  current_amount?: number
+}
+
+export interface VendorPriceListImportResponse {
+  rows: VendorPriceListImportRowResult[]
+  summary: {
+    total: number
+    create: number
+    update: number
+    unchanged: number
+    error: number
+  }
+}

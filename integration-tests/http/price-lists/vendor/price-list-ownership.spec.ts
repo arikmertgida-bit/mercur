@@ -4,6 +4,7 @@ import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 
 import { createSellerUser } from "../../../helpers/create-seller-user"
 import { createVendorProduct } from "../../../helpers/create-product"
+import { setStoreCurrencies } from "../../../helpers/store-currencies"
 
 jest.setTimeout(60000)
 
@@ -67,6 +68,7 @@ medusaIntegrationTestRunner({
       })
 
       beforeEach(async () => {
+        await setStoreCurrencies(container, ["usd"])
         seller1Headers = (
           await createSellerUser(container, { email: "pl1@test.com", name: "PL One" })
         ).headers

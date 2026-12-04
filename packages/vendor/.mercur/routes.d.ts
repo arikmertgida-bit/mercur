@@ -797,6 +797,7 @@ export type Routes = {
             $id: typeof import("@mercurjs/core/api/vendor/price-lists/[id]/route") & {
                 prices: typeof import("@mercurjs/core/api/vendor/price-lists/[id]/prices/route") & {
                     batch: typeof import("@mercurjs/core/api/vendor/price-lists/[id]/prices/batch/route");
+                    import: typeof import("@mercurjs/core/api/vendor/price-lists/[id]/prices/import/route");
                 };
                 products: typeof import("@mercurjs/core/api/vendor/price-lists/[id]/products/route");
             };

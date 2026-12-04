@@ -8,6 +8,7 @@ import {
   generateStoreHeaders,
 } from "../../../helpers/create-admin-user"
 import { seedSellerProductWithShipping } from "../../../helpers/split-order-checkout"
+import { setStoreCurrencies } from "../../../helpers/store-currencies"
 
 jest.setTimeout(180000)
 
@@ -140,6 +141,48 @@ medusaIntegrationTestRunner({
           .get(`/vendor/campaigns/${campaign.id}`, own.headers)
           .catch((e) => e.response)
         expect(read.status).toEqual(404)
+      })
+
+      it("cannot import prices for another store's variant or into its price list", async () => {
+        await setStoreCurrencies(container, ["usd"])
+        const listOf = async (headers: Headers) =>
+          (
+            await api.post(
+              `/vendor/price-lists`,
+              { title: "Liste", description: "Liste" },
+              headers
+            )
+          ).data.price_list.id
+        const ownList = await listOf(own.headers)
+        const foreignList = await listOf(foreign.headers)
+        const rows = [{ row: 2, variant_id: foreign.variantId, currency_code: "usd", amount: 1 }]
+
+        const preview = await api.post(
+          `/vendor/price-lists/${ownList}/prices/import`,
+          { rows, dry_run: true },
+          own.headers
+        )
+        expect(preview.data.rows).toEqual([
+          { row: 2, status: "error", code: "variant_not_found" },
+        ])
+        const save = await api
+          .post(`/vendor/price-lists/${ownList}/prices/import`, { rows, dry_run: false }, own.headers)
+          .catch((e) => e.response)
+        expect(save.status).toEqual(400)
+
+        await expect404(
+          `/vendor/price-lists/${foreignList}/prices/import`,
+          { rows: [{ ...rows[0], variant_id: own.variantId }], dry_run: false },
+          own.headers
+        )
+
+        const query = container.resolve(ContainerRegistrationKeys.QUERY)
+        const { data } = await query.graph({
+          entity: "price",
+          fields: ["id"],
+          filters: { price_list_id: [ownList, foreignList] },
+        })
+        expect(data).toEqual([])
       })
 
       it("cannot take another store's product out of a sales channel", async () => {

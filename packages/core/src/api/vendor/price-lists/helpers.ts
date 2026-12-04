@@ -243,3 +243,52 @@ export const validatePriceListPrices = async (
     )
   }
 }
+
+const StoreCurrenciesRowSchema = z.object({
+  supported_currencies: z
+    .array(z.object({ currency_code: z.string() }))
+    .nullish(),
+})
+
+/** The currencies the marketplace sells in, lower case. */
+export const getStoreCurrencyCodes = async (
+  scope: MedusaContainer
+): Promise<Set<string>> => {
+  const query = scope.resolve(ContainerRegistrationKeys.QUERY)
+  const { data } = await query.graph({
+    entity: "store",
+    fields: ["supported_currencies.currency_code"],
+  })
+
+  const codes = new Set<string>()
+  for (const store of parseGraphRows(StoreCurrenciesRowSchema, data)) {
+    for (const { currency_code } of store.supported_currencies ?? []) {
+      codes.add(currency_code.toLowerCase())
+    }
+  }
+  return codes
+}
+
+/**
+ * A seller's list price must be in one of the store's currencies: any other
+ * code is stored by Medusa as given and never applies to a cart.
+ */
+export const validateStoreCurrencies = async (
+  scope: MedusaContainer,
+  currencyCodes: string[]
+): Promise<void> => {
+  const codes = Array.from(new Set(currencyCodes))
+  if (!codes.length) {
+    return
+  }
+
+  const supported = await getStoreCurrencyCodes(scope)
+  const unsupported = codes.find((code) => !supported.has(code.toLowerCase()))
+
+  if (unsupported) {
+    throw new MedusaError(
+      MedusaError.Types.INVALID_DATA,
+      `Currency ${unsupported} is not supported by the store`
+    )
+  }
+}

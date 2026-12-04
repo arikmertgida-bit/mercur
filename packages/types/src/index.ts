@@ -26,6 +26,9 @@ export * from "./review"
 // Cart contracts
 export * from "./cart"
 
+// Price-list bulk import contract
+export * from "./price-list/import"
+
 
 // Product types — explicit re-export overrides Medusa's product surface.
 // Mercur's runtime enums and Mercur-extended DTOs (Omit + intersection over

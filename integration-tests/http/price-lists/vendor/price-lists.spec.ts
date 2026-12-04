@@ -2,6 +2,7 @@ import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import { MedusaContainer } from "@medusajs/framework/types"
 import { createSellerUser } from "../../../helpers/create-seller-user"
 import { createVendorProduct } from "../../../helpers/create-product"
+import { setStoreCurrencies } from "../../../helpers/store-currencies"
 
 jest.setTimeout(50000)
 
@@ -19,6 +20,7 @@ medusaIntegrationTestRunner({
             })
 
             beforeEach(async () => {
+                await setStoreCurrencies(appContainer, ["usd"])
                 const result1 = await createSellerUser(appContainer, {
                     email: "seller1@test.com",
                     name: "Seller One",

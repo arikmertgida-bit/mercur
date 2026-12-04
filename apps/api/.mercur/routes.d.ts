@@ -374,7 +374,7 @@ export type Routes = {
         regions: typeof import("@medusajs/medusa/api/admin/regions/route") & {
             $id: typeof import("@medusajs/medusa/api/admin/regions/[id]/route");
         };
-        reservations: typeof import("@medusajs/medusa/api/admin/reservations/route") & {
+        reservations: typeof import("@mercurjs/core/api/admin/reservations/route") & {
             $id: typeof import("@medusajs/medusa/api/admin/reservations/[id]/route");
         };
         returnReasons: typeof import("@medusajs/medusa/api/admin/return-reasons/route") & {
@@ -882,6 +882,7 @@ export type Routes = {
             $id: typeof import("@mercurjs/core/api/vendor/price-lists/[id]/route") & {
                 prices: typeof import("@mercurjs/core/api/vendor/price-lists/[id]/prices/route") & {
                     batch: typeof import("@mercurjs/core/api/vendor/price-lists/[id]/prices/batch/route");
+                    import: typeof import("@mercurjs/core/api/vendor/price-lists/[id]/prices/import/route");
                 };
                 products: typeof import("@mercurjs/core/api/vendor/price-lists/[id]/products/route");
             };
