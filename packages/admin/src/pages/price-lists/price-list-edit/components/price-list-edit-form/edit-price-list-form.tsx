@@ -50,9 +50,9 @@ export const PriceListEditForm = ({ priceList }: PriceListEditFormProps) => {
     },
   })
 
-  const { mutateAsync, isPending } = useUpdatePriceList(priceList.id)
+  const { mutate, isPending } = useUpdatePriceList(priceList.id)
 
-  const handleSubmit = form.handleSubmit(async (values) => {
+  const handleSubmit = form.handleSubmit((values) => {
     // Medusa's update validator is strict: an empty additional_data from
     // the extendable form must not be sent.
     const { additional_data, ...rest } = values
@@ -61,7 +61,7 @@ export const PriceListEditForm = ({ priceList }: PriceListEditFormProps) => {
         ? { ...rest, additional_data }
         : rest
 
-    await mutateAsync(payload, {
+    mutate(payload, {
       onSuccess: ({ price_list }) => {
         toast.success(
           t("priceLists.edit.successToast", {

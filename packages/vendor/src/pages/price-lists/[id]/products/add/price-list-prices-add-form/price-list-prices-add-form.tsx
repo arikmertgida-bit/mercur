@@ -66,15 +66,15 @@ export const PriceListPricesAddForm = ({
     resolver: zodResolver(PriceListPricesAddSchema),
   });
 
-  const { mutateAsync, isPending } = useBatchPriceListPrices(priceList.id);
+  const { mutate, isPending } = useBatchPriceListPrices(priceList.id);
 
   const handleSubmit = form.handleSubmit(
-    async (values) => {
+    (values) => {
       const { products } = values;
 
       const prices = exctractPricesFromProducts(products, regions);
 
-      await mutateAsync(
+      mutate(
         {
           create: prices,
         },

@@ -81,9 +81,9 @@ export const PriceListCreateForm = ({
     resolver: zodResolver(PricingCreateSchema),
   })
 
-  const { mutateAsync, isPending } = useCreatePriceList()
+  const { mutate, isPending } = useCreatePriceList()
 
-  const handleSubmit = form.handleSubmit(async (data) => {
+  const handleSubmit = form.handleSubmit((data) => {
     const { rules, products } = data
 
     const rulesPayload = rules?.customer_group_id?.length
@@ -92,7 +92,7 @@ export const PriceListCreateForm = ({
 
     const prices = exctractPricesFromProducts(products, regions)
 
-    await mutateAsync(
+    mutate(
       {
         title: data.title,
         type: data.type,

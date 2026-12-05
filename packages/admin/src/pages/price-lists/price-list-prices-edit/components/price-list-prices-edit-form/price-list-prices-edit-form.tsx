@@ -16,11 +16,8 @@ import { KeyboundForm } from "../../../../../components/utilities/keybound-form"
 import { useBatchPriceListPrices } from "../../../../../hooks/api/price-lists"
 import { castNumber } from "../../../../../lib/cast-number"
 import { usePriceListGridColumns } from "../../../common/hooks/use-price-list-grid-columns"
-import {
-  PriceListUpdateProductVariantsSchema,
-  PriceListUpdateProductsSchema,
-} from "../../../common/schemas"
-import { isProductRow } from "../../../common/utils"
+import { PriceListUpdateProductsSchema } from "../../../common/schemas"
+import { initPriceListPricesRecord, isProductRow } from "../../../common/utils"
 
 type PriceListPricesEditFormProps = {
   priceList: HttpTypes.AdminPriceList
@@ -45,7 +42,7 @@ export const PriceListPricesEditForm = ({
   const { handleSuccess, setCloseOnEscape } = useRouteModal()
 
   // Snapshot of the values the form opened with, compared on submit.
-  const [initialValue] = useState(() => initRecord(priceList, products))
+  const [initialValue] = useState(() => initPriceListPricesRecord(priceList, products))
 
   const form = useForm<z.infer<typeof PricingProductPricesSchema>>({
     defaultValues: {
@@ -54,9 +51,9 @@ export const PriceListPricesEditForm = ({
     resolver: zodResolver(PricingProductPricesSchema),
   })
 
-  const { mutateAsync, isPending } = useBatchPriceListPrices(priceList.id)
+  const { mutate, isPending } = useBatchPriceListPrices(priceList.id)
 
-  const handleSubmit = form.handleSubmit(async (values) => {
+  const handleSubmit = form.handleSubmit((values) => {
     const { products } = values
 
     const { pricesToDelete, pricesToCreate, pricesToUpdate } = sortPrices(
@@ -65,7 +62,7 @@ export const PriceListPricesEditForm = ({
       regions
     )
 
-    mutateAsync(
+    mutate(
       {
         delete: pricesToDelete,
         update: pricesToUpdate,
@@ -123,54 +120,6 @@ export const PriceListPricesEditForm = ({
       </KeyboundForm>
     </RouteFocusModal.Form>
   )
-}
-
-function initRecord(
-  priceList: HttpTypes.AdminPriceList,
-  products: ProductDTO[]
-): PriceListUpdateProductsSchema {
-  const record: PriceListUpdateProductsSchema = {}
-
-  const variantPrices = priceList.prices?.reduce<PriceListUpdateProductVariantsSchema>((variants, price) => {
-    const variantObject = variants[price.variant_id] || {}
-
-    const regionId = price.rules?.region_id
-
-    if (typeof regionId === "string" && regionId) {
-      variantObject.region_prices = {
-        ...variantObject.region_prices,
-        [regionId]: {
-          amount: price.amount.toString(),
-          id: price.id,
-        },
-      }
-    } else {
-      variantObject.currency_prices = {
-        ...variantObject.currency_prices,
-        [price.currency_code]: {
-          amount: price.amount.toString(),
-          id: price.id,
-        },
-      }
-    }
-
-    variants[price.variant_id] = variantObject
-    return variants
-  }, {})
-
-  for (const product of products) {
-    record[product.id] = {
-      variants:
-        product.variants?.reduce<PriceListUpdateProductVariantsSchema>((variants, variant) => {
-          const prices = variantPrices[variant.id] || {}
-          variants[variant.id] = prices
-
-          return variants
-        }, {}) || {},
-    }
-  }
-
-  return record
 }
 
 type PriceObject = {

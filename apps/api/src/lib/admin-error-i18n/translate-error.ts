@@ -16,6 +16,13 @@ import {
   PRODUCT_STOCK_LOCATION_NOT_SELLER_CODE,
 } from "@mercurjs/core/api/utils/admin-error-codes"
 import { PRODUCT_VARIANT_OPTIONS_REQUIRED_CODE } from "@mercurjs/core/api/utils/vendor-error-codes"
+import {
+  currencyCodeOfNotSupportedMessage,
+  PRICE_AMOUNT_INVALID_MESSAGE,
+  PRICE_CURRENCY_NOT_SUPPORTED_CODE,
+  PRICE_QUANTITY_INVALID_MESSAGE,
+  PRICE_QUANTITY_RANGE_MESSAGE,
+} from "@mercurjs/core/api/utils/price-list-price-messages"
 
 import { AUTOMATIC_PROMOTION_ATTRIBUTE_BUDGET_CODE } from "../campaign-budget-attribute"
 import type { AdminLanguage } from "./languages"
@@ -53,6 +60,37 @@ function customCodeMessage(
   }
 }
 
+/** The price-list price rule (packages/core price-list-prices.ts), same text on both panels. */
+function priceRuleMessage(
+  segment: string,
+  customCodes: AdminErrorCustomCodes
+): string | null {
+  switch (segment) {
+    case PRICE_AMOUNT_INVALID_MESSAGE:
+      return customCodes.price_amount_invalid
+    case PRICE_QUANTITY_INVALID_MESSAGE:
+      return customCodes.price_quantity_invalid
+    case PRICE_QUANTITY_RANGE_MESSAGE:
+      return customCodes.price_quantity_range
+    default:
+      return null
+  }
+}
+
+/** Keeps the currency code the rule names, upper case as the panels show it. */
+function priceCurrencyMessage(
+  message: string,
+  messages: AdminErrorMessages
+): string {
+  const currencyCode = currencyCodeOfNotSupportedMessage(message)
+  return currencyCode
+    ? messages.customCodes.price_currency_not_supported.replace(
+        "{code}",
+        currencyCode.toUpperCase()
+      )
+    : messages.typeFallback.invalidData
+}
+
 /**
  * Translates one `; `-joined segment of the message
  * `@medusajs/framework`'s `zodValidator` produces (see
@@ -63,6 +101,11 @@ function translateValidationSegment(
   segment: string,
   messages: AdminErrorMessages
 ): string {
+  const priceMessage = priceRuleMessage(segment, messages.customCodes)
+  if (priceMessage) {
+    return priceMessage
+  }
+
   const customMessage = customCodeMessage(segment, messages.customCodes)
   if (customMessage) {
     return customMessage
@@ -238,6 +281,14 @@ export function translateAdminError(
         code: error.code ?? "invalid_request_error",
         type: error.type,
         message: translateValidationMessage(error.message, messages),
+      }
+    }
+
+    if (error.code === PRICE_CURRENCY_NOT_SUPPORTED_CODE) {
+      return {
+        code: error.code,
+        type: error.type,
+        message: priceCurrencyMessage(error.message, messages),
       }
     }
 

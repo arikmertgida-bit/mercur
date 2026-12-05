@@ -170,12 +170,39 @@ medusaIntegrationTestRunner({
           "Invalid request: Amount must be greater than 0 with at most 2 decimals"
         )
         expect(currency.data.message).toEqual("Currency try is not supported by the store")
+        expect(currency.data.code).toEqual("price_currency_not_supported")
         expect(quantity.data.message).toEqual(
           "Invalid request: Quantity must be a whole number of at least 1"
         )
         expect(range.data.message).toEqual(
           "Invalid request: min_quantity cannot be greater than max_quantity"
         )
+      })
+
+      it("gives the price rule messages in the panel language", async () => {
+        const turkish = { headers: { ...adminHeaders.headers, "accept-language": "tr" } }
+        const postTr = (body: object) =>
+          api.post(`/admin/price-lists`, body, turkish).catch((e) => e.response)
+        const [amount, currency] = await Promise.all([
+          postTr({
+            title: "Bozuk",
+            description: "Bozuk",
+            prices: [
+              { variant_id: variantId, currency_code: "usd", amount: -5, min_quantity: 5, max_quantity: 2 },
+            ],
+          }),
+          postTr({
+            title: "Bozuk",
+            description: "Bozuk",
+            prices: [{ variant_id: variantId, currency_code: "try", amount: 10 }],
+          }),
+        ])
+        expect(amount.status).toEqual(400)
+        expect(amount.data.message).toEqual(
+          "Tutar 0'dan büyük olmalı ve en fazla 2 ondalık basamak içermelidir. En az adet, en çok adetten büyük olamaz."
+        )
+        expect(currency.status).toEqual(400)
+        expect(currency.data.message).toEqual("TRY para birimi mağazada desteklenmiyor.")
       })
 
       it("does not take prices on a price list update", async () => {

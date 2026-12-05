@@ -88,9 +88,9 @@ export const PriceListConfigurationForm = ({
     setIsOpen(STACKED_MODAL_ID, false)
   }
 
-  const { mutateAsync } = useUpdatePriceList(priceList.id)
+  const { mutate, isPending } = useUpdatePriceList(priceList.id)
 
-  const handleSubmit = form.handleSubmit(async (values) => {
+  const handleSubmit = form.handleSubmit((values) => {
     const groupIds = values.customer_group_id.map((group) => group.id)
     const rules = { ...priceList.rules } // preserve other rules set on the PL
 
@@ -100,7 +100,7 @@ export const PriceListConfigurationForm = ({
       delete rules["customer.groups.id"]
     }
 
-    await mutateAsync(
+    mutate(
       {
         starts_at: values.starts_at?.toISOString() || null,
         ends_at: values.ends_at?.toISOString() || null,
@@ -303,7 +303,7 @@ export const PriceListConfigurationForm = ({
                 {t("actions.cancel")}
               </Button>
             </RouteDrawer.Close>
-            <Button size="small" type="submit" data-testid="price-list-configuration-form-save-button">
+            <Button size="small" type="submit" isLoading={isPending} data-testid="price-list-configuration-form-save-button">
               {t("actions.save")}
             </Button>
           </div>

@@ -16,7 +16,7 @@ export const useDeletePriceListAction = ({
   const prompt = usePrompt();
   const navigate = useNavigate();
 
-  const { mutateAsync } = useDeletePriceList(priceList.id);
+  const { mutate } = useDeletePriceList(priceList.id);
 
   const handleDelete = async () => {
     const res = await prompt({
@@ -32,7 +32,7 @@ export const useDeletePriceListAction = ({
       return;
     }
 
-    await mutateAsync(undefined, {
+    mutate(undefined, {
       onSuccess: () => {
         toast.success(
           t('priceLists.delete.successToast', {

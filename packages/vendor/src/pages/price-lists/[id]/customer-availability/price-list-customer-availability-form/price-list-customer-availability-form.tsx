@@ -33,9 +33,9 @@ export const PriceListCustomerAvailabilityForm = ({
     resolver: zodResolver(PriceListCustomerAvailabilitySchema),
   })
 
-  const { mutateAsync, isPending } = useUpdatePriceList(priceList.id)
+  const { mutate, isPending } = useUpdatePriceList(priceList.id)
 
-  const handleSubmit = form.handleSubmit(async (values) => {
+  const handleSubmit = form.handleSubmit((values) => {
     const rules = { ...priceList.rules }
 
     if (values.customer_group_id.length) {
@@ -46,7 +46,7 @@ export const PriceListCustomerAvailabilityForm = ({
       delete rules["customer.groups.id"]
     }
 
-    await mutateAsync(
+    mutate(
       { rules },
       {
         onSuccess: () => {

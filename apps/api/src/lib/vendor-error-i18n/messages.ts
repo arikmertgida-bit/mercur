@@ -30,6 +30,10 @@ export interface VendorErrorCustomCodes {
   promotion_product_not_owned: string
   product_shipping_profile_required: string
   product_variant_options_required: string
+  price_amount_invalid: string
+  price_quantity_invalid: string
+  price_quantity_range: string
+  price_currency_not_supported: string
 }
 
 export interface VendorErrorMessages {
@@ -84,6 +88,10 @@ export const VENDOR_ERROR_MESSAGES: Record<VendorLanguage, VendorErrorMessages> 
       inline_attribute_requires_type: "Eksene bağlı olmayan satır içi öznitelikler için açık bir tür belirtilmelidir.",
       shipping_option_type_xor_required: "'type' veya 'type_id' alanlarından yalnızca biri belirtilmelidir, ikisi birden değil.",
       shipping_option_type_mutually_exclusive: "'type' veya 'type_id' alanlarından yalnızca biri belirtilebilir.",
+      price_amount_invalid: "Tutar 0'dan büyük olmalı ve en fazla 2 ondalık basamak içermelidir.",
+      price_quantity_invalid: "Adet en az 1 olan bir tam sayı olmalıdır.",
+      price_quantity_range: "En az adet, en çok adetten büyük olamaz.",
+      price_currency_not_supported: "{code} para birimi mağazada desteklenmiyor.",
     },
   },
   de: {
@@ -123,6 +131,10 @@ export const VENDOR_ERROR_MESSAGES: Record<VendorLanguage, VendorErrorMessages> 
       inline_attribute_requires_type: "Inline-Attribute ohne Achsenbezug erfordern einen expliziten Typ.",
       shipping_option_type_xor_required: "Es muss entweder 'type' oder 'type_id' angegeben werden, aber nicht beides.",
       shipping_option_type_mutually_exclusive: "Es darf nur 'type' oder 'type_id' angegeben werden.",
+      price_amount_invalid: "Der Betrag muss größer als 0 sein und darf höchstens 2 Nachkommastellen haben.",
+      price_quantity_invalid: "Die Menge muss eine ganze Zahl von mindestens 1 sein.",
+      price_quantity_range: "Die Mindestmenge darf nicht größer als die Höchstmenge sein.",
+      price_currency_not_supported: "Die Währung {code} wird vom Shop nicht unterstützt.",
     },
   },
   fr: {
@@ -162,6 +174,10 @@ export const VENDOR_ERROR_MESSAGES: Record<VendorLanguage, VendorErrorMessages> 
       inline_attribute_requires_type: "Les attributs en ligne non liés à un axe nécessitent un type explicite.",
       shipping_option_type_xor_required: "Vous devez fournir soit 'type', soit 'type_id', mais pas les deux.",
       shipping_option_type_mutually_exclusive: "Un seul de 'type' ou 'type_id' peut être fourni.",
+      price_amount_invalid: "Le montant doit être supérieur à 0 et comporter au plus 2 décimales.",
+      price_quantity_invalid: "La quantité doit être un nombre entier d'au moins 1.",
+      price_quantity_range: "La quantité minimale ne peut pas dépasser la quantité maximale.",
+      price_currency_not_supported: "La devise {code} n'est pas prise en charge par la boutique.",
     },
   },
   es: {
@@ -201,6 +217,10 @@ export const VENDOR_ERROR_MESSAGES: Record<VendorLanguage, VendorErrorMessages> 
       inline_attribute_requires_type: "Los atributos en línea que no son de eje requieren un tipo explícito.",
       shipping_option_type_xor_required: "Debes proporcionar 'type' o 'type_id', pero no ambos.",
       shipping_option_type_mutually_exclusive: "Solo se puede proporcionar 'type' o 'type_id'.",
+      price_amount_invalid: "El importe debe ser mayor que 0 y tener como máximo 2 decimales.",
+      price_quantity_invalid: "La cantidad debe ser un número entero igual o mayor que 1.",
+      price_quantity_range: "La cantidad mínima no puede ser mayor que la cantidad máxima.",
+      price_currency_not_supported: "La tienda no admite la moneda {code}.",
     },
   },
   it: {
@@ -240,6 +260,10 @@ export const VENDOR_ERROR_MESSAGES: Record<VendorLanguage, VendorErrorMessages> 
       inline_attribute_requires_type: "Gli attributi inline non legati a un asse richiedono un tipo esplicito.",
       shipping_option_type_xor_required: "Devi fornire 'type' oppure 'type_id', ma non entrambi.",
       shipping_option_type_mutually_exclusive: "Puoi fornire solo 'type' oppure 'type_id'.",
+      price_amount_invalid: "L'importo deve essere maggiore di 0 e avere al massimo 2 decimali.",
+      price_quantity_invalid: "La quantità deve essere un numero intero pari almeno a 1.",
+      price_quantity_range: "La quantità minima non può essere superiore alla quantità massima.",
+      price_currency_not_supported: "La valuta {code} non è supportata dal negozio.",
     },
   },
   ptBR: {
@@ -279,6 +303,10 @@ export const VENDOR_ERROR_MESSAGES: Record<VendorLanguage, VendorErrorMessages> 
       inline_attribute_requires_type: "Atributos inline sem eixo exigem um tipo explícito.",
       shipping_option_type_xor_required: "Você deve fornecer 'type' ou 'type_id', mas não ambos.",
       shipping_option_type_mutually_exclusive: "Apenas um entre 'type' ou 'type_id' pode ser fornecido.",
+      price_amount_invalid: "O valor deve ser maior que 0 e ter no máximo 2 casas decimais.",
+      price_quantity_invalid: "A quantidade deve ser um número inteiro de no mínimo 1.",
+      price_quantity_range: "A quantidade mínima não pode ser maior que a quantidade máxima.",
+      price_currency_not_supported: "A moeda {code} não é aceita pela loja.",
     },
   },
   ptPT: {
@@ -318,6 +346,10 @@ export const VENDOR_ERROR_MESSAGES: Record<VendorLanguage, VendorErrorMessages> 
       inline_attribute_requires_type: "Atributos inline sem eixo requerem um tipo explícito.",
       shipping_option_type_xor_required: "Deve fornecer 'type' ou 'type_id', mas não ambos.",
       shipping_option_type_mutually_exclusive: "Apenas um de 'type' ou 'type_id' pode ser fornecido.",
+      price_amount_invalid: "O montante deve ser superior a 0 e ter, no máximo, 2 casas decimais.",
+      price_quantity_invalid: "A quantidade deve ser um número inteiro igual ou superior a 1.",
+      price_quantity_range: "A quantidade mínima não pode ser superior à quantidade máxima.",
+      price_currency_not_supported: "A moeda {code} não é suportada pela loja.",
     },
   },
   ru: {
@@ -357,6 +389,10 @@ export const VENDOR_ERROR_MESSAGES: Record<VendorLanguage, VendorErrorMessages> 
       inline_attribute_requires_type: "Встроенные атрибуты без привязки к оси должны иметь явно указанный тип.",
       shipping_option_type_xor_required: "Нужно указать либо 'type', либо 'type_id', но не оба одновременно.",
       shipping_option_type_mutually_exclusive: "Можно указать только 'type' или только 'type_id'.",
+      price_amount_invalid: "Сумма должна быть больше 0 и содержать не более 2 знаков после запятой.",
+      price_quantity_invalid: "Количество должно быть целым числом не меньше 1.",
+      price_quantity_range: "Минимальное количество не может быть больше максимального.",
+      price_currency_not_supported: "Магазин не поддерживает валюту {code}.",
     },
   },
   uk: {
@@ -396,6 +432,10 @@ export const VENDOR_ERROR_MESSAGES: Record<VendorLanguage, VendorErrorMessages> 
       inline_attribute_requires_type: "Вбудовані атрибути без прив'язки до осі повинні мати явно вказаний тип.",
       shipping_option_type_xor_required: "Потрібно вказати або 'type', або 'type_id', але не обидва одночасно.",
       shipping_option_type_mutually_exclusive: "Можна вказати лише 'type' або лише 'type_id'.",
+      price_amount_invalid: "Сума має бути більшою за 0 і містити не більше 2 знаків після коми.",
+      price_quantity_invalid: "Кількість має бути цілим числом, не меншим за 1.",
+      price_quantity_range: "Мінімальна кількість не може бути більшою за максимальну.",
+      price_currency_not_supported: "Магазин не підтримує валюту {code}.",
     },
   },
   pl: {
@@ -435,6 +475,10 @@ export const VENDOR_ERROR_MESSAGES: Record<VendorLanguage, VendorErrorMessages> 
       inline_attribute_requires_type: "Atrybuty wbudowane niezwiązane z osią wymagają jawnie podanego typu.",
       shipping_option_type_xor_required: "Należy podać dokładnie jedno z pól 'type' lub 'type_id', ale nie oba naraz.",
       shipping_option_type_mutually_exclusive: "Można podać tylko jedno z pól 'type' lub 'type_id'.",
+      price_amount_invalid: "Kwota musi być większa od 0 i mieć najwyżej 2 miejsca po przecinku.",
+      price_quantity_invalid: "Ilość musi być liczbą całkowitą nie mniejszą niż 1.",
+      price_quantity_range: "Minimalna ilość nie może być większa niż maksymalna ilość.",
+      price_currency_not_supported: "Sklep nie obsługuje waluty {code}.",
     },
   },
   cs: {
@@ -474,6 +518,10 @@ export const VENDOR_ERROR_MESSAGES: Record<VendorLanguage, VendorErrorMessages> 
       inline_attribute_requires_type: "Vložené atributy bez vazby na osu vyžadují explicitně uvedený typ.",
       shipping_option_type_xor_required: "Je nutné zadat buď 'type', nebo 'type_id', ale ne obojí.",
       shipping_option_type_mutually_exclusive: "Lze zadat pouze 'type', nebo pouze 'type_id'.",
+      price_amount_invalid: "Částka musí být větší než 0 a mít nejvýše 2 desetinná místa.",
+      price_quantity_invalid: "Množství musí být celé číslo alespoň 1.",
+      price_quantity_range: "Minimální množství nesmí být větší než maximální množství.",
+      price_currency_not_supported: "Obchod nepodporuje měnu {code}.",
     },
   },
   bg: {
@@ -513,6 +561,10 @@ export const VENDOR_ERROR_MESSAGES: Record<VendorLanguage, VendorErrorMessages> 
       inline_attribute_requires_type: "Вградените атрибути без ос изискват изрично зададен тип.",
       shipping_option_type_xor_required: "Трябва да предоставите или 'type', или 'type_id', но не и двете.",
       shipping_option_type_mutually_exclusive: "Може да предоставите само 'type' или само 'type_id'.",
+      price_amount_invalid: "Сумата трябва да е по-голяма от 0 и да има най-много 2 знака след десетичната запетая.",
+      price_quantity_invalid: "Количеството трябва да е цяло число, не по-малко от 1.",
+      price_quantity_range: "Минималното количество не може да е по-голямо от максималното количество.",
+      price_currency_not_supported: "Магазинът не поддържа валутата {code}.",
     },
   },
   bs: {
@@ -552,6 +604,10 @@ export const VENDOR_ERROR_MESSAGES: Record<VendorLanguage, VendorErrorMessages> 
       inline_attribute_requires_type: "Ugrađeni atributi bez ose zahtijevaju eksplicitno naveden tip.",
       shipping_option_type_xor_required: "Morate navesti ili 'type' ili 'type_id', ali ne oboje.",
       shipping_option_type_mutually_exclusive: "Možete navesti samo 'type' ili samo 'type_id'.",
+      price_amount_invalid: "Iznos mora biti veći od 0 i imati najviše 2 decimale.",
+      price_quantity_invalid: "Količina mora biti cijeli broj od najmanje 1.",
+      price_quantity_range: "Minimalna količina ne može biti veća od maksimalne količine.",
+      price_currency_not_supported: "Prodavnica ne podržava valutu {code}.",
     },
   },
   el: {
@@ -591,6 +647,10 @@ export const VENDOR_ERROR_MESSAGES: Record<VendorLanguage, VendorErrorMessages> 
       inline_attribute_requires_type: "Τα ενσωματωμένα χαρακτηριστικά χωρίς άξονα απαιτούν ρητά καθορισμένο τύπο.",
       shipping_option_type_xor_required: "Πρέπει να δοθεί είτε το 'type' είτε το 'type_id', όχι και τα δύο.",
       shipping_option_type_mutually_exclusive: "Μπορεί να δοθεί μόνο το 'type' ή μόνο το 'type_id'.",
+      price_amount_invalid: "Το ποσό πρέπει να είναι μεγαλύτερο από 0 και να έχει έως 2 δεκαδικά ψηφία.",
+      price_quantity_invalid: "Η ποσότητα πρέπει να είναι ακέραιος αριθμός τουλάχιστον 1.",
+      price_quantity_range: "Η ελάχιστη ποσότητα δεν μπορεί να είναι μεγαλύτερη από τη μέγιστη ποσότητα.",
+      price_currency_not_supported: "Το νόμισμα {code} δεν υποστηρίζεται από το κατάστημα.",
     },
   },
   fa: {
@@ -630,6 +690,10 @@ export const VENDOR_ERROR_MESSAGES: Record<VendorLanguage, VendorErrorMessages> 
       inline_attribute_requires_type: "ویژگی‌های درون‌خطی بدون محور نیاز به تعیین صریح نوع دارند.",
       shipping_option_type_xor_required: "باید فقط یکی از 'type' یا 'type_id' ارائه شود، نه هر دو.",
       shipping_option_type_mutually_exclusive: "فقط یکی از 'type' یا 'type_id' می‌تواند ارائه شود.",
+      price_amount_invalid: "مبلغ باید بزرگ‌تر از 0 باشد و حداکثر 2 رقم اعشار داشته باشد.",
+      price_quantity_invalid: "تعداد باید عدد صحیحی دست‌کم برابر با 1 باشد.",
+      price_quantity_range: "حداقل تعداد نمی‌تواند از حداکثر تعداد بیشتر باشد.",
+      price_currency_not_supported: "واحد پول {code} در فروشگاه پشتیبانی نمی‌شود.",
     },
   },
   he: {
@@ -669,6 +733,10 @@ export const VENDOR_ERROR_MESSAGES: Record<VendorLanguage, VendorErrorMessages> 
       inline_attribute_requires_type: "מאפיינים מוטבעים שאינם ציר דורשים סוג מפורש.",
       shipping_option_type_xor_required: "יש לספק את 'type' או את 'type_id', אך לא את שניהם.",
       shipping_option_type_mutually_exclusive: "ניתן לספק רק את 'type' או רק את 'type_id'.",
+      price_amount_invalid: "הסכום חייב להיות גדול מ-0 ולכלול לכל היותר 2 ספרות אחרי הנקודה העשרונית.",
+      price_quantity_invalid: "הכמות חייבת להיות מספר שלם של 1 לפחות.",
+      price_quantity_range: "הכמות המינימלית לא יכולה להיות גדולה מהכמות המקסימלית.",
+      price_currency_not_supported: "המטבע {code} אינו נתמך בחנות.",
     },
   },
   hu: {
@@ -708,6 +776,10 @@ export const VENDOR_ERROR_MESSAGES: Record<VendorLanguage, VendorErrorMessages> 
       inline_attribute_requires_type: "A tengelyhez nem kötött beágyazott attribútumoknak explicit típussal kell rendelkezniük.",
       shipping_option_type_xor_required: "Vagy a 'type', vagy a 'type_id' mezőt kell megadni, de nem mindkettőt.",
       shipping_option_type_mutually_exclusive: "Csak a 'type' vagy csak a 'type_id' adható meg.",
+      price_amount_invalid: "Az összegnek 0-nál nagyobbnak kell lennie, legfeljebb 2 tizedesjeggyel.",
+      price_quantity_invalid: "A mennyiségnek legalább 1 értékű egész számnak kell lennie.",
+      price_quantity_range: "A minimális mennyiség nem lehet nagyobb a maximális mennyiségnél.",
+      price_currency_not_supported: "Az áruház nem támogatja a(z) {code} pénznemet.",
     },
   },
   id: {
@@ -747,6 +819,10 @@ export const VENDOR_ERROR_MESSAGES: Record<VendorLanguage, VendorErrorMessages> 
       inline_attribute_requires_type: "Atribut inline non-axis memerlukan tipe eksplisit.",
       shipping_option_type_xor_required: "Anda harus menyediakan salah satu dari 'type' atau 'type_id', bukan keduanya.",
       shipping_option_type_mutually_exclusive: "Hanya salah satu dari 'type' atau 'type_id' yang boleh disediakan.",
+      price_amount_invalid: "Jumlah harus lebih besar dari 0 dengan paling banyak 2 angka desimal.",
+      price_quantity_invalid: "Kuantitas harus berupa bilangan bulat minimal 1.",
+      price_quantity_range: "Kuantitas minimum tidak boleh lebih besar dari kuantitas maksimum.",
+      price_currency_not_supported: "Mata uang {code} tidak didukung oleh toko.",
     },
   },
   ja: {
@@ -786,6 +862,10 @@ export const VENDOR_ERROR_MESSAGES: Record<VendorLanguage, VendorErrorMessages> 
       inline_attribute_requires_type: "軸に紐づかないインライン属性には明示的なタイプが必要です。",
       shipping_option_type_xor_required: "'type' または 'type_id' のいずれか一方のみを指定してください。両方は指定できません。",
       shipping_option_type_mutually_exclusive: "'type' または 'type_id' のいずれか一方のみ指定できます。",
+      price_amount_invalid: "金額は0より大きく、小数点以下2桁以内で入力してください。",
+      price_quantity_invalid: "数量は1以上の整数で入力してください。",
+      price_quantity_range: "最小数量は最大数量を超えることはできません。",
+      price_currency_not_supported: "通貨 {code} はストアでサポートされていません。",
     },
   },
   ko: {
@@ -825,6 +905,10 @@ export const VENDOR_ERROR_MESSAGES: Record<VendorLanguage, VendorErrorMessages> 
       inline_attribute_requires_type: "축과 연결되지 않은 인라인 속성에는 명시적인 유형이 필요합니다.",
       shipping_option_type_xor_required: "'type' 또는 'type_id' 중 하나만 제공해야 하며 둘 다 제공할 수 없습니다.",
       shipping_option_type_mutually_exclusive: "'type' 또는 'type_id' 중 하나만 제공할 수 있습니다.",
+      price_amount_invalid: "금액은 0보다 커야 하며 소수점 이하 최대 2자리까지 입력할 수 있습니다.",
+      price_quantity_invalid: "수량은 1 이상의 정수여야 합니다.",
+      price_quantity_range: "최소 수량은 최대 수량보다 클 수 없습니다.",
+      price_currency_not_supported: "스토어에서 {code} 통화를 지원하지 않습니다.",
     },
   },
   lt: {
@@ -864,6 +948,10 @@ export const VENDOR_ERROR_MESSAGES: Record<VendorLanguage, VendorErrorMessages> 
       inline_attribute_requires_type: "Įterptiniams atributams be ašies reikalingas aiškiai nurodytas tipas.",
       shipping_option_type_xor_required: "Reikia pateikti arba 'type', arba 'type_id', bet ne abu.",
       shipping_option_type_mutually_exclusive: "Galima pateikti tik 'type' arba tik 'type_id'.",
+      price_amount_invalid: "Suma turi būti didesnė nei 0 ir turėti ne daugiau kaip 2 skaitmenis po kablelio.",
+      price_quantity_invalid: "Kiekis turi būti sveikasis skaičius, ne mažesnis nei 1.",
+      price_quantity_range: "Mažiausias kiekis negali būti didesnis už didžiausią kiekį.",
+      price_currency_not_supported: "Parduotuvė nepalaiko valiutos {code}.",
     },
   },
   mk: {
@@ -903,6 +991,10 @@ export const VENDOR_ERROR_MESSAGES: Record<VendorLanguage, VendorErrorMessages> 
       inline_attribute_requires_type: "Вградените атрибути без оска бараат експлицитно наведен тип.",
       shipping_option_type_xor_required: "Мора да наведете или 'type' или 'type_id', но не и двете.",
       shipping_option_type_mutually_exclusive: "Може да наведете само 'type' или само 'type_id'.",
+      price_amount_invalid: "Износот мора да биде поголем од 0 и да има најмногу 2 децимали.",
+      price_quantity_invalid: "Количината мора да биде цел број од најмалку 1.",
+      price_quantity_range: "Минималната количина не може да биде поголема од максималната количина.",
+      price_currency_not_supported: "Продавницата не ја поддржува валутата {code}.",
     },
   },
   mn: {
@@ -942,6 +1034,10 @@ export const VENDOR_ERROR_MESSAGES: Record<VendorLanguage, VendorErrorMessages> 
       inline_attribute_requires_type: "Тэнхлэгтэй холбоогүй шигтгээ шинж чанарт тодорхой төрөл заавал шаардлагатай.",
       shipping_option_type_xor_required: "'type' эсвэл 'type_id'-ийн зөвхөн нэгийг өгөх ёстой, хоёуланг нь биш.",
       shipping_option_type_mutually_exclusive: "'type' эсвэл 'type_id'-ийн зөвхөн нэгийг л өгч болно.",
+      price_amount_invalid: "Дүн 0-ээс их байх ба аравтын бутархайн хамгийн ихдээ 2 оронтой байх ёстой.",
+      price_quantity_invalid: "Тоо ширхэг нь 1-ээс багагүй бүхэл тоо байх ёстой.",
+      price_quantity_range: "Хамгийн бага тоо ширхэг нь хамгийн их тоо ширхгээс их байж болохгүй.",
+      price_currency_not_supported: "Дэлгүүр {code} валютыг дэмждэггүй.",
     },
   },
   nl: {
@@ -981,6 +1077,10 @@ export const VENDOR_ERROR_MESSAGES: Record<VendorLanguage, VendorErrorMessages> 
       inline_attribute_requires_type: "Inline kenmerken zonder as vereisen een expliciet type.",
       shipping_option_type_xor_required: "Je moet óf 'type' óf 'type_id' opgeven, niet beide.",
       shipping_option_type_mutually_exclusive: "Alleen 'type' of alleen 'type_id' mag worden opgegeven.",
+      price_amount_invalid: "Het bedrag moet groter zijn dan 0 en mag maximaal 2 decimalen hebben.",
+      price_quantity_invalid: "De hoeveelheid moet een geheel getal van minimaal 1 zijn.",
+      price_quantity_range: "De minimale hoeveelheid mag niet groter zijn dan de maximale hoeveelheid.",
+      price_currency_not_supported: "De valuta {code} wordt niet ondersteund door de winkel.",
     },
   },
   ro: {
@@ -1020,6 +1120,10 @@ export const VENDOR_ERROR_MESSAGES: Record<VendorLanguage, VendorErrorMessages> 
       inline_attribute_requires_type: "Atributele inline fără axă necesită un tip specificat explicit.",
       shipping_option_type_xor_required: "Trebuie furnizat fie 'type', fie 'type_id', dar nu ambele.",
       shipping_option_type_mutually_exclusive: "Poate fi furnizat doar 'type' sau doar 'type_id'.",
+      price_amount_invalid: "Suma trebuie să fie mai mare decât 0 și să aibă cel mult 2 zecimale.",
+      price_quantity_invalid: "Cantitatea trebuie să fie un număr întreg de cel puțin 1.",
+      price_quantity_range: "Cantitatea minimă nu poate fi mai mare decât cantitatea maximă.",
+      price_currency_not_supported: "Moneda {code} nu este acceptată de magazin.",
     },
   },
   th: {
@@ -1059,6 +1163,10 @@ export const VENDOR_ERROR_MESSAGES: Record<VendorLanguage, VendorErrorMessages> 
       inline_attribute_requires_type: "คุณสมบัติแบบอินไลน์ที่ไม่ใช่แกนต้องระบุประเภทอย่างชัดเจน",
       shipping_option_type_xor_required: "ต้องระบุ 'type' หรือ 'type_id' อย่างใดอย่างหนึ่งเท่านั้น ไม่ใช่ทั้งสองอย่าง",
       shipping_option_type_mutually_exclusive: "สามารถระบุได้เพียง 'type' หรือ 'type_id' อย่างใดอย่างหนึ่งเท่านั้น",
+      price_amount_invalid: "จำนวนเงินต้องมากกว่า 0 และมีทศนิยมไม่เกิน 2 ตำแหน่ง",
+      price_quantity_invalid: "จำนวนต้องเป็นจำนวนเต็มตั้งแต่ 1 ขึ้นไป",
+      price_quantity_range: "จำนวนขั้นต่ำต้องไม่มากกว่าจำนวนสูงสุด",
+      price_currency_not_supported: "ร้านค้าไม่รองรับสกุลเงิน {code}",
     },
   },
   vi: {
@@ -1098,6 +1206,10 @@ export const VENDOR_ERROR_MESSAGES: Record<VendorLanguage, VendorErrorMessages> 
       inline_attribute_requires_type: "Thuộc tính nội tuyến không thuộc trục yêu cầu phải chỉ định rõ loại.",
       shipping_option_type_xor_required: "Bạn phải cung cấp 'type' hoặc 'type_id', không được cả hai.",
       shipping_option_type_mutually_exclusive: "Chỉ có thể cung cấp 'type' hoặc 'type_id'.",
+      price_amount_invalid: "Số tiền phải lớn hơn 0 và có tối đa 2 chữ số thập phân.",
+      price_quantity_invalid: "Số lượng phải là số nguyên tối thiểu là 1.",
+      price_quantity_range: "Số lượng tối thiểu không được lớn hơn số lượng tối đa.",
+      price_currency_not_supported: "Cửa hàng không hỗ trợ đơn vị tiền tệ {code}.",
     },
   },
   zhCN: {
@@ -1137,6 +1249,10 @@ export const VENDOR_ERROR_MESSAGES: Record<VendorLanguage, VendorErrorMessages> 
       inline_attribute_requires_type: "非轴内联属性必须显式指定类型。",
       shipping_option_type_xor_required: "必须提供 'type' 或 'type_id' 中的一个,但不能同时提供两者。",
       shipping_option_type_mutually_exclusive: "只能提供 'type' 或 'type_id' 中的一个。",
+      price_amount_invalid: "金额必须大于 0，且最多保留 2 位小数。",
+      price_quantity_invalid: "数量必须是不小于 1 的整数。",
+      price_quantity_range: "最小数量不能大于最大数量。",
+      price_currency_not_supported: "商店不支持货币 {code}。",
     },
   },
   zhTW: {
@@ -1176,6 +1292,10 @@ export const VENDOR_ERROR_MESSAGES: Record<VendorLanguage, VendorErrorMessages> 
       inline_attribute_requires_type: "非軸內聯屬性必須明確指定類型。",
       shipping_option_type_xor_required: "必須提供 'type' 或 'type_id' 其中之一,但不能同時提供兩者。",
       shipping_option_type_mutually_exclusive: "只能提供 'type' 或 'type_id' 其中之一。",
+      price_amount_invalid: "金額必須大於 0，且最多保留 2 位小數。",
+      price_quantity_invalid: "數量必須是不小於 1 的整數。",
+      price_quantity_range: "最小數量不能大於最大數量。",
+      price_currency_not_supported: "商店不支援貨幣 {code}。",
     },
   },
   ar: {
@@ -1215,6 +1335,10 @@ export const VENDOR_ERROR_MESSAGES: Record<VendorLanguage, VendorErrorMessages> 
       inline_attribute_requires_type: "الخصائص المضمّنة غير المرتبطة بمحور تتطلب تحديد نوع صريح.",
       shipping_option_type_xor_required: "يجب توفير إما 'type' أو 'type_id'، وليس كليهما.",
       shipping_option_type_mutually_exclusive: "يمكن توفير 'type' أو 'type_id' فقط.",
+      price_amount_invalid: "يجب أن يكون المبلغ أكبر من 0 وألا يتجاوز منزلتين عشريتين.",
+      price_quantity_invalid: "يجب أن تكون الكمية عددًا صحيحًا لا يقل عن 1.",
+      price_quantity_range: "لا يمكن أن تكون الكمية الدنيا أكبر من الكمية القصوى.",
+      price_currency_not_supported: "العملة {code} غير مدعومة في المتجر.",
     },
   },
 }

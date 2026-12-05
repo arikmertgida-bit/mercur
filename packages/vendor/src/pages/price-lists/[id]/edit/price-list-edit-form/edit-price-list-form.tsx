@@ -49,12 +49,12 @@ export const PriceListEditForm = ({ priceList }: PriceListEditFormProps) => {
     },
   })
 
-  const { mutateAsync, isPending } = useUpdatePriceList(priceList.id)
+  const { mutate, isPending } = useUpdatePriceList(priceList.id)
 
-  const handleSubmit = form.handleSubmit(async (values) => {
+  const handleSubmit = form.handleSubmit((values) => {
     const { status, type, title, description } = values
 
-    await mutateAsync({ status, type, title, description }, {
+    mutate({ status, type, title, description }, {
       onSuccess: ({ price_list }) => {
         toast.success(
           t("priceLists.edit.successToast", {

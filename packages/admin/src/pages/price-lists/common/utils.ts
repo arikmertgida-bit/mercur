@@ -6,6 +6,8 @@ import {
   PriceListCreateCurrencyPrice,
   PriceListCreateProductVariantSchema,
   PriceListCreateProductsSchema,
+  PriceListUpdateProductVariantsSchema,
+  PriceListUpdateProductsSchema,
 } from "./schemas"
 import type { ProductDTO, ProductVariantDTO } from "@mercurjs/types"
 import { z } from "zod"
@@ -133,4 +135,62 @@ export const exctractPricesFromProducts = (
       extractPricesFromVariants(variantId, variant, regions)
     )
   )
+}
+
+const emptyVariantPrices = (): PriceListUpdateProductVariantsSchema[string] => ({
+  currency_prices: {},
+  region_prices: {},
+})
+
+/** The price grid's starting values: every variant of `products` with the list's current prices. */
+export const initPriceListPricesRecord = (
+  priceList: {
+    prices?: Pick<
+      HttpTypes.AdminPriceListPrice,
+      "id" | "variant_id" | "currency_code" | "amount" | "rules"
+    >[]
+  },
+  products: { id: string; variants?: { id: string }[] | null }[]
+): PriceListUpdateProductsSchema => {
+  const record: PriceListUpdateProductsSchema = {}
+
+  const variantPrices = priceList.prices?.reduce<PriceListUpdateProductVariantsSchema>((variants, price) => {
+    const variantObject = variants[price.variant_id] || emptyVariantPrices()
+
+    const regionId = price.rules?.region_id
+
+    if (typeof regionId === "string" && regionId) {
+      variantObject.region_prices = {
+        ...variantObject.region_prices,
+        [regionId]: {
+          amount: price.amount.toString(),
+          id: price.id,
+        },
+      }
+    } else {
+      variantObject.currency_prices = {
+        ...variantObject.currency_prices,
+        [price.currency_code]: {
+          amount: price.amount.toString(),
+          id: price.id,
+        },
+      }
+    }
+
+    variants[price.variant_id] = variantObject
+    return variants
+  }, {})
+
+  for (const product of products) {
+    record[product.id] = {
+      variants:
+        product.variants?.reduce<PriceListUpdateProductVariantsSchema>((variants, variant) => {
+          variants[variant.id] = variantPrices?.[variant.id] || emptyVariantPrices()
+
+          return variants
+        }, {}) || {},
+    }
+  }
+
+  return record
 }

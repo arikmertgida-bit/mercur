@@ -12,6 +12,13 @@ import { isValidPriceAmount, isValidPriceQuantity } from "@mercurjs/types"
 import { z } from "zod"
 
 import { parseGraphRows } from "../../utils/graph-rows"
+import {
+  PRICE_AMOUNT_INVALID_MESSAGE,
+  PRICE_CURRENCY_NOT_SUPPORTED_CODE,
+  PRICE_QUANTITY_INVALID_MESSAGE,
+  PRICE_QUANTITY_RANGE_MESSAGE,
+  priceCurrencyNotSupportedMessage,
+} from "./price-list-price-messages"
 
 // One rule for every price-list price, seller's or operator's: above zero
 // with at most two decimals, quantity bounds whole numbers from one, the
@@ -19,13 +26,13 @@ import { parseGraphRows } from "../../utils/graph-rows"
 export const PriceListPriceAmountSchema = z
   .number()
   .refine(isValidPriceAmount, {
-    message: "Amount must be greater than 0 with at most 2 decimals",
+    message: PRICE_AMOUNT_INVALID_MESSAGE,
   })
 
 export const PriceListPriceQuantitySchema = z
   .number()
   .refine(isValidPriceQuantity, {
-    message: "Quantity must be a whole number of at least 1",
+    message: PRICE_QUANTITY_INVALID_MESSAGE,
   })
 
 type QuantityRange = {
@@ -44,7 +51,7 @@ export const isQuantityRangeOrdered = ({
   min_quantity <= max_quantity
 
 export const quantityRangeIssue = {
-  message: "min_quantity cannot be greater than max_quantity",
+  message: PRICE_QUANTITY_RANGE_MESSAGE,
   path: ["min_quantity"],
 }
 
@@ -92,7 +99,8 @@ export const validateStoreCurrencies = async (
   if (unsupported) {
     throw new MedusaError(
       MedusaError.Types.INVALID_DATA,
-      `Currency ${unsupported} is not supported by the store`
+      priceCurrencyNotSupportedMessage(unsupported),
+      PRICE_CURRENCY_NOT_SUPPORTED_CODE
     )
   }
 }

@@ -56,9 +56,9 @@ export const PriceListCustomerAvailabilityForm = ({
     enabled: groupsGate.allowed,
   })
 
-  const { mutateAsync } = useUpdatePriceList(priceList.id)
+  const { mutate, isPending } = useUpdatePriceList(priceList.id)
 
-  const handleSubmit = form.handleSubmit(async (values) => {
+  const handleSubmit = form.handleSubmit((values) => {
     const rules = { ...priceList.rules }
 
     if (values.customer_group_ids.length) {
@@ -67,7 +67,7 @@ export const PriceListCustomerAvailabilityForm = ({
       delete rules["customer.groups.id"]
     }
 
-    await mutateAsync(
+    mutate(
       { rules },
       {
         onSuccess: () => {
@@ -147,7 +147,7 @@ export const PriceListCustomerAvailabilityForm = ({
                 {t("actions.cancel")}
               </Button>
             </RouteDrawer.Close>
-            <Button size="small" type="submit" data-testid="price-list-customer-availability-form-save-button">
+            <Button size="small" type="submit" isLoading={isPending} data-testid="price-list-customer-availability-form-save-button">
               {t("actions.save")}
             </Button>
           </div>

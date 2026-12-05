@@ -178,6 +178,29 @@ medusaIntegrationTestRunner({
           expect(lists.data.price_lists).toEqual([])
         })
 
+        it("gives the price rule messages in the panel language", async () => {
+          const turkish = { headers: { ...owner.headers.headers, "accept-language": "tr" } }
+          const [amount, quantity, currency] = await Promise.all(
+            [
+              { variant_id: variantA, currency_code: "usd", amount: 0 },
+              { variant_id: variantA, currency_code: "usd", amount: 10, max_quantity: 0 },
+              { variant_id: variantA, currency_code: "xyz", amount: 10 },
+            ].map((price) =>
+              post(
+                `/vendor/price-lists`,
+                { title: "Bozuk", description: "Bozuk", prices: [price] },
+                turkish
+              )
+            )
+          )
+          expect(amount.data.message).toEqual(
+            "Tutar 0'dan büyük olmalı ve en fazla 2 ondalık basamak içermelidir."
+          )
+          expect(quantity.data.message).toEqual("Adet en az 1 olan bir tam sayı olmalıdır.")
+          expect(currency.data.code).toEqual("price_currency_not_supported")
+          expect(currency.data.message).toEqual("XYZ para birimi mağazada desteklenmiyor.")
+        })
+
         it("rejects the same prices in a batch create or update", async () => {
           const listId = await createList(owner.headers, [
             { variant_id: variantA, currency_code: "usd", amount: 50 },

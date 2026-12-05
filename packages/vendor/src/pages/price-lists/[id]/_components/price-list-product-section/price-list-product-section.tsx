@@ -51,7 +51,7 @@ export const PriceListProductSection = ({
 
   const filters = useProductTableFilters();
   const columns = useColumns(priceList);
-  const { mutateAsync } = usePriceListLinkProducts(priceList.id);
+  const { mutate } = usePriceListLinkProducts(priceList.id);
 
   const { table } = useDataTable({
     data: products || [],
@@ -82,7 +82,7 @@ export const PriceListProductSection = ({
       return;
     }
 
-    mutateAsync(
+    mutate(
       {
         remove: Object.keys(rowSelection),
       },
@@ -194,7 +194,7 @@ const ProductRowAction = ({
 }) => {
   const { t } = useTranslation();
   const prompt = usePrompt();
-  const { mutateAsync } = usePriceListLinkProducts(priceList.id);
+  const { mutate } = usePriceListLinkProducts(priceList.id);
 
   const handleDelete = async () => {
     const res = await prompt({
@@ -210,7 +210,7 @@ const ProductRowAction = ({
       return;
     }
 
-    mutateAsync(
+    mutate(
       {
         remove: [product.id],
       },
