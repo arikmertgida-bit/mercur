@@ -2897,7 +2897,8 @@
       "actions": {
         "addProducts": "新增商品",
         "editPrices": "編輯價格",
-        "editPricesDisabled": "編輯價格前請先新增商品"
+        "editPricesDisabled": "編輯價格前請先新增商品",
+        "importPrices": "從檔案匯入"
       },
       "delete": {
         "confirmation_one": "您即將從價格清單中移除 {{count}} 個商品。此操作無法復原。",
@@ -2917,6 +2918,59 @@
         "successToast": "價格已成功更新。",
         "title": "編輯 {{title}} 的價格",
         "description": "更新價格清單中商品的價格"
+      },
+      "import": {
+        "header": "從檔案匯入價格",
+        "description": "上傳 CSV 檔案以新增或更新此價目表的價格。檔案中沒有的價格維持不變。",
+        "template": {
+          "title": "1. 下載範本",
+          "hint": "範本列出您的規格品項及此價目表目前的價格。請填寫 list_price 欄；留白的列會略過。",
+          "download": "下載範本"
+        },
+        "upload": {
+          "title": "2. 上傳檔案",
+          "label": "選擇 CSV 檔案或將其拖曳至此",
+          "hint": "僅限 CSV，最多 {{rows}} 列、{{size}} MB。",
+          "checking": "正在檢查檔案…"
+        },
+        "fileErrors": {
+          "not_csv": "請選擇副檔名為 .csv 的檔案。",
+          "file_too_large": "檔案超過 {{size}} MB。",
+          "empty_file": "檔案是空的。",
+          "no_rows": "檔案中沒有填寫價目表價格的列。",
+          "too_many_rows": "檔案超過 {{max}} 列。",
+          "missing_columns": "檔案缺少下列欄位：{{columns}}。",
+          "broken_quote": "第 {{row}} 列有未關閉的引號。"
+        },
+        "rowErrors": {
+          "variant_required": "請輸入 SKU 或規格品項 ID。",
+          "variant_not_found": "您的商店中沒有此規格品項。",
+          "currency_required": "請輸入幣別代碼。",
+          "currency_not_supported": "商店不以此幣別銷售。",
+          "invalid_amount": "請輸入大於零、最多兩位小數且不含千分位符號的價格。",
+          "invalid_quantity": "數量必須是不小於 1 的整數。",
+          "quantity_range": "最小數量大於最大數量。",
+          "duplicate_row": "此規格品項、幣別與數量範圍已在檔案中。"
+        },
+        "preview": {
+          "title": "3. 檢查預覽",
+          "row": "列",
+          "newPrice": "新價格",
+          "currentPrice": "目前價格",
+          "status": "狀態"
+        },
+        "status": {
+          "create": "將新增",
+          "update": "將更新",
+          "unchanged": "無變更",
+          "error": "錯誤"
+        },
+        "summary": {
+          "skipped": "已略過（無價目表價格）"
+        },
+        "fixErrors": "請修正檔案中有錯誤的列，然後重新上傳。",
+        "nothingToSave": "檔案中的所有價格都相同，沒有需要儲存的內容。",
+        "successToast": "價格已儲存：新增 {{create}} 筆，更新 {{update}} 筆。"
       }
     },
     "fields": {

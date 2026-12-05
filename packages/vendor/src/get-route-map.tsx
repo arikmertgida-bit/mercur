@@ -993,6 +993,12 @@ export function getRouteMap({
                             lazy: () =>
                               import("./pages/price-lists/[id]/products/edit"),
                           },
+                          {
+                            path: "products/import",
+                            handle: { permissions: "price_lists:edit" },
+                            lazy: () =>
+                              import("./pages/price-lists/[id]/products/import"),
+                          },
                         ],
                       },
                     ],

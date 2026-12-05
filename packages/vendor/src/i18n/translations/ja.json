@@ -2897,7 +2897,8 @@
       "actions": {
         "addProducts": "商品を追加",
         "editPrices": "価格を編集",
-        "editPricesDisabled": "価格を編集する前に商品を追加してください"
+        "editPricesDisabled": "価格を編集する前に商品を追加してください",
+        "importPrices": "ファイルからインポート"
       },
       "delete": {
         "confirmation_one": "{{count}}個の商品を価格リストから削除しようとしています。この操作は元に戻せません。",
@@ -2917,6 +2918,59 @@
         "successToast": "価格が正常に更新されました。",
         "title": "{{title}} の価格を編集",
         "description": "価格リスト内の商品の価格を更新します"
+      },
+      "import": {
+        "header": "ファイルから価格をインポート",
+        "description": "CSVファイルをアップロードして、この価格リストの価格を追加または更新します。ファイルにない価格はそのまま残ります。",
+        "template": {
+          "title": "1. テンプレートをダウンロード",
+          "hint": "テンプレートには、あなたのバリアントとこのリストの現在の価格が含まれています。list_price列を入力してください。空欄の行はスキップされます。",
+          "download": "テンプレートをダウンロード"
+        },
+        "upload": {
+          "title": "2. ファイルをアップロード",
+          "label": "CSVファイルを選択するか、ここにドラッグしてください",
+          "hint": "CSVのみ、最大{{rows}}行・{{size}} MBまで。",
+          "checking": "ファイルを確認しています…"
+        },
+        "fileErrors": {
+          "not_csv": "拡張子が.csvのファイルを選択してください。",
+          "file_too_large": "ファイルが{{size}} MBを超えています。",
+          "empty_file": "ファイルが空です。",
+          "no_rows": "リスト価格が入力された行がファイルにありません。",
+          "too_many_rows": "ファイルの行数が{{max}}行を超えています。",
+          "missing_columns": "ファイルに次の列がありません: {{columns}}",
+          "broken_quote": "{{row}}行目に閉じられていない引用符があります。"
+        },
+        "rowErrors": {
+          "variant_required": "SKUまたはバリアントIDを入力してください。",
+          "variant_not_found": "このバリアントはあなたのストアにありません。",
+          "currency_required": "通貨コードを入力してください。",
+          "currency_not_supported": "ストアはこの通貨で販売していません。",
+          "invalid_amount": "0より大きく、小数点以下2桁以内で、桁区切りのない価格を入力してください。",
+          "invalid_quantity": "数量は1以上の整数で入力してください。",
+          "quantity_range": "最小数量が最大数量を上回っています。",
+          "duplicate_row": "このバリアント・通貨・数量範囲はすでにファイルにあります。"
+        },
+        "preview": {
+          "title": "3. プレビューを確認",
+          "row": "行",
+          "newPrice": "新しい価格",
+          "currentPrice": "現在の価格",
+          "status": "ステータス"
+        },
+        "status": {
+          "create": "追加",
+          "update": "更新",
+          "unchanged": "変更なし",
+          "error": "エラー"
+        },
+        "summary": {
+          "skipped": "スキップ（リスト価格なし）"
+        },
+        "fixErrors": "ファイル内のエラー行を修正して、もう一度アップロードしてください。",
+        "nothingToSave": "ファイル内の価格はすべて同じなので、保存するものはありません。",
+        "successToast": "価格を保存しました: 追加 {{create}}件、更新 {{update}}件。"
       }
     },
     "fields": {

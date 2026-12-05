@@ -2897,7 +2897,8 @@
       "actions": {
         "addProducts": "상품 추가",
         "editPrices": "가격 편집",
-        "editPricesDisabled": "가격을 편집하기 전에 상품을 추가하세요"
+        "editPricesDisabled": "가격을 편집하기 전에 상품을 추가하세요",
+        "importPrices": "파일에서 가져오기"
       },
       "delete": {
         "confirmation_one": "가격 목록에서 {{count}}개 상품의 가격을 삭제하려고 합니다. 이 작업은 되돌릴 수 없습니다.",
@@ -2917,6 +2918,59 @@
         "successToast": "가격이 성공적으로 업데이트되었습니다.",
         "title": "{{title}}의 가격 편집",
         "description": "가격 목록에 있는 상품의 가격을 업데이트하세요"
+      },
+      "import": {
+        "header": "파일에서 가격 가져오기",
+        "description": "CSV 파일을 업로드하여 이 가격 목록의 가격을 추가하거나 업데이트합니다. 파일에 없는 가격은 그대로 유지됩니다.",
+        "template": {
+          "title": "1. 템플릿 다운로드",
+          "hint": "템플릿에는 내 변형과 이 목록의 현재 가격이 들어 있습니다. list_price 열을 채우세요. 비워 둔 행은 건너뜁니다.",
+          "download": "템플릿 다운로드"
+        },
+        "upload": {
+          "title": "2. 파일 업로드",
+          "label": "CSV 파일을 선택하거나 여기로 끌어다 놓으세요",
+          "hint": "CSV만 가능하며 최대 {{rows}}행, {{size}} MB입니다.",
+          "checking": "파일을 확인하는 중…"
+        },
+        "fileErrors": {
+          "not_csv": "확장자가 .csv인 파일을 선택하세요.",
+          "file_too_large": "파일이 {{size}} MB보다 큽니다.",
+          "empty_file": "파일이 비어 있습니다.",
+          "no_rows": "목록 가격이 입력된 행이 파일에 없습니다.",
+          "too_many_rows": "파일이 {{max}}행을 넘습니다.",
+          "missing_columns": "파일에 다음 열이 없습니다: {{columns}}",
+          "broken_quote": "{{row}}행에 닫히지 않은 따옴표가 있습니다."
+        },
+        "rowErrors": {
+          "variant_required": "SKU 또는 변형 ID를 입력하세요.",
+          "variant_not_found": "내 스토어에 해당 변형이 없습니다.",
+          "currency_required": "통화 코드를 입력하세요.",
+          "currency_not_supported": "스토어에서 이 통화로 판매하지 않습니다.",
+          "invalid_amount": "0보다 크고 소수점 이하 두 자리 이내이며 천 단위 구분 기호가 없는 가격을 입력하세요.",
+          "invalid_quantity": "수량은 1 이상의 정수여야 합니다.",
+          "quantity_range": "최소 수량이 최대 수량보다 큽니다.",
+          "duplicate_row": "이 변형, 통화, 수량 범위는 이미 파일에 있습니다."
+        },
+        "preview": {
+          "title": "3. 미리보기 확인",
+          "row": "행",
+          "newPrice": "새 가격",
+          "currentPrice": "현재 가격",
+          "status": "상태"
+        },
+        "status": {
+          "create": "추가 예정",
+          "update": "업데이트 예정",
+          "unchanged": "변경 없음",
+          "error": "오류"
+        },
+        "summary": {
+          "skipped": "건너뜀(목록 가격 없음)"
+        },
+        "fixErrors": "파일에서 오류가 있는 행을 수정한 뒤 다시 업로드하세요.",
+        "nothingToSave": "파일의 모든 가격이 이미 같아 저장할 내용이 없습니다.",
+        "successToast": "가격을 저장했습니다: {{create}}개 추가, {{update}}개 업데이트."
       }
     },
     "fields": {

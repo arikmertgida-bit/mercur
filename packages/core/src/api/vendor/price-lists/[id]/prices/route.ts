@@ -5,8 +5,13 @@ import {
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { HttpTypes } from "@mercurjs/types"
 
+import { VendorGetPriceListPricesParamsType } from "../../validators"
+
 export const GET = async (
-  req: AuthenticatedMedusaRequest,
+  req: AuthenticatedMedusaRequest<
+    Partial<VendorGetPriceListPricesParamsType>,
+    VendorGetPriceListPricesParamsType
+  >,
   res: MedusaResponse<HttpTypes.VendorPriceListPricesResponse>
 ) => {
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)

@@ -2929,7 +2929,8 @@
       "actions": {
         "addProducts": "Dodaj proizvode",
         "editPrices": "Izmijeni cijene",
-        "editPricesDisabled": "Dodajte proizvode prije uređivanja cijena"
+        "editPricesDisabled": "Dodajte proizvode prije uređivanja cijena",
+        "importPrices": "Uvoz iz datoteke"
       },
       "delete": {
         "confirmation_one": "Upravo ćete ukloniti {{count}} proizvod iz cjenovnog popisa. Ova radnja se ne može poništiti.",
@@ -2951,6 +2952,59 @@
         "successToast": "Cijene su uspješno ažurirane.",
         "title": "Uredi cijene za {{title}}",
         "description": "Ažurirajte cijene proizvoda u cjenovnom popisu"
+      },
+      "import": {
+        "header": "Uvoz cijena iz datoteke",
+        "description": "Otpremite CSV datoteku da dodate ili ažurirate cijene ove liste. Cijene koje nisu u datoteci ostaju nepromijenjene.",
+        "template": {
+          "title": "1. Preuzmite predložak",
+          "hint": "Predložak sadrži vaše varijante s trenutnim cijenama ove liste. Popunite kolonu list_price; prazni redovi se preskaču.",
+          "download": "Preuzmi predložak"
+        },
+        "upload": {
+          "title": "2. Otpremite datoteku",
+          "label": "Odaberite CSV datoteku ili je prevucite ovdje",
+          "hint": "Samo CSV, najviše {{rows}} redova i {{size}} MB.",
+          "checking": "Datoteka se provjerava…"
+        },
+        "fileErrors": {
+          "not_csv": "Odaberite datoteku s ekstenzijom .csv.",
+          "file_too_large": "Datoteka je veća od {{size}} MB.",
+          "empty_file": "Datoteka je prazna.",
+          "no_rows": "Nijedan red u datoteci nema cijenu s liste.",
+          "too_many_rows": "Datoteka ima više od {{max}} redova.",
+          "missing_columns": "U datoteci nedostaju ove kolone: {{columns}}.",
+          "broken_quote": "U redu {{row}} su navodnici koji nisu zatvoreni."
+        },
+        "rowErrors": {
+          "variant_required": "Unesite SKU ili ID varijante.",
+          "variant_not_found": "Takva varijanta ne postoji u vašoj trgovini.",
+          "currency_required": "Unesite kod valute.",
+          "currency_not_supported": "Trgovina ne prodaje u ovoj valuti.",
+          "invalid_amount": "Unesite cijenu veću od nule, s najviše dvije decimale i bez razdjelnika hiljada.",
+          "invalid_quantity": "Količine moraju biti cijeli brojevi od najmanje 1.",
+          "quantity_range": "Minimalna količina je veća od maksimalne.",
+          "duplicate_row": "Ova varijanta, valuta i raspon količine već su u datoteci."
+        },
+        "preview": {
+          "title": "3. Provjerite pregled",
+          "row": "Red",
+          "newPrice": "Nova cijena",
+          "currentPrice": "Trenutna cijena",
+          "status": "Status"
+        },
+        "status": {
+          "create": "Za dodavanje",
+          "update": "Za ažuriranje",
+          "unchanged": "Bez promjene",
+          "error": "Greška"
+        },
+        "summary": {
+          "skipped": "Preskočeno (bez cijene s liste)"
+        },
+        "fixErrors": "Ispravite redove s greškama u datoteci i ponovo je otpremite.",
+        "nothingToSave": "Sve cijene u datoteci su već iste; nema ništa za spremanje.",
+        "successToast": "Cijene su spremljene: dodano {{create}}, ažurirano {{update}}."
       }
     },
     "fields": {

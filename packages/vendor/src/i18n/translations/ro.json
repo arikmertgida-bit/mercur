@@ -2928,7 +2928,8 @@
       "actions": {
         "addProducts": "Adăugați produse",
         "editPrices": "Editați prețurile",
-        "editPricesDisabled": "Adăugați produse înainte de a edita prețurile"
+        "editPricesDisabled": "Adăugați produse înainte de a edita prețurile",
+        "importPrices": "Importă din fișier"
       },
       "delete": {
         "confirmation_one": "Sunteți pe cale să eliminați {{count}} produs din lista de prețuri. Această acțiune nu poate fi anulată.",
@@ -2950,6 +2951,59 @@
         "successToast": "Prețurile au fost actualizate cu succes.",
         "title": "Editează prețurile pentru {{title}}",
         "description": "Actualizați prețurile pentru produsele din lista de prețuri"
+      },
+      "import": {
+        "header": "Importă prețuri dintr-un fișier",
+        "description": "Încărcați un fișier CSV pentru a adăuga sau actualiza prețurile acestei liste. Prețurile care nu sunt în fișier rămân neschimbate.",
+        "template": {
+          "title": "1. Descărcați șablonul",
+          "hint": "Șablonul conține variantele dvs. cu prețurile actuale ale acestei liste. Completați coloana list_price; rândurile lăsate goale sunt omise.",
+          "download": "Descarcă șablonul"
+        },
+        "upload": {
+          "title": "2. Încărcați fișierul",
+          "label": "Alegeți un fișier CSV sau trageți-l aici",
+          "hint": "Doar CSV, cel mult {{rows}} rânduri și {{size}} MB.",
+          "checking": "Se verifică fișierul…"
+        },
+        "fileErrors": {
+          "not_csv": "Alegeți un fișier cu extensia .csv.",
+          "file_too_large": "Fișierul depășește {{size}} MB.",
+          "empty_file": "Fișierul este gol.",
+          "no_rows": "Niciun rând din fișier nu are preț de listă.",
+          "too_many_rows": "Fișierul are mai mult de {{max}} rânduri.",
+          "missing_columns": "Aceste coloane lipsesc din fișier: {{columns}}.",
+          "broken_quote": "Rândul {{row}} conține ghilimele care nu se închid."
+        },
+        "rowErrors": {
+          "variant_required": "Introduceți un SKU sau un ID de variantă.",
+          "variant_not_found": "Această variantă nu există în magazinul dvs.",
+          "currency_required": "Introduceți un cod de monedă.",
+          "currency_not_supported": "Magazinul nu vinde în această monedă.",
+          "invalid_amount": "Introduceți un preț mai mare decât zero, cu cel mult două zecimale și fără separator de mii.",
+          "invalid_quantity": "Cantitățile trebuie să fie numere întregi de cel puțin 1.",
+          "quantity_range": "Cantitatea minimă este mai mare decât cantitatea maximă.",
+          "duplicate_row": "Această variantă, monedă și interval de cantitate există deja în fișier."
+        },
+        "preview": {
+          "title": "3. Verificați previzualizarea",
+          "row": "Rând",
+          "newPrice": "Preț nou",
+          "currentPrice": "Preț actual",
+          "status": "Stare"
+        },
+        "status": {
+          "create": "De adăugat",
+          "update": "De actualizat",
+          "unchanged": "Nicio modificare",
+          "error": "Eroare"
+        },
+        "summary": {
+          "skipped": "Omise (fără preț de listă)"
+        },
+        "fixErrors": "Corectați rândurile cu erori în fișier și încărcați-l din nou.",
+        "nothingToSave": "Toate prețurile din fișier sunt deja la fel; nu este nimic de salvat.",
+        "successToast": "Prețuri salvate: {{create}} adăugate, {{update}} actualizate."
       }
     },
     "fields": {

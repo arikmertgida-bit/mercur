@@ -2897,7 +2897,8 @@
       "actions": {
         "addProducts": "添加商品",
         "editPrices": "编辑价格",
-        "editPricesDisabled": "编辑价格前请先添加商品"
+        "editPricesDisabled": "编辑价格前请先添加商品",
+        "importPrices": "从文件导入"
       },
       "delete": {
         "confirmation_one": "您即将删除价格列表中 {{count}} 个商品的价格。此操作无法撤销。",
@@ -2917,6 +2918,59 @@
         "successToast": "价格列表中成功更新价格。",
         "title": "编辑“{{title}}”的价格",
         "description": "更新价格列表中商品的价格"
+      },
+      "import": {
+        "header": "从文件导入价格",
+        "description": "上传 CSV 文件以添加或更新此价格表的价格。文件中没有的价格保持不变。",
+        "template": {
+          "title": "1. 下载模板",
+          "hint": "模板列出了您的变体及此价格表的当前价格。请填写 list_price 列；留空的行将被跳过。",
+          "download": "下载模板"
+        },
+        "upload": {
+          "title": "2. 上传文件",
+          "label": "选择 CSV 文件或将其拖到此处",
+          "hint": "仅限 CSV，最多 {{rows}} 行、{{size}} MB。",
+          "checking": "正在检查文件…"
+        },
+        "fileErrors": {
+          "not_csv": "请选择扩展名为 .csv 的文件。",
+          "file_too_large": "文件超过 {{size}} MB。",
+          "empty_file": "文件为空。",
+          "no_rows": "文件中没有填写价格表价格的行。",
+          "too_many_rows": "文件超过 {{max}} 行。",
+          "missing_columns": "文件缺少以下列：{{columns}}。",
+          "broken_quote": "第 {{row}} 行有未闭合的引号。"
+        },
+        "rowErrors": {
+          "variant_required": "请输入 SKU 或变体 ID。",
+          "variant_not_found": "您的店铺中没有该变体。",
+          "currency_required": "请输入货币代码。",
+          "currency_not_supported": "店铺不使用此货币销售。",
+          "invalid_amount": "请输入大于零、最多两位小数且不含千位分隔符的价格。",
+          "invalid_quantity": "数量必须是不小于 1 的整数。",
+          "quantity_range": "最小数量大于最大数量。",
+          "duplicate_row": "该变体、货币和数量范围已在文件中。"
+        },
+        "preview": {
+          "title": "3. 检查预览",
+          "row": "行",
+          "newPrice": "新价格",
+          "currentPrice": "当前价格",
+          "status": "状态"
+        },
+        "status": {
+          "create": "将添加",
+          "update": "将更新",
+          "unchanged": "无变化",
+          "error": "错误"
+        },
+        "summary": {
+          "skipped": "已跳过（无价格表价格）"
+        },
+        "fixErrors": "请在文件中修正出错的行，然后重新上传。",
+        "nothingToSave": "文件中的所有价格均未变化，无需保存。",
+        "successToast": "价格已保存：新增 {{create}} 个，更新 {{update}} 个。"
       }
     },
     "fields": {

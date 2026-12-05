@@ -184,6 +184,45 @@ export const useBatchPriceListPrices = (
   });
 };
 
+/**
+ * The CSV import: `dry_run` only checks the rows and writes nothing, so the
+ * cached prices are refreshed only after a real save.
+ */
+export const useImportPriceListPrices = (
+  id: string,
+  options?: UseMutationOptions<
+    InferClientOutput<typeof sdk.vendor.priceLists.$id.prices.import.mutate>,
+    ClientError,
+    Omit<
+      InferClientInput<typeof sdk.vendor.priceLists.$id.prices.import.mutate>,
+      "$id"
+    >
+  >
+) => {
+  return useMutation({
+    ...options,
+    mutationFn: (payload) =>
+      sdk.vendor.priceLists.$id.prices.import.mutate({ $id: id, ...payload }),
+    onSuccess: (data, variables, context) => {
+      if (!variables.dry_run) {
+        queryClient.invalidateQueries({
+          queryKey: priceListsQueryKeys.detail(id),
+        });
+        queryClient.invalidateQueries({ queryKey: priceListsQueryKeys.lists() });
+        queryClient.invalidateQueries({ queryKey: productsQueryKeys.lists() });
+        queryClient.invalidateQueries({
+          queryKey: priceListPricesQueryKeys.detail(id),
+        });
+        queryClient.invalidateQueries({
+          queryKey: [PRICE_LISTS_QUERY_KEY, id, "products"],
+        });
+      }
+
+      options?.onSuccess?.(data, variables, context);
+    },
+  });
+};
+
 export const usePriceListLinkProducts = (
   id: string,
   options?: UseMutationOptions<

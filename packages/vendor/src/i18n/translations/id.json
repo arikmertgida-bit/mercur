@@ -2897,7 +2897,8 @@
       "actions": {
         "addProducts": "Tambah produk",
         "editPrices": "Edit harga",
-        "editPricesDisabled": "Tambahkan produk sebelum mengedit harga"
+        "editPricesDisabled": "Tambahkan produk sebelum mengedit harga",
+        "importPrices": "Impor dari file"
       },
       "delete": {
         "confirmation_one": "Anda akan menghapus {{count}} produk dari daftar harga. Tindakan ini tidak dapat dibatalkan.",
@@ -2917,6 +2918,59 @@
         "successToast": "Harga berhasil diperbarui.",
         "title": "Edit harga untuk {{title}}",
         "description": "Perbarui harga produk dalam daftar harga"
+      },
+      "import": {
+        "header": "Impor harga dari file",
+        "description": "Unggah file CSV untuk menambah atau memperbarui harga daftar ini. Harga yang tidak ada di file tetap seperti semula.",
+        "template": {
+          "title": "1. Unduh templat",
+          "hint": "Templat berisi varian Anda beserta harga daftar ini saat ini. Isi kolom list_price; baris yang dibiarkan kosong dilewati.",
+          "download": "Unduh templat"
+        },
+        "upload": {
+          "title": "2. Unggah file",
+          "label": "Pilih file CSV atau seret ke sini",
+          "hint": "Hanya CSV, maksimal {{rows}} baris dan {{size}} MB.",
+          "checking": "Memeriksa file…"
+        },
+        "fileErrors": {
+          "not_csv": "Pilih file berekstensi .csv.",
+          "file_too_large": "File lebih besar dari {{size}} MB.",
+          "empty_file": "File kosong.",
+          "no_rows": "Tidak ada baris di file yang memiliki harga daftar.",
+          "too_many_rows": "File memiliki lebih dari {{max}} baris.",
+          "missing_columns": "Kolom berikut tidak ada di file: {{columns}}.",
+          "broken_quote": "Baris {{row}} memiliki tanda kutip yang tidak ditutup."
+        },
+        "rowErrors": {
+          "variant_required": "Masukkan SKU atau ID varian.",
+          "variant_not_found": "Varian tersebut tidak ada di toko Anda.",
+          "currency_required": "Masukkan kode mata uang.",
+          "currency_not_supported": "Toko tidak berjualan dalam mata uang ini.",
+          "invalid_amount": "Masukkan harga di atas nol, maksimal dua desimal, tanpa pemisah ribuan.",
+          "invalid_quantity": "Jumlah harus bilangan bulat minimal 1.",
+          "quantity_range": "Jumlah minimum lebih besar dari jumlah maksimum.",
+          "duplicate_row": "Varian, mata uang, dan rentang jumlah ini sudah ada di file."
+        },
+        "preview": {
+          "title": "3. Periksa pratinjau",
+          "row": "Baris",
+          "newPrice": "Harga baru",
+          "currentPrice": "Harga saat ini",
+          "status": "Status"
+        },
+        "status": {
+          "create": "Akan ditambahkan",
+          "update": "Akan diperbarui",
+          "unchanged": "Tidak berubah",
+          "error": "Kesalahan"
+        },
+        "summary": {
+          "skipped": "Dilewati (tanpa harga daftar)"
+        },
+        "fixErrors": "Perbaiki baris yang salah di file lalu unggah ulang.",
+        "nothingToSave": "Semua harga di file sudah sama; tidak ada yang perlu disimpan.",
+        "successToast": "Harga disimpan: {{create}} ditambahkan, {{update}} diperbarui."
       }
     },
     "fields": {

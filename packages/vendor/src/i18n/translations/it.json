@@ -2929,7 +2929,8 @@
       "actions": {
         "addProducts": "Aggiungi prodotti",
         "editPrices": "Modifica prezzi",
-        "editPricesDisabled": "Aggiungi prodotti prima di modificare i prezzi"
+        "editPricesDisabled": "Aggiungi prodotti prima di modificare i prezzi",
+        "importPrices": "Importa da file"
       },
       "delete": {
         "confirmation_one": "Stai per rimuovere {{count}} prodotto dalla lista prezzi. Questa azione non può essere annullata.",
@@ -2951,6 +2952,59 @@
         "successToast": "Prezzi aggiornati con successo.",
         "title": "Modifica prezzi per {{title}}",
         "description": "Aggiorna i prezzi per i prodotti nella lista prezzi"
+      },
+      "import": {
+        "header": "Importa prezzi da un file",
+        "description": "Carica un file CSV per aggiungere o aggiornare i prezzi di questo listino. I prezzi assenti dal file restano invariati.",
+        "template": {
+          "title": "1. Scarica il modello",
+          "hint": "Il modello contiene le tue varianti con i prezzi attuali di questo listino. Compila la colonna list_price; le righe lasciate vuote vengono saltate.",
+          "download": "Scarica modello"
+        },
+        "upload": {
+          "title": "2. Carica il file",
+          "label": "Scegli un file CSV o trascinalo qui",
+          "hint": "Solo CSV, al massimo {{rows}} righe e {{size}} MB.",
+          "checking": "Controllo del file…"
+        },
+        "fileErrors": {
+          "not_csv": "Scegli un file con estensione .csv.",
+          "file_too_large": "Il file supera i {{size}} MB.",
+          "empty_file": "Il file è vuoto.",
+          "no_rows": "Nessuna riga del file ha un prezzo di listino.",
+          "too_many_rows": "Il file ha più di {{max}} righe.",
+          "missing_columns": "Nel file mancano queste colonne: {{columns}}.",
+          "broken_quote": "La riga {{row}} contiene una virgoletta che non viene mai chiusa."
+        },
+        "rowErrors": {
+          "variant_required": "Inserisci uno SKU o un ID variante.",
+          "variant_not_found": "Questa variante non esiste nel tuo negozio.",
+          "currency_required": "Inserisci un codice valuta.",
+          "currency_not_supported": "Il negozio non vende in questa valuta.",
+          "invalid_amount": "Inserisci un prezzo maggiore di zero, con al massimo due decimali e senza separatore delle migliaia.",
+          "invalid_quantity": "Le quantità devono essere numeri interi pari ad almeno 1.",
+          "quantity_range": "La quantità minima è maggiore della quantità massima.",
+          "duplicate_row": "Questa variante, valuta e fascia di quantità è già presente nel file."
+        },
+        "preview": {
+          "title": "3. Controlla l'anteprima",
+          "row": "Riga",
+          "newPrice": "Nuovo prezzo",
+          "currentPrice": "Prezzo attuale",
+          "status": "Stato"
+        },
+        "status": {
+          "create": "Da aggiungere",
+          "update": "Da aggiornare",
+          "unchanged": "Nessuna modifica",
+          "error": "Errore"
+        },
+        "summary": {
+          "skipped": "Saltate (senza prezzo di listino)"
+        },
+        "fixErrors": "Correggi le righe con errori nel file e caricalo di nuovo.",
+        "nothingToSave": "Tutti i prezzi del file sono già uguali; non c'è nulla da salvare.",
+        "successToast": "Prezzi salvati: {{create}} aggiunti, {{update}} aggiornati."
       }
     },
     "fields": {

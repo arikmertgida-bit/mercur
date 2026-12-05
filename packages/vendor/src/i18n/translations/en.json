@@ -1827,7 +1827,8 @@
       "title": "Create Refund",
       "sendNotificationHint": "Notify customers about the created refund.",
       "systemPayment": "System payment",
-      "systemPaymentDesc": "One or more of your payments is a system payment. Be aware, that captures and refunds are not handled by Kayı.com for such payments.",      "error": {
+      "systemPaymentDesc": "One or more of your payments is a system payment. Be aware, that captures and refunds are not handled by Kayı.com for such payments.",
+      "error": {
         "amountToLarge": "Cannot refund more than the original order amount.",
         "amountNegative": "Refund amount must be a positive number.",
         "reasonRequired": "Please select a refund reason."
@@ -2906,7 +2907,8 @@
       "actions": {
         "addProducts": "Add products",
         "editPrices": "Edit prices",
-        "editPricesDisabled": "Add products before editing prices"
+        "editPricesDisabled": "Add products before editing prices",
+        "importPrices": "Import from file"
       },
       "delete": {
         "confirmation_one": "You are about to remove {{count}} product from the price list. This action cannot be undone.",
@@ -2926,6 +2928,59 @@
         "successToast": "Price list was successfully updated.",
         "title": "Edit Prices for {{title}}",
         "description": "Update prices for products in the price list"
+      },
+      "import": {
+        "header": "Import prices from a file",
+        "description": "Upload a CSV file to add or update this list's prices. Prices that are not in the file stay as they are.",
+        "template": {
+          "title": "1. Download the template",
+          "hint": "The template lists your variants with this list's current prices. Fill in the list_price column; rows left empty are skipped.",
+          "download": "Download template"
+        },
+        "upload": {
+          "title": "2. Upload the file",
+          "label": "Choose a CSV file or drag it here",
+          "hint": "CSV only, at most {{rows}} rows and {{size}} MB.",
+          "checking": "Checking the file…"
+        },
+        "fileErrors": {
+          "not_csv": "Choose a file with the .csv extension.",
+          "file_too_large": "The file is larger than {{size}} MB.",
+          "empty_file": "The file is empty.",
+          "no_rows": "No row in the file has a list price.",
+          "too_many_rows": "The file has more than {{max}} rows.",
+          "missing_columns": "These columns are missing from the file: {{columns}}.",
+          "broken_quote": "Row {{row}} has a quotation mark that is never closed."
+        },
+        "rowErrors": {
+          "variant_required": "Enter a SKU or a variant ID.",
+          "variant_not_found": "There is no such variant in your store.",
+          "currency_required": "Enter a currency code.",
+          "currency_not_supported": "The store does not sell in this currency.",
+          "invalid_amount": "Enter a price above zero with at most two decimals and no thousands separator.",
+          "invalid_quantity": "Quantities must be whole numbers of at least 1.",
+          "quantity_range": "The minimum quantity is greater than the maximum quantity.",
+          "duplicate_row": "This variant, currency and quantity range is already in the file."
+        },
+        "preview": {
+          "title": "3. Check the preview",
+          "row": "Row",
+          "newPrice": "New price",
+          "currentPrice": "Current price",
+          "status": "Status"
+        },
+        "status": {
+          "create": "To add",
+          "update": "To update",
+          "unchanged": "No change",
+          "error": "Error"
+        },
+        "summary": {
+          "skipped": "Skipped (no list price)"
+        },
+        "fixErrors": "Fix the rows with errors in the file and upload it again.",
+        "nothingToSave": "Every price in the file is already the same; there is nothing to save.",
+        "successToast": "Prices saved: {{create}} added, {{update}} updated."
       }
     },
     "fields": {
@@ -3064,7 +3119,8 @@
       "header": "Edit Profile",
       "languageHint": "The language you want to use in the vendor dashboard. This doesn't change the language of your store.",
       "languagePlaceholder": "Select language",
-      "usageInsightsHint": "Share usage insights and help us improve Kayı.com. You can read more about what we collect and how we use it in our <0>documentation</0>."    },
+      "usageInsightsHint": "Share usage insights and help us improve Kayı.com. You can read more about what we collect and how we use it in our <0>documentation</0>."
+    },
     "toast": {
       "edit": "Profiles changes saved"
     }
@@ -3182,7 +3238,8 @@
       "manageEntities": "Manage entities",
       "manageLocales": "Manage locales"
     },
-    "subtitle": "Manage translations of your data in Kayı.com",    "list": {
+    "subtitle": "Manage translations of your data in Kayı.com",
+    "list": {
       "metrics": "{{translated}} of {{total}} translations"
     },
     "edit": {
@@ -3622,7 +3679,8 @@
       "createPublishableHeader": "Create Publishable API Key",
       "createPublishableHint": "Create a new publishable API key to limit the scope of requests to specific sales channels.",
       "createSecretHeader": "Create Secret API Key",
-      "createSecretHint": "Create a new secret API key to access the Kayı.com API as an authenticated admin user.",      "secretKeyCreatedHeader": "Secret Key Created",
+      "createSecretHint": "Create a new secret API key to access the Kayı.com API as an authenticated admin user.",
+      "secretKeyCreatedHeader": "Secret Key Created",
       "secretKeyCreatedHint": "Your new secret key has been generated. Copy and securely store it now. This is the only time it will be displayed.",
       "copySecretTokenSuccess": "Secret key was copied to clipboard.",
       "copySecretTokenFailure": "Failed to copy secret key to clipboard.",
@@ -4043,7 +4101,8 @@
   },
   "workflowExecutions": {
     "domain": "Workflows",
-    "subtitle": "View and keep track of workflow executions in your Kayı.com application.",    "transactionIdLabel": "Transaction ID",
+    "subtitle": "View and keep track of workflow executions in your Kayı.com application.",
+    "transactionIdLabel": "Transaction ID",
     "workflowIdLabel": "Workflow ID",
     "progressLabel": "Progress",
     "stepsCompletedLabel_one": "{{completed}} of {{count}} step",
@@ -4159,7 +4218,8 @@
     "accessibility": {
       "description": "Notifications about Kayı.com activities will be listed here."
     }
-  },  "errors": {
+  },
+  "errors": {
     "serverError": "Server error - Try again later.",
     "invalidCredentials": "Wrong email or password"
   },

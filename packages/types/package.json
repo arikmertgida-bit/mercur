@@ -41,6 +41,10 @@
     "./feature-flags": {
       "types": "./dist/feature-flags/index.d.ts",
       "default": "./dist/feature-flags/index.js"
+    },
+    "./price-list": {
+      "types": "./dist/price-list/index.d.ts",
+      "default": "./dist/price-list/index.js"
     }
   },
   "scripts": {

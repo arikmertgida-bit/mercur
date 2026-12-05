@@ -2902,7 +2902,8 @@
       "actions": {
         "addProducts": "Ürünleri ekle",
         "editPrices": "Fiyatları düzenle",
-        "editPricesDisabled": "Fiyatları düzenlemeden önce ürün ekleyin"
+        "editPricesDisabled": "Fiyatları düzenlemeden önce ürün ekleyin",
+        "importPrices": "Dosyadan yükle"
       },
       "delete": {
         "confirmation_one": "{{count}} ürünü fiyat listesinden kaldırmak üzeresiniz. Bu işlem geri alınamaz.",
@@ -2922,6 +2923,59 @@
         "successToast": "Fiyatlar başarıyla güncellendi.",
         "title": "{{title}} için Fiyatları Düzenle",
         "description": "Fiyat listesindeki ürünlerin fiyatlarını güncelleyin"
+      },
+      "import": {
+        "header": "Fiyatları dosyadan yükle",
+        "description": "Bu listenin fiyatlarını eklemek ya da güncellemek için CSV dosyası yükleyin. Dosyada olmayan fiyatlar olduğu gibi kalır.",
+        "template": {
+          "title": "1. Şablonu indirin",
+          "hint": "Şablonda varyantlarınız ve bu listenin güncel fiyatları bulunur. list_price sütununu doldurun; boş bırakılan satırlar atlanır.",
+          "download": "Şablonu indir"
+        },
+        "upload": {
+          "title": "2. Dosyayı yükleyin",
+          "label": "CSV dosyası seçin ya da buraya sürükleyin",
+          "hint": "Yalnız CSV, en çok {{rows}} satır ve {{size}} MB.",
+          "checking": "Dosya denetleniyor…"
+        },
+        "fileErrors": {
+          "not_csv": ".csv uzantılı bir dosya seçin.",
+          "file_too_large": "Dosya {{size}} MB'tan büyük.",
+          "empty_file": "Dosya boş.",
+          "no_rows": "Dosyada liste fiyatı girilmiş satır yok.",
+          "too_many_rows": "Dosyada {{max}} satırdan fazla var.",
+          "missing_columns": "Dosyada şu sütunlar eksik: {{columns}}.",
+          "broken_quote": "{{row}}. satırda kapatılmamış bir tırnak işareti var."
+        },
+        "rowErrors": {
+          "variant_required": "SKU ya da varyant kimliği girin.",
+          "variant_not_found": "Mağazanızda böyle bir varyant yok.",
+          "currency_required": "Para birimi kodu girin.",
+          "currency_not_supported": "Mağaza bu para biriminde satış yapmıyor.",
+          "invalid_amount": "Sıfırdan büyük, en çok iki ondalıklı ve binlik ayıracı olmayan bir fiyat girin.",
+          "invalid_quantity": "Adetler en az 1 olan tam sayılar olmalı.",
+          "quantity_range": "En az adet, en çok adetten büyük.",
+          "duplicate_row": "Bu varyant, para birimi ve adet aralığı dosyada zaten var."
+        },
+        "preview": {
+          "title": "3. Önizlemeyi kontrol edin",
+          "row": "Satır",
+          "newPrice": "Yeni fiyat",
+          "currentPrice": "Mevcut fiyat",
+          "status": "Durum"
+        },
+        "status": {
+          "create": "Eklenecek",
+          "update": "Güncellenecek",
+          "unchanged": "Değişmeyecek",
+          "error": "Hata"
+        },
+        "summary": {
+          "skipped": "Atlanan (liste fiyatı boş)"
+        },
+        "fixErrors": "Hatalı satırları dosyada düzeltip dosyayı yeniden yükleyin.",
+        "nothingToSave": "Dosyadaki tüm fiyatlar zaten aynı; kaydedilecek bir şey yok.",
+        "successToast": "Fiyatlar kaydedildi: {{create}} eklendi, {{update}} güncellendi."
       }
     },
     "fields": {

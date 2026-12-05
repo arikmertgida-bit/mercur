@@ -2951,7 +2951,8 @@
       "actions": {
         "addProducts": "Agregar productos",
         "editPrices": "Editar precios",
-        "editPricesDisabled": "Agrega productos antes de editar los precios"
+        "editPricesDisabled": "Agrega productos antes de editar los precios",
+        "importPrices": "Importar desde archivo"
       },
       "delete": {
         "confirmation_one": "Estás a punto de quitar {{count}} producto de la lista de precios. Esta acción no se puede deshacer.",
@@ -2973,6 +2974,59 @@
         "successToast": "Precios actualizados exitosamente.",
         "title": "Editar precios de {{title}}",
         "description": "Actualiza los precios de los productos en la lista de precios"
+      },
+      "import": {
+        "header": "Importar precios desde un archivo",
+        "description": "Sube un archivo CSV para añadir o actualizar los precios de esta lista. Los precios que no estén en el archivo se mantienen.",
+        "template": {
+          "title": "1. Descarga la plantilla",
+          "hint": "La plantilla incluye tus variantes con los precios actuales de esta lista. Rellena la columna list_price; las filas vacías se omiten.",
+          "download": "Descargar plantilla"
+        },
+        "upload": {
+          "title": "2. Sube el archivo",
+          "label": "Elige un archivo CSV o arrástralo aquí",
+          "hint": "Solo CSV, como máximo {{rows}} filas y {{size}} MB.",
+          "checking": "Comprobando el archivo…"
+        },
+        "fileErrors": {
+          "not_csv": "Elige un archivo con la extensión .csv.",
+          "file_too_large": "El archivo supera los {{size}} MB.",
+          "empty_file": "El archivo está vacío.",
+          "no_rows": "Ninguna fila del archivo tiene precio de lista.",
+          "too_many_rows": "El archivo tiene más de {{max}} filas.",
+          "missing_columns": "Faltan estas columnas en el archivo: {{columns}}.",
+          "broken_quote": "La fila {{row}} tiene unas comillas que no se cierran."
+        },
+        "rowErrors": {
+          "variant_required": "Introduce un SKU o un ID de variante.",
+          "variant_not_found": "Esa variante no existe en tu tienda.",
+          "currency_required": "Introduce un código de moneda.",
+          "currency_not_supported": "La tienda no vende en esta moneda.",
+          "invalid_amount": "Introduce un precio mayor que cero, con dos decimales como máximo y sin separador de miles.",
+          "invalid_quantity": "Las cantidades deben ser números enteros de al menos 1.",
+          "quantity_range": "La cantidad mínima es mayor que la cantidad máxima.",
+          "duplicate_row": "Esta variante, moneda y rango de cantidades ya están en el archivo."
+        },
+        "preview": {
+          "title": "3. Revisa la vista previa",
+          "row": "Fila",
+          "newPrice": "Precio nuevo",
+          "currentPrice": "Precio actual",
+          "status": "Estado"
+        },
+        "status": {
+          "create": "Se añadirá",
+          "update": "Se actualizará",
+          "unchanged": "Sin cambios",
+          "error": "Error"
+        },
+        "summary": {
+          "skipped": "Omitidas (sin precio de lista)"
+        },
+        "fixErrors": "Corrige las filas con errores en el archivo y vuelve a subirlo.",
+        "nothingToSave": "Todos los precios del archivo ya son iguales; no hay nada que guardar.",
+        "successToast": "Precios guardados: {{create}} añadidos, {{update}} actualizados."
       }
     },
     "fields": {

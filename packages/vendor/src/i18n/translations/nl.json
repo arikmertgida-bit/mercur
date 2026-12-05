@@ -2897,7 +2897,8 @@
       "actions": {
         "addProducts": "Producten toevoegen",
         "editPrices": "Prijzen bewerken",
-        "editPricesDisabled": "Voeg producten toe voordat u prijzen bewerkt"
+        "editPricesDisabled": "Voeg producten toe voordat u prijzen bewerkt",
+        "importPrices": "Importeren uit bestand"
       },
       "delete": {
         "confirmation_one": "U staat op het punt {{count}} product uit de prijslijst te verwijderen. Deze actie kan niet ongedaan worden gemaakt.",
@@ -2917,6 +2918,59 @@
         "successToast": "Prijzen zijn succesvol bijgewerkt.",
         "title": "Prijzen bewerken voor {{title}}",
         "description": "Werk prijzen bij voor producten in de prijslijst"
+      },
+      "import": {
+        "header": "Prijzen importeren uit een bestand",
+        "description": "Upload een CSV-bestand om prijzen van deze lijst toe te voegen of bij te werken. Prijzen die niet in het bestand staan, blijven ongewijzigd.",
+        "template": {
+          "title": "1. Download de sjabloon",
+          "hint": "De sjabloon bevat je varianten met de huidige prijzen van deze lijst. Vul de kolom list_price in; lege rijen worden overgeslagen.",
+          "download": "Sjabloon downloaden"
+        },
+        "upload": {
+          "title": "2. Upload het bestand",
+          "label": "Kies een CSV-bestand of sleep het hierheen",
+          "hint": "Alleen CSV, maximaal {{rows}} rijen en {{size}} MB.",
+          "checking": "Bestand wordt gecontroleerd…"
+        },
+        "fileErrors": {
+          "not_csv": "Kies een bestand met de extensie .csv.",
+          "file_too_large": "Het bestand is groter dan {{size}} MB.",
+          "empty_file": "Het bestand is leeg.",
+          "no_rows": "Geen enkele rij in het bestand heeft een lijstprijs.",
+          "too_many_rows": "Het bestand heeft meer dan {{max}} rijen.",
+          "missing_columns": "Deze kolommen ontbreken in het bestand: {{columns}}.",
+          "broken_quote": "Rij {{row}} bevat een aanhalingsteken dat niet wordt gesloten."
+        },
+        "rowErrors": {
+          "variant_required": "Vul een SKU of variant-ID in.",
+          "variant_not_found": "Deze variant bestaat niet in je winkel.",
+          "currency_required": "Vul een valutacode in.",
+          "currency_not_supported": "De winkel verkoopt niet in deze valuta.",
+          "invalid_amount": "Vul een prijs boven nul in, met hoogstens twee decimalen en zonder scheidingsteken voor duizendtallen.",
+          "invalid_quantity": "Aantallen moeten gehele getallen van minstens 1 zijn.",
+          "quantity_range": "Het minimumaantal is groter dan het maximumaantal.",
+          "duplicate_row": "Deze variant, valuta en aantalsreeks staan al in het bestand."
+        },
+        "preview": {
+          "title": "3. Controleer het voorbeeld",
+          "row": "Rij",
+          "newPrice": "Nieuwe prijs",
+          "currentPrice": "Huidige prijs",
+          "status": "Status"
+        },
+        "status": {
+          "create": "Toe te voegen",
+          "update": "Bij te werken",
+          "unchanged": "Geen wijziging",
+          "error": "Fout"
+        },
+        "summary": {
+          "skipped": "Overgeslagen (geen lijstprijs)"
+        },
+        "fixErrors": "Corrigeer de foutieve rijen in het bestand en upload het opnieuw.",
+        "nothingToSave": "Alle prijzen in het bestand zijn al gelijk; er is niets om op te slaan.",
+        "successToast": "Prijzen opgeslagen: {{create}} toegevoegd, {{update}} bijgewerkt."
       }
     },
     "fields": {

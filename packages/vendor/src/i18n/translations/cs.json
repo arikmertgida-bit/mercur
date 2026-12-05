@@ -2929,7 +2929,8 @@
       "actions": {
         "addProducts": "Přidat produkty",
         "editPrices": "Upravit ceny",
-        "editPricesDisabled": "Před úpravou cen přidejte produkty"
+        "editPricesDisabled": "Před úpravou cen přidejte produkty",
+        "importPrices": "Importovat ze souboru"
       },
       "delete": {
         "confirmation_one": "Chystáte se odebrat {{count}} produkt z ceníku. Tuto akci nelze vrátit zpět.",
@@ -2951,6 +2952,59 @@
         "successToast": "Ceny byly úspěšně aktualizovány.",
         "title": "Upravit ceny pro {{title}}",
         "description": "Aktualizujte ceny produktů v ceníku"
+      },
+      "import": {
+        "header": "Importovat ceny ze souboru",
+        "description": "Nahrajte soubor CSV a přidejte nebo aktualizujte ceny tohoto ceníku. Ceny, které v souboru nejsou, zůstanou beze změny.",
+        "template": {
+          "title": "1. Stáhněte šablonu",
+          "hint": "Šablona obsahuje vaše varianty s aktuálními cenami tohoto ceníku. Vyplňte sloupec list_price; prázdné řádky se přeskočí.",
+          "download": "Stáhnout šablonu"
+        },
+        "upload": {
+          "title": "2. Nahrajte soubor",
+          "label": "Vyberte soubor CSV nebo jej sem přetáhněte",
+          "hint": "Pouze CSV, nejvýše {{rows}} řádků a {{size}} MB.",
+          "checking": "Kontrola souboru…"
+        },
+        "fileErrors": {
+          "not_csv": "Vyberte soubor s příponou .csv.",
+          "file_too_large": "Soubor je větší než {{size}} MB.",
+          "empty_file": "Soubor je prázdný.",
+          "no_rows": "Žádný řádek souboru nemá ceníkovou cenu.",
+          "too_many_rows": "Soubor má více než {{max}} řádků.",
+          "missing_columns": "V souboru chybí tyto sloupce: {{columns}}.",
+          "broken_quote": "Řádek {{row}} obsahuje neuzavřené uvozovky."
+        },
+        "rowErrors": {
+          "variant_required": "Zadejte SKU nebo ID varianty.",
+          "variant_not_found": "Taková varianta ve vašem obchodě není.",
+          "currency_required": "Zadejte kód měny.",
+          "currency_not_supported": "Obchod v této měně neprodává.",
+          "invalid_amount": "Zadejte cenu vyšší než nula, nejvýše se dvěma desetinnými místy a bez oddělovače tisíců.",
+          "invalid_quantity": "Množství musí být celá čísla alespoň 1.",
+          "quantity_range": "Minimální množství je větší než maximální množství.",
+          "duplicate_row": "Tato varianta, měna a rozsah množství už v souboru jsou."
+        },
+        "preview": {
+          "title": "3. Zkontrolujte náhled",
+          "row": "Řádek",
+          "newPrice": "Nová cena",
+          "currentPrice": "Současná cena",
+          "status": "Stav"
+        },
+        "status": {
+          "create": "Přidá se",
+          "update": "Aktualizuje se",
+          "unchanged": "Beze změny",
+          "error": "Chyba"
+        },
+        "summary": {
+          "skipped": "Přeskočeno (bez ceníkové ceny)"
+        },
+        "fixErrors": "Opravte chybné řádky v souboru a nahrajte jej znovu.",
+        "nothingToSave": "Všechny ceny v souboru jsou už stejné; není co uložit.",
+        "successToast": "Ceny uloženy: přidáno {{create}}, aktualizováno {{update}}."
       }
     },
     "fields": {

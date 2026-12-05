@@ -1,4 +1,4 @@
-import { PencilSquare, Plus, Trash } from "@medusajs/icons";
+import { ArrowUpTray, PencilSquare, Plus, Trash } from "@medusajs/icons";
 import { HttpTypes } from "@medusajs/types";
 import type { HttpTypes as VendorHttpTypes } from "@mercurjs/types";
 import { Checkbox, Container, Heading, toast, usePrompt } from "@medusajs/ui";
@@ -131,6 +131,12 @@ export const PriceListProductSection = ({
                   label: t("priceLists.products.actions.editPrices"),
                   to: "products/edit",
                   icon: <PencilSquare />,
+                  permission: "price_lists:edit",
+                },
+                {
+                  label: t("priceLists.products.actions.importPrices"),
+                  to: "products/import",
+                  icon: <ArrowUpTray />,
                   permission: "price_lists:edit",
                 },
               ],

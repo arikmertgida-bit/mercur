@@ -2929,7 +2929,8 @@
       "actions": {
         "addProducts": "Ajouter des produits",
         "editPrices": "Modifier les prix",
-        "editPricesDisabled": "Ajoutez des produits avant de modifier les prix"
+        "editPricesDisabled": "Ajoutez des produits avant de modifier les prix",
+        "importPrices": "Importer depuis un fichier"
       },
       "delete": {
         "confirmation_one": "Vous êtes sur le point de retirer {{count}} produit de la liste de prix. Cette action ne peut être annulée.",
@@ -2951,6 +2952,59 @@
         "successToast": "Les prix ont été mis à jour avec succès.",
         "title": "Modifier les prix pour {{title}}",
         "description": "Mettez à jour les prix des produits dans la liste de prix"
+      },
+      "import": {
+        "header": "Importer des prix depuis un fichier",
+        "description": "Téléversez un fichier CSV pour ajouter ou mettre à jour les prix de cette liste. Les prix absents du fichier restent inchangés.",
+        "template": {
+          "title": "1. Téléchargez le modèle",
+          "hint": "Le modèle contient vos variantes avec les prix actuels de cette liste. Remplissez la colonne list_price ; les lignes laissées vides sont ignorées.",
+          "download": "Télécharger le modèle"
+        },
+        "upload": {
+          "title": "2. Téléversez le fichier",
+          "label": "Choisissez un fichier CSV ou faites-le glisser ici",
+          "hint": "CSV uniquement, {{rows}} lignes et {{size}} Mo au maximum.",
+          "checking": "Vérification du fichier…"
+        },
+        "fileErrors": {
+          "not_csv": "Choisissez un fichier avec l'extension .csv.",
+          "file_too_large": "Le fichier dépasse {{size}} Mo.",
+          "empty_file": "Le fichier est vide.",
+          "no_rows": "Aucune ligne du fichier n'a de prix de liste.",
+          "too_many_rows": "Le fichier contient plus de {{max}} lignes.",
+          "missing_columns": "Ces colonnes manquent dans le fichier : {{columns}}.",
+          "broken_quote": "La ligne {{row}} contient un guillemet qui n'est jamais fermé."
+        },
+        "rowErrors": {
+          "variant_required": "Saisissez un SKU ou un ID de variante.",
+          "variant_not_found": "Cette variante n'existe pas dans votre boutique.",
+          "currency_required": "Saisissez un code de devise.",
+          "currency_not_supported": "La boutique ne vend pas dans cette devise.",
+          "invalid_amount": "Saisissez un prix supérieur à zéro, avec deux décimales au plus et sans séparateur de milliers.",
+          "invalid_quantity": "Les quantités doivent être des nombres entiers d'au moins 1.",
+          "quantity_range": "La quantité minimale est supérieure à la quantité maximale.",
+          "duplicate_row": "Cette variante, cette devise et cette plage de quantités figurent déjà dans le fichier."
+        },
+        "preview": {
+          "title": "3. Vérifiez l'aperçu",
+          "row": "Ligne",
+          "newPrice": "Nouveau prix",
+          "currentPrice": "Prix actuel",
+          "status": "Statut"
+        },
+        "status": {
+          "create": "À ajouter",
+          "update": "À mettre à jour",
+          "unchanged": "Aucun changement",
+          "error": "Erreur"
+        },
+        "summary": {
+          "skipped": "Ignorées (sans prix de liste)"
+        },
+        "fixErrors": "Corrigez les lignes en erreur dans le fichier et téléversez-le à nouveau.",
+        "nothingToSave": "Tous les prix du fichier sont déjà identiques ; il n'y a rien à enregistrer.",
+        "successToast": "Prix enregistrés : {{create}} ajoutés, {{update}} mis à jour."
       }
     },
     "fields": {

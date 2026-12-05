@@ -2996,7 +2996,8 @@
       "actions": {
         "addProducts": "Dodaj produkty",
         "editPrices": "Edytuj ceny",
-        "editPricesDisabled": "Dodaj produkty przed edycją cen"
+        "editPricesDisabled": "Dodaj produkty przed edycją cen",
+        "importPrices": "Importuj z pliku"
       },
       "delete": {
         "confirmation_one": "Zamierzasz usunąć {{count}} produkt z cennika. Tej operacji nie można cofnąć.",
@@ -3020,6 +3021,59 @@
         "successToast": "Ceny zostały pomyślnie zaktualizowane.",
         "title": "Edytuj ceny dla {{title}}",
         "description": "Zaktualizuj ceny produktów na liście cen"
+      },
+      "import": {
+        "header": "Importuj ceny z pliku",
+        "description": "Prześlij plik CSV, aby dodać lub zaktualizować ceny tej listy. Ceny, których nie ma w pliku, pozostają bez zmian.",
+        "template": {
+          "title": "1. Pobierz szablon",
+          "hint": "Szablon zawiera Twoje warianty z aktualnymi cenami tej listy. Uzupełnij kolumnę list_price; puste wiersze są pomijane.",
+          "download": "Pobierz szablon"
+        },
+        "upload": {
+          "title": "2. Prześlij plik",
+          "label": "Wybierz plik CSV lub przeciągnij go tutaj",
+          "hint": "Tylko CSV, maksymalnie {{rows}} wierszy i {{size}} MB.",
+          "checking": "Sprawdzanie pliku…"
+        },
+        "fileErrors": {
+          "not_csv": "Wybierz plik z rozszerzeniem .csv.",
+          "file_too_large": "Plik jest większy niż {{size}} MB.",
+          "empty_file": "Plik jest pusty.",
+          "no_rows": "Żaden wiersz pliku nie ma ceny z listy.",
+          "too_many_rows": "Plik ma więcej niż {{max}} wierszy.",
+          "missing_columns": "W pliku brakuje tych kolumn: {{columns}}.",
+          "broken_quote": "W wierszu {{row}} jest niezamknięty cudzysłów."
+        },
+        "rowErrors": {
+          "variant_required": "Podaj SKU lub ID wariantu.",
+          "variant_not_found": "W Twoim sklepie nie ma takiego wariantu.",
+          "currency_required": "Podaj kod waluty.",
+          "currency_not_supported": "Sklep nie sprzedaje w tej walucie.",
+          "invalid_amount": "Podaj cenę większą od zera, z najwyżej dwoma miejscami po przecinku i bez separatora tysięcy.",
+          "invalid_quantity": "Ilości muszą być liczbami całkowitymi równymi co najmniej 1.",
+          "quantity_range": "Ilość minimalna jest większa od ilości maksymalnej.",
+          "duplicate_row": "Ten wariant, waluta i zakres ilości już są w pliku."
+        },
+        "preview": {
+          "title": "3. Sprawdź podgląd",
+          "row": "Wiersz",
+          "newPrice": "Nowa cena",
+          "currentPrice": "Obecna cena",
+          "status": "Status"
+        },
+        "status": {
+          "create": "Do dodania",
+          "update": "Do aktualizacji",
+          "unchanged": "Bez zmian",
+          "error": "Błąd"
+        },
+        "summary": {
+          "skipped": "Pominięte (bez ceny z listy)"
+        },
+        "fixErrors": "Popraw błędne wiersze w pliku i prześlij go ponownie.",
+        "nothingToSave": "Wszystkie ceny w pliku są już takie same; nie ma nic do zapisania.",
+        "successToast": "Ceny zapisane: dodano {{create}}, zaktualizowano {{update}}."
       }
     },
     "fields": {

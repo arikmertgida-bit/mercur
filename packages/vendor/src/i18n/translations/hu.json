@@ -2897,7 +2897,8 @@
       "actions": {
         "addProducts": "Termékek hozzáadása",
         "editPrices": "Árak szerkesztése",
-        "editPricesDisabled": "Adja hozzá a termékeket az árak szerkesztése előtt"
+        "editPricesDisabled": "Adja hozzá a termékeket az árak szerkesztése előtt",
+        "importPrices": "Importálás fájlból"
       },
       "delete": {
         "confirmation_one": "{{count}} termék eltávolítására készül az árlistából. Ez a művelet nem vonható vissza.",
@@ -2917,6 +2918,59 @@
         "successToast": "Az árak sikeresen frissítve.",
         "title": "Árak szerkesztése: {{title}}",
         "description": "Frissítse az árlistában szereplő termékek árait"
+      },
+      "import": {
+        "header": "Árak importálása fájlból",
+        "description": "Töltsön fel egy CSV-fájlt a lista árainak hozzáadásához vagy frissítéséhez. A fájlban nem szereplő árak változatlanok maradnak.",
+        "template": {
+          "title": "1. Töltse le a sablont",
+          "hint": "A sablon tartalmazza a változatait a lista jelenlegi áraival. Töltse ki a list_price oszlopot; az üresen hagyott sorok kimaradnak.",
+          "download": "Sablon letöltése"
+        },
+        "upload": {
+          "title": "2. Töltse fel a fájlt",
+          "label": "Válasszon CSV-fájlt, vagy húzza ide",
+          "hint": "Csak CSV, legfeljebb {{rows}} sor és {{size}} MB.",
+          "checking": "A fájl ellenőrzése…"
+        },
+        "fileErrors": {
+          "not_csv": "Válasszon .csv kiterjesztésű fájlt.",
+          "file_too_large": "A fájl nagyobb, mint {{size}} MB.",
+          "empty_file": "A fájl üres.",
+          "no_rows": "A fájl egyik sorában sincs listaár.",
+          "too_many_rows": "A fájlban több mint {{max}} sor van.",
+          "missing_columns": "Ezek az oszlopok hiányoznak a fájlból: {{columns}}.",
+          "broken_quote": "A(z) {{row}}. sorban egy idézőjel nincs lezárva."
+        },
+        "rowErrors": {
+          "variant_required": "Adjon meg egy SKU-t vagy változatazonosítót.",
+          "variant_not_found": "Ilyen változat nincs az áruházában.",
+          "currency_required": "Adjon meg egy pénznemkódot.",
+          "currency_not_supported": "Az áruház nem árusít ebben a pénznemben.",
+          "invalid_amount": "Adjon meg nullánál nagyobb árat, legfeljebb két tizedesjeggyel és ezres elválasztó nélkül.",
+          "invalid_quantity": "A mennyiségeknek legalább 1 értékű egész számoknak kell lenniük.",
+          "quantity_range": "A minimális mennyiség nagyobb a maximális mennyiségnél.",
+          "duplicate_row": "Ez a változat, pénznem és mennyiségi tartomány már szerepel a fájlban."
+        },
+        "preview": {
+          "title": "3. Ellenőrizze az előnézetet",
+          "row": "Sor",
+          "newPrice": "Új ár",
+          "currentPrice": "Jelenlegi ár",
+          "status": "Állapot"
+        },
+        "status": {
+          "create": "Hozzáadandó",
+          "update": "Frissítendő",
+          "unchanged": "Nincs változás",
+          "error": "Hiba"
+        },
+        "summary": {
+          "skipped": "Kihagyva (nincs listaár)"
+        },
+        "fixErrors": "Javítsa a hibás sorokat a fájlban, és töltse fel újra.",
+        "nothingToSave": "A fájl minden ára már egyezik; nincs mit menteni.",
+        "successToast": "Árak mentve: {{create}} hozzáadva, {{update}} frissítve."
       }
     },
     "fields": {

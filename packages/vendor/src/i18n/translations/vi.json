@@ -2897,7 +2897,8 @@
       "actions": {
         "addProducts": "Thêm sản phẩm",
         "editPrices": "Chỉnh sửa giá",
-        "editPricesDisabled": "Thêm sản phẩm trước khi sửa giá"
+        "editPricesDisabled": "Thêm sản phẩm trước khi sửa giá",
+        "importPrices": "Nhập từ tệp"
       },
       "delete": {
         "confirmation_one": "Bạn sắp xóa {{count}} sản phẩm khỏi bảng giá. Hành động này không thể hoàn tác.",
@@ -2917,6 +2918,59 @@
         "successToast": "Giá đã được cập nhật thành công.",
         "title": "Chỉnh sửa giá cho {{title}}",
         "description": "Cập nhật giá cho sản phẩm trong bảng giá"
+      },
+      "import": {
+        "header": "Nhập giá từ tệp",
+        "description": "Tải lên tệp CSV để thêm hoặc cập nhật giá của bảng giá này. Các giá không có trong tệp được giữ nguyên.",
+        "template": {
+          "title": "1. Tải mẫu xuống",
+          "hint": "Mẫu liệt kê các biến thể của bạn cùng giá hiện tại của bảng giá này. Điền cột list_price; các dòng để trống sẽ được bỏ qua.",
+          "download": "Tải mẫu xuống"
+        },
+        "upload": {
+          "title": "2. Tải tệp lên",
+          "label": "Chọn tệp CSV hoặc kéo tệp vào đây",
+          "hint": "Chỉ CSV, tối đa {{rows}} dòng và {{size}} MB.",
+          "checking": "Đang kiểm tra tệp…"
+        },
+        "fileErrors": {
+          "not_csv": "Hãy chọn tệp có đuôi .csv.",
+          "file_too_large": "Tệp lớn hơn {{size}} MB.",
+          "empty_file": "Tệp trống.",
+          "no_rows": "Không dòng nào trong tệp có giá bảng giá.",
+          "too_many_rows": "Tệp có hơn {{max}} dòng.",
+          "missing_columns": "Tệp thiếu các cột sau: {{columns}}.",
+          "broken_quote": "Dòng {{row}} có dấu ngoặc kép chưa được đóng."
+        },
+        "rowErrors": {
+          "variant_required": "Nhập SKU hoặc ID biến thể.",
+          "variant_not_found": "Cửa hàng của bạn không có biến thể này.",
+          "currency_required": "Nhập mã tiền tệ.",
+          "currency_not_supported": "Cửa hàng không bán bằng loại tiền tệ này.",
+          "invalid_amount": "Nhập giá lớn hơn 0, tối đa hai chữ số thập phân và không có dấu phân cách hàng nghìn.",
+          "invalid_quantity": "Số lượng phải là số nguyên từ 1 trở lên.",
+          "quantity_range": "Số lượng tối thiểu lớn hơn số lượng tối đa.",
+          "duplicate_row": "Biến thể, tiền tệ và khoảng số lượng này đã có trong tệp."
+        },
+        "preview": {
+          "title": "3. Kiểm tra bản xem trước",
+          "row": "Dòng",
+          "newPrice": "Giá mới",
+          "currentPrice": "Giá hiện tại",
+          "status": "Trạng thái"
+        },
+        "status": {
+          "create": "Sẽ thêm",
+          "update": "Sẽ cập nhật",
+          "unchanged": "Không đổi",
+          "error": "Lỗi"
+        },
+        "summary": {
+          "skipped": "Bỏ qua (không có giá bảng giá)"
+        },
+        "fixErrors": "Hãy sửa các dòng lỗi trong tệp rồi tải lên lại.",
+        "nothingToSave": "Mọi giá trong tệp đều đã giống nhau; không có gì để lưu.",
+        "successToast": "Đã lưu giá: thêm {{create}}, cập nhật {{update}}."
       }
     },
     "fields": {

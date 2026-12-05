@@ -8213,6 +8213,9 @@
                 },
                 "editPricesDisabled": {
                   "type": "string"
+                },
+                "importPrices": {
+                  "type": "string"
                 }
               }
             },
@@ -8266,6 +8269,157 @@
                   "type": "string"
                 },
                 "description": {
+                  "type": "string"
+                }
+              }
+            },
+            "import": {
+              "type": "object",
+              "properties": {
+                "header": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "template": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "hint": {
+                      "type": "string"
+                    },
+                    "download": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "upload": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "hint": {
+                      "type": "string"
+                    },
+                    "checking": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "fileErrors": {
+                  "type": "object",
+                  "properties": {
+                    "not_csv": {
+                      "type": "string"
+                    },
+                    "file_too_large": {
+                      "type": "string"
+                    },
+                    "empty_file": {
+                      "type": "string"
+                    },
+                    "no_rows": {
+                      "type": "string"
+                    },
+                    "too_many_rows": {
+                      "type": "string"
+                    },
+                    "missing_columns": {
+                      "type": "string"
+                    },
+                    "broken_quote": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "rowErrors": {
+                  "type": "object",
+                  "properties": {
+                    "variant_required": {
+                      "type": "string"
+                    },
+                    "variant_not_found": {
+                      "type": "string"
+                    },
+                    "currency_required": {
+                      "type": "string"
+                    },
+                    "currency_not_supported": {
+                      "type": "string"
+                    },
+                    "invalid_amount": {
+                      "type": "string"
+                    },
+                    "invalid_quantity": {
+                      "type": "string"
+                    },
+                    "quantity_range": {
+                      "type": "string"
+                    },
+                    "duplicate_row": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "preview": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "row": {
+                      "type": "string"
+                    },
+                    "newPrice": {
+                      "type": "string"
+                    },
+                    "currentPrice": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "status": {
+                  "type": "object",
+                  "properties": {
+                    "create": {
+                      "type": "string"
+                    },
+                    "update": {
+                      "type": "string"
+                    },
+                    "unchanged": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "summary": {
+                  "type": "object",
+                  "properties": {
+                    "skipped": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "fixErrors": {
+                  "type": "string"
+                },
+                "nothingToSave": {
+                  "type": "string"
+                },
+                "successToast": {
                   "type": "string"
                 }
               }

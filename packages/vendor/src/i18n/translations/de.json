@@ -2897,7 +2897,8 @@
       "actions": {
         "addProducts": "Produkte hinzufügen",
         "editPrices": "Preise bearbeiten",
-        "editPricesDisabled": "Produkte hinzufügen, bevor Sie Preise bearbeiten"
+        "editPricesDisabled": "Produkte hinzufügen, bevor Sie Preise bearbeiten",
+        "importPrices": "Aus Datei importieren"
       },
       "delete": {
         "confirmation_one": "Sie sind dabei, {{count}} Produkt aus der Preisliste zu entfernen. Dieser Vorgang kann nicht rückgängig gemacht werden.",
@@ -2917,6 +2918,59 @@
         "successToast": "Die Preise wurden erfolgreich aktualisiert.",
         "title": "Preise für {{title}} bearbeiten",
         "description": "Aktualisieren Sie die Preise für Produkte in der Preisliste"
+      },
+      "import": {
+        "header": "Preise aus einer Datei importieren",
+        "description": "Laden Sie eine CSV-Datei hoch, um Preise dieser Liste hinzuzufügen oder zu aktualisieren. Preise, die nicht in der Datei stehen, bleiben unverändert.",
+        "template": {
+          "title": "1. Vorlage herunterladen",
+          "hint": "Die Vorlage enthält Ihre Varianten mit den aktuellen Preisen dieser Liste. Füllen Sie die Spalte list_price aus; leere Zeilen werden übersprungen.",
+          "download": "Vorlage herunterladen"
+        },
+        "upload": {
+          "title": "2. Datei hochladen",
+          "label": "CSV-Datei auswählen oder hierher ziehen",
+          "hint": "Nur CSV, höchstens {{rows}} Zeilen und {{size}} MB.",
+          "checking": "Datei wird geprüft…"
+        },
+        "fileErrors": {
+          "not_csv": "Wählen Sie eine Datei mit der Endung .csv.",
+          "file_too_large": "Die Datei ist größer als {{size}} MB.",
+          "empty_file": "Die Datei ist leer.",
+          "no_rows": "Keine Zeile der Datei enthält einen Listenpreis.",
+          "too_many_rows": "Die Datei hat mehr als {{max}} Zeilen.",
+          "missing_columns": "Diese Spalten fehlen in der Datei: {{columns}}.",
+          "broken_quote": "In Zeile {{row}} wird ein Anführungszeichen nicht geschlossen."
+        },
+        "rowErrors": {
+          "variant_required": "Geben Sie eine SKU oder eine Varianten-ID ein.",
+          "variant_not_found": "Diese Variante gibt es in Ihrem Shop nicht.",
+          "currency_required": "Geben Sie einen Währungscode ein.",
+          "currency_not_supported": "Der Shop verkauft nicht in dieser Währung.",
+          "invalid_amount": "Geben Sie einen Preis über null mit höchstens zwei Dezimalstellen und ohne Tausendertrennzeichen ein.",
+          "invalid_quantity": "Mengen müssen ganze Zahlen ab 1 sein.",
+          "quantity_range": "Die Mindestmenge ist größer als die Höchstmenge.",
+          "duplicate_row": "Diese Variante, Währung und Mengenspanne steht bereits in der Datei."
+        },
+        "preview": {
+          "title": "3. Vorschau prüfen",
+          "row": "Zeile",
+          "newPrice": "Neuer Preis",
+          "currentPrice": "Aktueller Preis",
+          "status": "Status"
+        },
+        "status": {
+          "create": "Wird hinzugefügt",
+          "update": "Wird aktualisiert",
+          "unchanged": "Keine Änderung",
+          "error": "Fehler"
+        },
+        "summary": {
+          "skipped": "Übersprungen (kein Listenpreis)"
+        },
+        "fixErrors": "Korrigieren Sie die fehlerhaften Zeilen in der Datei und laden Sie sie erneut hoch.",
+        "nothingToSave": "Alle Preise in der Datei sind bereits gleich; es gibt nichts zu speichern.",
+        "successToast": "Preise gespeichert: {{create}} hinzugefügt, {{update}} aktualisiert."
       }
     },
     "fields": {

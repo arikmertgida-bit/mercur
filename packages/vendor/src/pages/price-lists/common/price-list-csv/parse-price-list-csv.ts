@@ -2,7 +2,7 @@ import {
   parsePriceAmount,
   PRICE_LIST_IMPORT_MAX_FILE_BYTES,
   PRICE_LIST_IMPORT_MAX_ROWS,
-} from "@mercurjs/types"
+} from "@mercurjs/types/price-list"
 
 import {
   FORMULA_GUARD,

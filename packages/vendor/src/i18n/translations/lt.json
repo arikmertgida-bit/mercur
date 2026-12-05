@@ -2929,7 +2929,8 @@
       "actions": {
         "addProducts": "Pridėti prekes",
         "editPrices": "Keisti kainas",
-        "editPricesDisabled": "Prieš keisdami kainas pridėkite prekių"
+        "editPricesDisabled": "Prieš keisdami kainas pridėkite prekių",
+        "importPrices": "Importuoti iš failo"
       },
       "delete": {
         "confirmation_one": "Ketinate pašalinti kainas {{count}} prekei kainoraštyje. Šis veiksmas neatstatomas.",
@@ -2951,6 +2952,59 @@
         "successToast": "Kainos sėkmingai pakeistos.",
         "title": "Keisti kainas – {{title}}",
         "description": "Atnaujinkite kainoraščio prekių kainas"
+      },
+      "import": {
+        "header": "Importuoti kainas iš failo",
+        "description": "Įkelkite CSV failą, kad pridėtumėte arba atnaujintumėte šio kainoraščio kainas. Faile nesančios kainos lieka nepakitusios.",
+        "template": {
+          "title": "1. Atsisiųskite šabloną",
+          "hint": "Šablone yra jūsų variantai su dabartinėmis šio kainoraščio kainomis. Užpildykite stulpelį list_price; tuščios eilutės praleidžiamos.",
+          "download": "Atsisiųsti šabloną"
+        },
+        "upload": {
+          "title": "2. Įkelkite failą",
+          "label": "Pasirinkite CSV failą arba vilkite jį čia",
+          "hint": "Tik CSV, ne daugiau kaip {{rows}} eilučių ir {{size}} MB.",
+          "checking": "Failas tikrinamas…"
+        },
+        "fileErrors": {
+          "not_csv": "Pasirinkite failą su plėtiniu .csv.",
+          "file_too_large": "Failas didesnis nei {{size}} MB.",
+          "empty_file": "Failas tuščias.",
+          "no_rows": "Nė vienoje failo eilutėje nėra kainoraščio kainos.",
+          "too_many_rows": "Faile yra daugiau nei {{max}} eilučių.",
+          "missing_columns": "Faile trūksta šių stulpelių: {{columns}}.",
+          "broken_quote": "{{row}} eilutėje yra neuždarytos kabutės."
+        },
+        "rowErrors": {
+          "variant_required": "Įveskite SKU arba varianto ID.",
+          "variant_not_found": "Jūsų parduotuvėje tokio varianto nėra.",
+          "currency_required": "Įveskite valiutos kodą.",
+          "currency_not_supported": "Parduotuvė šia valiuta neprekiauja.",
+          "invalid_amount": "Įveskite didesnę nei nulis kainą, su ne daugiau kaip dviem skaitmenimis po kablelio ir be tūkstančių skyriklio.",
+          "invalid_quantity": "Kiekiai turi būti sveikieji skaičiai, ne mažesni nei 1.",
+          "quantity_range": "Mažiausias kiekis didesnis už didžiausią kiekį.",
+          "duplicate_row": "Šis variantas, valiuta ir kiekio intervalas jau yra faile."
+        },
+        "preview": {
+          "title": "3. Peržiūrėkite",
+          "row": "Eilutė",
+          "newPrice": "Nauja kaina",
+          "currentPrice": "Dabartinė kaina",
+          "status": "Būsena"
+        },
+        "status": {
+          "create": "Bus pridėta",
+          "update": "Bus atnaujinta",
+          "unchanged": "Be pakeitimų",
+          "error": "Klaida"
+        },
+        "summary": {
+          "skipped": "Praleista (nėra kainoraščio kainos)"
+        },
+        "fixErrors": "Ištaisykite klaidingas eilutes faile ir įkelkite jį iš naujo.",
+        "nothingToSave": "Visos failo kainos jau tokios pačios; nėra ką išsaugoti.",
+        "successToast": "Kainos išsaugotos: pridėta {{create}}, atnaujinta {{update}}."
       }
     },
     "fields": {
