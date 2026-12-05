@@ -82,9 +82,9 @@ export function CreateShippingOptionsForm({
 
   const isCalculatedPriceType = watchedPriceType === ShippingOptionPriceType.Calculated
 
-  const { mutateAsync, isPending: isLoading } = useCreateShippingOptions()
+  const { mutate, isPending: isLoading } = useCreateShippingOptions()
 
-  const handleSubmit = form.handleSubmit(async (data) => {
+  const handleSubmit = form.handleSubmit((data) => {
     const currencyPrices = Object.entries(data.currency_prices)
       .map(([code, value]) => {
         if (!value) {
@@ -146,7 +146,7 @@ export function CreateShippingOptionsForm({
       (fo) => fo.id === data.fulfillment_option_id
     )
 
-    await mutateAsync(
+    mutate(
       {
         name: data.name,
         price_type: data.price_type,

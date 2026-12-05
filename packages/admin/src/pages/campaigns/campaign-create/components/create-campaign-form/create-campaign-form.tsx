@@ -25,19 +25,19 @@ const CreateCampaignFormSchema = zod.object({ campaign: CreateCampaignSchema })
 export const CreateCampaignForm = () => {
   const { t } = useTranslation()
   const { handleSuccess } = useRouteModal()
-  const { mutateAsync, isPending } = useCreateCampaign()
+  const { mutate, isPending } = useCreateCampaign()
 
   const form = useForm({
     defaultValues: { campaign: DEFAULT_CAMPAIGN_VALUES },
     resolver: zodResolver(CreateCampaignFormSchema),
   })
 
-  const handleSubmit = form.handleSubmit(async ({ campaign: data }) => {
+  const handleSubmit = form.handleSubmit(({ campaign: data }) => {
     const attribute = data.budget.attribute || null
 
     const type = attribute ? "use_by_attribute" : data.budget.type
 
-    await mutateAsync(
+    mutate(
       {
         name: data.name,
         description: data.description,

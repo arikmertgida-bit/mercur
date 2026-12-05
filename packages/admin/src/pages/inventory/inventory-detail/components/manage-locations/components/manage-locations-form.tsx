@@ -66,9 +66,9 @@ export const ManageLocationsForm = ({
     })
   }
 
-  const { mutateAsync } = useBatchInventoryItemLocationLevels(item.id)
+  const { mutate, isPending } = useBatchInventoryItemLocationLevels(item.id)
 
-  const handleSubmit = async () => {
+  const handleSubmit = () => {
     const toCreate = Array.from(selectedLocationIds).filter(
       (id) => !existingLocationLevels.has(id)
     )
@@ -81,7 +81,7 @@ export const ManageLocationsForm = ({
       .map((id) => item.location_levels?.find((l) => l.location_id === id)?.id)
       .filter((id): id is string => Boolean(id))
 
-    await mutateAsync(
+    mutate(
       {
         create: toCreate.map((location_id) => ({
           location_id,
@@ -194,7 +194,7 @@ export const ManageLocationsForm = ({
               {t("actions.cancel")}
             </Button>
           </RouteDrawer.Close>
-          <Button onClick={handleSubmit} size="small" isLoading={false} data-testid="inventory-manage-locations-form-save-button">
+          <Button onClick={handleSubmit} size="small" isLoading={isPending} data-testid="inventory-manage-locations-form-save-button">
             {t("actions.save")}
           </Button>
         </div>

@@ -29,10 +29,10 @@ export const EditApiKeyForm = ({ apiKey }: EditApiKeyFormProps) => {
     resolver: zodResolver(EditApiKeySchema),
   })
 
-  const { mutateAsync, isPending } = useUpdateApiKey(apiKey.id)
+  const { mutate, isPending } = useUpdateApiKey(apiKey.id)
 
-  const handleSubmit = form.handleSubmit(async (data) => {
-    await mutateAsync(data, {
+  const handleSubmit = form.handleSubmit((data) => {
+    mutate(data, {
       onSuccess: ({ api_key }) => {
         toast.success(
           t("apiKeyManagement.edit.successToast", {

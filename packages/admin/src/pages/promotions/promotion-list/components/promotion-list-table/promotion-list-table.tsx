@@ -151,7 +151,7 @@ const PromotionActions = ({ promotion }: { promotion: HttpTypes.AdminPromotion }
   const { t } = useTranslation()
   const prompt = usePrompt()
   const navigate = useNavigate()
-  const { mutateAsync } = useDeletePromotion(promotion.id)
+  const { mutate } = useDeletePromotion(promotion.id)
 
   const handleDelete = async () => {
     const res = await prompt({
@@ -167,7 +167,7 @@ const PromotionActions = ({ promotion }: { promotion: HttpTypes.AdminPromotion }
       return
     }
 
-    await mutateAsync(undefined, {
+    mutate(undefined, {
       onSuccess: () => {
         toast.success(t("promotions.toasts.promotionDeleteSuccess"))
         navigate("/promotions", { replace: true })

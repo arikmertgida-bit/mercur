@@ -85,7 +85,7 @@ const useColumns = () => {
   const navigate = useNavigate()
   const base = useRefundReasonTableColumns()
 
-  const { mutateAsync } = useDeleteRefundReasonLazy()
+  const { mutate } = useDeleteRefundReasonLazy()
 
   const handleDelete = useCallback(
     async (refundReason: HttpTypes.AdminRefundReason) => {
@@ -102,7 +102,7 @@ const useColumns = () => {
         return
       }
 
-      await mutateAsync(refundReason.id, {
+      mutate(refundReason.id, {
         onSuccess: () => {
           toast.success(t("refundReasons.delete.successToast"))
         },
@@ -111,7 +111,7 @@ const useColumns = () => {
         },
       })
     },
-    [t, prompt, mutateAsync],
+    [t, prompt, mutate],
   )
 
   return useMemo(

@@ -60,7 +60,7 @@ export const CustomerGroupSection = ({
       }
     )
 
-  const { mutateAsync: batchCustomerCustomerGroups } =
+  const { mutate: batchCustomerCustomerGroups } =
     useBatchCustomerCustomerGroups(customer.id)
 
   const filters = useCustomerGroupTableFilters()
@@ -101,7 +101,7 @@ export const CustomerGroupSection = ({
       return
     }
 
-    await batchCustomerCustomerGroups(
+    batchCustomerCustomerGroups(
       { remove: customerGroupIds },
       {
         onSuccess: () => {
@@ -183,7 +183,7 @@ const CustomerGroupRowActions = ({
   const prompt = usePrompt()
   const { t } = useTranslation()
 
-  const { mutateAsync } = useRemoveCustomersFromGroup(group.id)
+  const { mutate } = useRemoveCustomersFromGroup(group.id)
 
   const onRemove = async () => {
     const res = await prompt({
@@ -199,7 +199,7 @@ const CustomerGroupRowActions = ({
       return
     }
 
-    await mutateAsync([customerId], {
+    mutate([customerId], {
       onSuccess: () => {
         toast.success(
           t("customers.groups.removed.successOne", { groups: group.name })

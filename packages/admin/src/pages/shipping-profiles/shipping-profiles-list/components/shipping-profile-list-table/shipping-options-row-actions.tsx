@@ -14,7 +14,7 @@ export const ShippingOptionsRowActions = ({
   const { t } = useTranslation()
   const prompt = usePrompt()
 
-  const { mutateAsync } = useDeleteShippingProfile(profile.id)
+  const { mutate } = useDeleteShippingProfile(profile.id)
 
   const handleDelete = async () => {
     const res = await prompt({
@@ -32,7 +32,7 @@ export const ShippingOptionsRowActions = ({
       return
     }
 
-    await mutateAsync(undefined, {
+    mutate(undefined, {
       onSuccess: () => {
         toast.success(
           t("shippingProfile.delete.successToast", {

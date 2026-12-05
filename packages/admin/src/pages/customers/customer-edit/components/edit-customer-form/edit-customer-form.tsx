@@ -45,10 +45,10 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
     },
   })
 
-  const { mutateAsync, isPending } = useUpdateCustomer(customer.id)
+  const { mutate, isPending } = useUpdateCustomer(customer.id)
 
-  const handleSubmit = form.handleSubmit(async (data) => {
-    await mutateAsync(
+  const handleSubmit = form.handleSubmit((data) => {
+    mutate(
       {
         email: customer.has_account ? undefined : data.email,
         first_name: data.first_name || undefined,

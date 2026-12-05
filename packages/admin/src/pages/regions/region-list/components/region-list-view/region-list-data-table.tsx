@@ -81,7 +81,7 @@ const RegionActions = ({ region }: { region: HttpTypes.AdminRegion }) => {
   const { t } = useTranslation()
   const prompt = usePrompt()
 
-  const { mutateAsync } = useDeleteRegion(region.id)
+  const { mutate } = useDeleteRegion(region.id)
 
   const handleDelete = async () => {
     const res = await prompt({
@@ -99,7 +99,7 @@ const RegionActions = ({ region }: { region: HttpTypes.AdminRegion }) => {
       return
     }
 
-    await mutateAsync(undefined, {
+    mutate(undefined, {
       onSuccess: () => {
         toast.success(t("regions.toast.delete"))
       },

@@ -42,7 +42,7 @@ export const InventoryStockForm = ({
 
   const columns = useInventoryStockColumns(locations)
 
-  const { mutateAsync, isPending } = useBatchInventoryItemsLocationLevels()
+  const { mutate, isPending } = useBatchInventoryItemsLocationLevels()
 
   const onSubmit = form.handleSubmit(async (data) => {
     type Batch = HttpTypes.AdminBatchInventoryItemsLocationLevels
@@ -107,7 +107,7 @@ export const InventoryStockForm = ({
       force: true,
     }
 
-    await mutateAsync(payload, {
+    mutate(payload, {
       onSuccess: () => {
         toast.success(t("inventory.stock.successToast"))
         handleSuccess()

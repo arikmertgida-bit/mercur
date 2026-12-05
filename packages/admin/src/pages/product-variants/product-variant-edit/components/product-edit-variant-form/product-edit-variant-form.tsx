@@ -87,12 +87,12 @@ export const ProductEditVariantForm = ({
     resolver: zodResolver(ProductEditVariantSchema),
   });
 
-  const { mutateAsync, isPending } = useUpdateProductVariant(
+  const { mutate, isPending } = useUpdateProductVariant(
     product.id,
     variant.id,
   );
 
-  const handleSubmit = form.handleSubmit(async (data) => {
+  const handleSubmit = form.handleSubmit((data) => {
     const {
       title,
       weight,
@@ -133,7 +133,7 @@ export const ProductEditVariantForm = ({
       {},
     );
 
-    await mutateAsync(
+    mutate(
       {
         id: variant.id,
         weight: transformNullableFormNumber(weight),

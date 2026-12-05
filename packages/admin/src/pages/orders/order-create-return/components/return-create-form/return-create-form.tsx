@@ -138,16 +138,16 @@ export const ReturnCreateForm = ({
   const { mutateAsync: confirmReturnRequest, isPending: isConfirming } =
     useConfirmReturnRequest(activeReturn.id, order.id)
 
-  const { mutateAsync: cancelReturnRequest, isPending: isCanceling } =
+  const { mutate: cancelReturnRequest, isPending: isCanceling } =
     useCancelReturnRequest(activeReturn.id, order.id)
-  const { mutateAsync: updateReturnRequest, isPending: isUpdating } =
+  const { mutate: updateReturnRequest, isPending: isUpdating } =
     useUpdateReturn(activeReturn.id, order.id)
 
   const { mutateAsync: addReturnShipping, isPending: isAddingReturnShipping } =
     useAddReturnShipping(activeReturn.id, order.id)
 
   const {
-    mutateAsync: updateReturnShipping,
+    mutate: updateReturnShipping,
     isPending: isUpdatingReturnShipping,
   } = useUpdateReturnShipping(activeReturn.id, order.id)
 
@@ -156,13 +156,13 @@ export const ReturnCreateForm = ({
     isPending: isDeletingReturnShipping,
   } = useDeleteReturnShipping(activeReturn.id, order.id)
 
-  const { mutateAsync: addReturnItem, isPending: isAddingReturnItem } =
+  const { mutate: addReturnItem, isPending: isAddingReturnItem } =
     useAddReturnItem(activeReturn.id, order.id)
 
-  const { mutateAsync: removeReturnItem, isPending: isRemovingReturnItem } =
+  const { mutate: removeReturnItem, isPending: isRemovingReturnItem } =
     useRemoveReturnItem(activeReturn.id, order.id)
 
-  const { mutateAsync: updateReturnItem, isPending: isUpdatingReturnItem } =
+  const { mutate: updateReturnItem, isPending: isUpdatingReturnItem } =
     useUpdateReturnItem(activeReturn.id, order.id)
 
   const isRequestLoading =
@@ -311,37 +311,59 @@ export const ReturnCreateForm = ({
   })
 
   const onItemsSelected = () => {
-    addReturnItem({
-      items: selectedItems.map((id) => ({
-        id,
-        quantity: 1,
-      })),
-    })
+    addReturnItem(
+      {
+        items: selectedItems.map((id) => ({
+          id,
+          quantity: 1,
+        })),
+      },
+      {
+        onError: (error) => {
+          toast.error(error.message)
+        },
+      }
+    )
 
     setIsOpen("items", false)
   }
 
-  const onLocationChange = async (selectedLocationId: string) => {
-    await updateReturnRequest({ location_id: selectedLocationId })
+  const onLocationChange = (selectedLocationId: string) => {
+    updateReturnRequest(
+      { location_id: selectedLocationId },
+      {
+        onError: (error) => {
+          toast.error(error.message)
+        },
+      }
+    )
   }
 
   const onShippingOptionChange = async (
     selectedOptionId: string | undefined
   ) => {
-    const promises = preview.shipping_methods
-      .flatMap((s) => {
-        const actionId = s.actions?.find(
-          (a) => a.action === "SHIPPING_ADD"
-        )?.id
+    const actionIds = preview.shipping_methods.flatMap((s) => {
+      const actionId = s.actions?.find(
+        (a) => a.action === "SHIPPING_ADD"
+      )?.id
 
-        return actionId ? [actionId] : []
-      })
-      .map((actionId) => deleteReturnShipping(actionId))
+      return actionId ? [actionId] : []
+    })
 
-    await Promise.all(promises)
+    try {
+      const deletions: ReturnType<typeof deleteReturnShipping>[] = []
+      for (const actionId of actionIds) {
+        deletions.push(deleteReturnShipping(actionId))
+      }
+      await Promise.all(deletions)
 
-    if (selectedOptionId) {
-      await addReturnShipping({ shipping_option_id: selectedOptionId })
+      if (selectedOptionId) {
+        await addReturnShipping({ shipping_option_id: selectedOptionId })
+      }
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : t("general.unknownError")
+      )
     }
   }
 
@@ -391,7 +413,11 @@ export const ReturnCreateForm = ({
       form={form}
       onClose={(isSubmitSuccessful) => {
         if (!isSubmitSuccessful) {
-          cancelReturnRequest()
+          cancelReturnRequest(undefined, {
+            onError: (error) => {
+              toast.error(error.message)
+            },
+          })
         }
       }}
       data-testid="order-create-return-form"
@@ -482,7 +508,11 @@ export const ReturnCreateForm = ({
                       ?.actions?.find((a) => a.action === "RETURN_ITEM")?.id
 
                     if (actionId) {
-                      removeReturnItem(actionId)
+                      removeReturnItem(actionId, {
+                        onError: (error) => {
+                          toast.error(error.message)
+                        },
+                      })
                     }
                   }}
                   onUpdate={(payload) => {
@@ -689,11 +719,18 @@ export const ReturnCreateForm = ({
                           .pop()?.id
 
                         if (actionId) {
-                          updateReturnShipping({
-                            actionId,
-                            custom_amount:
-                              customShippingAmount.float ?? undefined,
-                          })
+                          updateReturnShipping(
+                            {
+                              actionId,
+                              custom_amount:
+                                customShippingAmount.float ?? undefined,
+                            },
+                            {
+                              onError: (error) => {
+                                toast.error(error.message)
+                              },
+                            }
+                          )
                         }
                         setIsShippingPriceEdit(false)
                       }}

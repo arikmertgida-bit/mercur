@@ -46,7 +46,7 @@ export const EditMarketplaceForm = ({ store }: EditMarketplaceFormProps) => {
     resolver: zodResolver(EditStoreSchema),
   })
 
-  const { mutateAsync, isPending } = useUpdateStore(store.id)
+  const { mutate, isPending } = useUpdateStore(store.id)
 
   const regionsGate = usePermissionGate("regions:view")
   const salesChannelsGate = usePermissionGate("sales_channels:view")
@@ -82,7 +82,7 @@ export const EditMarketplaceForm = ({ store }: EditMarketplaceFormProps) => {
     enabled: locationsGate.allowed,
   })
 
-  const handleSubmit = form.handleSubmit(async (values) => {
+  const handleSubmit = form.handleSubmit((values) => {
     const { default_currency_code, ...rest } = values
 
     const normalizedMutation: HttpTypes.AdminUpdateStore = {
@@ -92,7 +92,7 @@ export const EditMarketplaceForm = ({ store }: EditMarketplaceFormProps) => {
         is_default: c.currency_code === default_currency_code,
       })),
     }
-    await mutateAsync(normalizedMutation, {
+    mutate(normalizedMutation, {
       onSuccess: () => {
         toast.success(t("store.toast.update"))
         handleSuccess()

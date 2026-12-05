@@ -72,12 +72,12 @@ const EditCommissionForm = ({ rule }: { rule: CommissionRate }) => {
     resolver,
   });
 
-  const { mutateAsync, isPending } = useUpdateCommissionRule(rule.id);
+  const { mutate, isPending } = useUpdateCommissionRule(rule.id);
 
-  const handleSubmit = form.handleSubmit(async (values) => {
+  const handleSubmit = form.handleSubmit((values) => {
     const isFixed = values.type === "fixed";
 
-    await mutateAsync(
+    mutate(
       {
         type: values.type,
         value: isFixed ? 0 : values.value,

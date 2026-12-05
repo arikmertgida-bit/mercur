@@ -32,10 +32,10 @@ export const EditCampaignBudgetForm = ({
     resolver: zodResolver(EditCampaignSchema),
   })
 
-  const { mutateAsync, isPending } = useUpdateCampaign(campaign.id)
+  const { mutate, isPending } = useUpdateCampaign(campaign.id)
 
-  const handleSubmit = form.handleSubmit(async (data) => {
-    await mutateAsync(
+  const handleSubmit = form.handleSubmit((data) => {
+    mutate(
       {
         budget: {
           limit: data.limit ? data.limit : null,

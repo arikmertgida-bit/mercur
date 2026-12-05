@@ -16,7 +16,7 @@ export const useDeleteTaxRegionAction = ({
   const navigate = useNavigate()
   const prompt = usePrompt()
 
-  const { mutateAsync } = useDeleteTaxRegion(taxRegion.id)
+  const { mutate } = useDeleteTaxRegion(taxRegion.id)
 
   const handleDelete = async () => {
     const res = await prompt({
@@ -30,7 +30,7 @@ export const useDeleteTaxRegionAction = ({
       return
     }
 
-    await mutateAsync(undefined, {
+    mutate(undefined, {
       onSuccess: () => {
         toast.success(t("taxRegions.delete.successToast"))
 
@@ -49,7 +49,7 @@ export const useDeleteTaxRateAction = (taxRate: HttpTypes.AdminTaxRate) => {
   const { t } = useTranslation()
   const prompt = usePrompt()
 
-  const { mutateAsync } = useDeleteTaxRate(taxRate.id)
+  const { mutate } = useDeleteTaxRate(taxRate.id)
 
   const handleDelete = async () => {
     const res = await prompt({
@@ -65,7 +65,7 @@ export const useDeleteTaxRateAction = (taxRate: HttpTypes.AdminTaxRate) => {
       return
     }
 
-    await mutateAsync(undefined, {
+    mutate(undefined, {
       onSuccess: () => {
         toast.success(t("taxRegions.taxRates.delete.successToast"))
       },

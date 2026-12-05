@@ -17,7 +17,7 @@ export const UserGeneralSection = ({ user }: UserGeneralSectionProps) => {
   const navigate = useNavigate()
   const prompt = usePrompt()
 
-  const { mutateAsync } = useDeleteUser(user.id)
+  const { mutate } = useDeleteUser(user.id)
   const { data: grants } = useAdminGrants()
   const manageable = !!grants && grants.founder_user_id !== user.id
 
@@ -39,7 +39,7 @@ export const UserGeneralSection = ({ user }: UserGeneralSectionProps) => {
       return
     }
 
-    await mutateAsync(undefined, {
+    mutate(undefined, {
       onSuccess: () => {
         toast.success(t("users.deleteUserSuccess", { name: user.email }))
         navigate("..")

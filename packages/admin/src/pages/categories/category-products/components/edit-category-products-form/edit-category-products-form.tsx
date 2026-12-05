@@ -107,11 +107,11 @@ export const EditCategoryProductsForm = ({
     },
   })
 
-  const { mutateAsync, isPending: isMutating } =
+  const { mutate, isPending: isMutating } =
     useUpdateProductCategoryProducts(categoryId)
 
-  const handleSubmit = form.handleSubmit(async (data) => {
-    await mutateAsync(
+  const handleSubmit = form.handleSubmit((data) => {
+    mutate(
       {
         add: data.product_ids,
       },

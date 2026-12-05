@@ -18,7 +18,7 @@ export const CollectionGeneralSection = ({
   const prompt = usePrompt()
   const navigate = useNavigate()
 
-  const { mutateAsync } = useDeleteCollection(collection.id)
+  const { mutate } = useDeleteCollection(collection.id)
 
   const handleDelete = async () => {
     const res = await prompt({
@@ -33,15 +33,15 @@ export const CollectionGeneralSection = ({
       return
     }
 
-    await mutateAsync(undefined, {
+    mutate(undefined, {
       onSuccess: () => {
         toast.success(t("collections.deleteSuccess"))
+        navigate("../", { replace: true })
       },
       onError: (error) => {
         toast.error(error.message)
       },
     })
-    navigate("../", { replace: true })
   }
 
   return (

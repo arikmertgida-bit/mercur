@@ -83,16 +83,16 @@ export const ExchangeCreateForm = ({
   const { mutateAsync: confirmExchangeRequest, isPending: isConfirming } =
     useExchangeConfirmRequest(exchange.id, order.id);
 
-  const { mutateAsync: cancelExchangeRequest, isPending: isCanceling } =
+  const { mutate: cancelExchangeRequest, isPending: isCanceling } =
     useCancelExchangeRequest(exchange.id, order.id);
 
   const {
-    mutateAsync: updateInboundShipping,
+    mutate: updateInboundShipping,
     isPending: isUpdatingOutboundShipping,
   } = useUpdateExchangeInboundShipping(exchange.id, order.id);
 
   const {
-    mutateAsync: updateOutboundShipping,
+    mutate: updateOutboundShipping,
     isPending: isUpdatingInboundShipping,
   } = useUpdateExchangeOutboundShipping(exchange.id, order.id);
 

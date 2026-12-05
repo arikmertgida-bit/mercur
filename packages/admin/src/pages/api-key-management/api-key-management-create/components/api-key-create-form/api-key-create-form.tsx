@@ -48,10 +48,10 @@ export const ApiKeyCreateForm = ({ keyType }: ApiKeyCreateFormProps) => {
     resolver: zodResolver(ApiKeyCreateSchema)
   });
 
-  const { mutateAsync, isPending } = useCreateApiKey();
+  const { mutate, isPending } = useCreateApiKey();
 
-  const handleSubmit = form.handleSubmit(async values => {
-    await mutateAsync(
+  const handleSubmit = form.handleSubmit(values => {
+    mutate(
       { title: values.title, type: keyType },
       {
         onSuccess: ({ api_key }) => {

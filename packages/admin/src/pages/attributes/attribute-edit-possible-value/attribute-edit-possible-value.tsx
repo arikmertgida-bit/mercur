@@ -33,7 +33,7 @@ const EditPossibleValueForm = ({
   const { t } = useTranslation()
   const { handleSuccess } = useRouteModal()
 
-  const { mutateAsync, isPending } = useUpdateProductAttributeValue(
+  const { mutate, isPending } = useUpdateProductAttributeValue(
     attributeId,
     possibleValue.id
   )
@@ -46,8 +46,8 @@ const EditPossibleValueForm = ({
     },
   })
 
-  const handleSubmit = form.handleSubmit(async (data) => {
-    await mutateAsync(
+  const handleSubmit = form.handleSubmit((data) => {
+    mutate(
       {
         name: data.name,
         rank: data.rank,

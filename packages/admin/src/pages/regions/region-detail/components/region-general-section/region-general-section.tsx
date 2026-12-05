@@ -87,7 +87,7 @@ export const RegionGeneralSection = ({
 const RegionActions = ({ region }: { region: HttpTypes.AdminRegion }) => {
   const navigate = useNavigate()
   const { t } = useTranslation()
-  const { mutateAsync } = useDeleteRegion(region.id)
+  const { mutate } = useDeleteRegion(region.id)
   const prompt = usePrompt()
 
   const handleDelete = async () => {
@@ -106,7 +106,7 @@ const RegionActions = ({ region }: { region: HttpTypes.AdminRegion }) => {
       return
     }
 
-    await mutateAsync(undefined, {
+    mutate(undefined, {
       onSuccess: () => {
         toast.success(t("regions.toast.delete"))
         navigate("/settings/regions", { replace: true })

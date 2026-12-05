@@ -18,7 +18,7 @@ export const CustomerAddressSection = ({
   const { t } = useTranslation()
   const prompt = usePrompt()
   const navigate = useNavigate()
-  const { mutateAsync: deleteAddress } = useDeleteCustomerAddress(customer.id)
+  const { mutate: deleteAddress } = useDeleteCustomerAddress(customer.id)
 
   const addresses = customer.addresses ?? []
 
@@ -39,7 +39,7 @@ export const CustomerAddressSection = ({
       return
     }
 
-    await deleteAddress(address.id, {
+    deleteAddress(address.id, {
       onSuccess: () => {
         toast.success(t("customers.addresses.delete.successToast"))
 

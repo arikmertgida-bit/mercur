@@ -1,5 +1,5 @@
 import { PencilSquare, Trash } from "@medusajs/icons";
-import { Container, Heading, StatusBadge, usePrompt } from "@medusajs/ui";
+import { Container, Heading, StatusBadge, toast, usePrompt } from "@medusajs/ui";
 
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -47,7 +47,7 @@ export const ProductGeneralSection = ({
   const prompt = usePrompt();
   const navigate = useNavigate();
 
-  const { mutateAsync } = useDeleteProduct(product.id);
+  const { mutate } = useDeleteProduct(product.id);
 
   const handleDelete = async () => {
     const res = await prompt({
@@ -63,9 +63,12 @@ export const ProductGeneralSection = ({
       return;
     }
 
-    await mutateAsync(undefined, {
+    mutate(undefined, {
       onSuccess: () => {
         navigate("..");
+      },
+      onError: (error) => {
+        toast.error(error.message);
       },
     });
   };

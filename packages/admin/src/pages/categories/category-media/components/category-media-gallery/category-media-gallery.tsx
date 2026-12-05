@@ -8,7 +8,15 @@ import {
 } from "@medusajs/icons"
 import { ListBadge } from "@mercurjs/dashboard-shared"
 import { HttpTypes } from "@mercurjs/types"
-import { Button, IconButton, Text, Tooltip, clx, usePrompt } from "@medusajs/ui"
+import {
+  Button,
+  IconButton,
+  Text,
+  Tooltip,
+  clx,
+  toast,
+  usePrompt,
+} from "@medusajs/ui"
 import { useCallback, useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Link, useLocation } from "react-router-dom"
@@ -32,7 +40,7 @@ export const CategoryMediaGallery = ({
 
   const { t } = useTranslation()
   const prompt = usePrompt()
-  const { mutateAsync, isPending } = useUpdateProductCategory(category.id)
+  const { mutate, isPending } = useUpdateProductCategory(category.id)
 
   const media = getCategoryGallery(category.media_images)
 
@@ -97,7 +105,14 @@ export const CategoryMediaGallery = ({
       setCurr((index) => Math.max(0, index - 1))
     }
 
-    await mutateAsync({ media: remaining })
+    mutate(
+      { media: remaining },
+      {
+        onError: (error) => {
+          toast.error(error.message)
+        },
+      }
+    )
   }
 
   useEffect(() => {

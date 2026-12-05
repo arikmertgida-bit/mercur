@@ -56,13 +56,13 @@ export const EditCustomerAddressForm = ({
     resolver: zodResolver(EditCustomerAddressSchema),
   })
 
-  const { mutateAsync, isPending } = useUpdateCustomerAddress(
+  const { mutate, isPending } = useUpdateCustomerAddress(
     customerId,
     address.id
   )
 
-  const handleSubmit = form.handleSubmit(async (values) => {
-    await mutateAsync(values, {
+  const handleSubmit = form.handleSubmit((values) => {
+    mutate(values, {
       onSuccess: () => {
         toast.success(t("customers.addresses.edit.successToast"))
 

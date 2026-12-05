@@ -148,7 +148,7 @@ const Payment = ({
 }) => {
   const { t } = useTranslation();
   const prompt = usePrompt();
-  const { mutateAsync } = useCapturePayment(order.id, payment.id);
+  const { mutate } = useCapturePayment(order.id, payment.id);
 
   const handleCapture = async () => {
     const res = await prompt({
@@ -165,7 +165,7 @@ const Payment = ({
       return;
     }
 
-    await mutateAsync(
+    mutate(
       { amount: payment.amount },
       {
         onSuccess: () => {

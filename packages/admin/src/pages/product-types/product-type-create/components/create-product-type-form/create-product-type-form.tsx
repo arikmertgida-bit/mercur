@@ -26,11 +26,11 @@ export const CreateProductTypeForm = () => {
     resolver: zodResolver(CreateProductTypeSchema),
   })
 
-  const { mutateAsync, isPending } = useCreateProductType()
+  const { mutate, isPending } = useCreateProductType()
 
   const handleSubmit = form.handleSubmit(
-    async (values: z.infer<typeof CreateProductTypeSchema>) => {
-      await mutateAsync(values, {
+    (values: z.infer<typeof CreateProductTypeSchema>) => {
+      mutate(values, {
         onSuccess: ({ product_type }) => {
           toast.success(
             t("productTypes.create.successToast", {

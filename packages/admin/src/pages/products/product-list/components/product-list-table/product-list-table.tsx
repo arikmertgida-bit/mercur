@@ -103,7 +103,7 @@ export const ProductListDataTable = () => {
 
   const [selection, setSelection] = useState<RowSelectionState>({});
 
-  const { mutateAsync: batchProducts } = useBatchProducts();
+  const { mutate: batchProducts } = useBatchProducts();
 
   const initialData = useLoaderData<ReturnType<typeof productsLoader>>();
 
@@ -196,7 +196,7 @@ export const ProductListDataTable = () => {
                 return;
               }
 
-              await batchProducts(
+              batchProducts(
                 { delete: ids },
                 {
                   onSuccess: () => {
@@ -244,7 +244,7 @@ export const ProductListTable = ({ children }: { children?: ReactNode }) => {
 const ProductActions = ({ product }: { product: AdminProductListItem }) => {
   const { t } = useTranslation();
   const prompt = usePrompt();
-  const { mutateAsync } = useDeleteProduct(product.id);
+  const { mutate } = useDeleteProduct(product.id);
 
   const handleDelete = async () => {
     const res = await prompt({
@@ -260,7 +260,7 @@ const ProductActions = ({ product }: { product: AdminProductListItem }) => {
       return;
     }
 
-    await mutateAsync(undefined, {
+    mutate(undefined, {
       onSuccess: () => {
         toast.success(t("products.toasts.delete.success.header"), {
           description: t("products.toasts.delete.success.description", {

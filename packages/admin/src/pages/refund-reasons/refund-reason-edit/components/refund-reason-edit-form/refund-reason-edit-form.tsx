@@ -37,10 +37,10 @@ export const RefundReasonEditForm = ({
     resolver: zodResolver(RefundReasonEditSchema),
   });
 
-  const { mutateAsync, isPending } = useUpdateRefundReason(refundReason.id);
+  const { mutate, isPending } = useUpdateRefundReason(refundReason.id);
 
-  const handleSubmit = form.handleSubmit(async (data) => {
-    await mutateAsync(data, {
+  const handleSubmit = form.handleSubmit((data) => {
+    mutate(data, {
       onSuccess: ({ refund_reason }) => {
         toast.success(
           t("refundReasons.edit.successToast", {

@@ -15,7 +15,7 @@ export const useDeleteProductTagAction = ({
   const prompt = usePrompt()
   const navigate = useNavigate()
 
-  const { mutateAsync } = useDeleteProductTag(productTag.id)
+  const { mutate } = useDeleteProductTag(productTag.id)
 
   const handleDelete = async () => {
     const confirmed = await prompt({
@@ -31,7 +31,7 @@ export const useDeleteProductTagAction = ({
       return
     }
 
-    await mutateAsync(undefined, {
+    mutate(undefined, {
       onSuccess: () => {
         toast.success(
           t("productTags.delete.successToast", {

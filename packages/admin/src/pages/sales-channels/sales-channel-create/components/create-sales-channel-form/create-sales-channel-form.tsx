@@ -38,10 +38,10 @@ export const CreateSalesChannelForm = () => {
     },
     resolver: zodResolver(CreateSalesChannelSchema),
   })
-  const { mutateAsync, isPending } = useCreateSalesChannel()
+  const { mutate, isPending } = useCreateSalesChannel()
 
-  const handleSubmit = form.handleSubmit(async (values) => {
-    await mutateAsync(
+  const handleSubmit = form.handleSubmit((values) => {
+    mutate(
       {
         name: values.name,
         description: values.description,

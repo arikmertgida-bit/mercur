@@ -8,7 +8,15 @@ import {
 } from "@medusajs/icons"
 import { ListBadge } from "@mercurjs/dashboard-shared"
 import { HttpTypes } from "@medusajs/types"
-import { Button, IconButton, Text, Tooltip, clx, usePrompt } from "@medusajs/ui"
+import {
+  Button,
+  IconButton,
+  Text,
+  Tooltip,
+  clx,
+  toast,
+  usePrompt,
+} from "@medusajs/ui"
 import { useCallback, useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Link, useLocation } from "react-router-dom"
@@ -33,7 +41,7 @@ export const CollectionMediaGallery = ({
 
   const { t } = useTranslation()
   const prompt = usePrompt()
-  const { mutateAsync, isPending } = useUpdateCollection(collection.id)
+  const { mutate, isPending } = useUpdateCollection(collection.id)
 
   const media = getCollectionGallery(collection.media_images)
 
@@ -98,7 +106,14 @@ export const CollectionMediaGallery = ({
       setCurr((index) => Math.max(0, index - 1))
     }
 
-    await mutateAsync({ media: remaining })
+    mutate(
+      { media: remaining },
+      {
+        onError: (error) => {
+          toast.error(error.message)
+        },
+      }
+    )
   }
 
   useEffect(() => {

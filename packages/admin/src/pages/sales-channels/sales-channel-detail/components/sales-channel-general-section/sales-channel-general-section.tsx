@@ -25,7 +25,7 @@ export const SalesChannelGeneralSection = ({
   const prompt = usePrompt()
   const navigate = useNavigate()
 
-  const { mutateAsync } = useDeleteSalesChannel(salesChannel.id)
+  const { mutate } = useDeleteSalesChannel(salesChannel.id)
 
   const handleDelete = async () => {
     const confirm = await prompt({
@@ -43,7 +43,7 @@ export const SalesChannelGeneralSection = ({
       return
     }
 
-    await mutateAsync(undefined, {
+    mutate(undefined, {
       onSuccess: () => {
         toast.success(t("salesChannels.toast.delete"))
         navigate("/settings/sales-channels", { replace: true })

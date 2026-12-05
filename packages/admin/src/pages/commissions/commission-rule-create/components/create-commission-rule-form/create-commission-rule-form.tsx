@@ -50,9 +50,9 @@ export const CreateCommissionRuleForm = () => {
     resolver,
   });
 
-  const { mutateAsync, isPending } = useCreateCommissionRule();
+  const { mutate, isPending } = useCreateCommissionRule();
 
-  const handleSubmit = form.handleSubmit(async (values) => {
+  const handleSubmit = form.handleSubmit((values) => {
     const rules = buildRulesFromScope(values.scopeType, {
       stores: values.stores,
       productTypes: values.productTypes,
@@ -61,7 +61,7 @@ export const CreateCommissionRuleForm = () => {
 
     const isFixed = values.commissionType === "fixed";
 
-    await mutateAsync(
+    mutate(
       {
         name: values.title,
         code: values.code,

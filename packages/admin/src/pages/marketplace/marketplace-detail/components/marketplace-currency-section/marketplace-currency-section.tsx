@@ -127,7 +127,7 @@ export const MarketplaceCurrencySection = ({ store }: MarketplaceCurrencySection
     pageSize: PAGE_SIZE,
   })
 
-  const { mutateAsync } = useUpdateStore(store.id)
+  const { mutate } = useUpdateStore(store.id)
   const { t } = useTranslation()
   const prompt = usePrompt()
 
@@ -149,7 +149,7 @@ export const MarketplaceCurrencySection = ({ store }: MarketplaceCurrencySection
       return
     }
 
-    await mutateAsync(
+    mutate(
       {
         supported_currencies:
           store.supported_currencies?.filter(
@@ -253,7 +253,7 @@ const CurrencyActions = ({
   preferencesMap: Map<string, HttpTypes.AdminPricePreference>
   canTogglePreferences: boolean
 }) => {
-  const { mutateAsync } = useUpdateStore(storeId)
+  const { mutate } = useUpdateStore(storeId)
   const { t } = useTranslation()
   const prompt = usePrompt()
 
@@ -273,7 +273,7 @@ const CurrencyActions = ({
       return
     }
 
-    await mutateAsync(
+    mutate(
       {
         supported_currencies: supportedCurrencies.filter(
           (c) => c.currency_code !== currency.code
@@ -290,8 +290,8 @@ const CurrencyActions = ({
     )
   }
 
-  const handleToggleTaxInclusivity = async () => {
-    await mutateAsync(
+  const handleToggleTaxInclusivity = () => {
+    mutate(
       {
         supported_currencies: supportedCurrencies.map((c) => {
           const pref = preferencesMap.get(c.currency_code)

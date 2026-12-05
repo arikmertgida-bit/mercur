@@ -1,5 +1,5 @@
 import { PencilSquare, Trash } from "@medusajs/icons";
-import { Badge, Container, Heading, usePrompt } from "@medusajs/ui";
+import { Badge, Container, Heading, toast, usePrompt } from "@medusajs/ui";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
@@ -20,7 +20,7 @@ export function VariantGeneralSection({
 
   // The section renders under `products/:id/variants/:variant_id`.
   const productId = useRequiredParam("id");
-  const { mutateAsync } = useDeleteVariant(productId, variant.id);
+  const { mutate } = useDeleteVariant(productId, variant.id);
 
   const handleDelete = async () => {
     const res = await prompt({
@@ -36,9 +36,12 @@ export function VariantGeneralSection({
       return;
     }
 
-    await mutateAsync(undefined, {
+    mutate(undefined, {
       onSuccess: () => {
         navigate("..", { replace: true });
+      },
+      onError: (error) => {
+        toast.error(error.message);
       },
     });
   };

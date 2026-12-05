@@ -1,4 +1,4 @@
-import { Button, createDataTableColumnHelper } from "@medusajs/ui"
+import { Button, createDataTableColumnHelper, toast } from "@medusajs/ui"
 import { RowSelectionState } from "@tanstack/react-table"
 import { useEffect, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
@@ -78,9 +78,9 @@ export const EditSalesChannelsForm = ({
   const emptyState = hooks.useSalesChannelTableEmptyState()
   const columns = useColumns()
 
-  const { mutateAsync, isPending: isMutating } = useUpdateProduct(product.id)
+  const { mutate, isPending: isMutating } = useUpdateProduct(product.id)
 
-  const handleSubmit = form.handleSubmit(async (data) => {
+  const handleSubmit = form.handleSubmit((data) => {
     const arr = data.sales_channels ?? []
 
     const sales_channels = arr.map((id) => {
@@ -89,13 +89,16 @@ export const EditSalesChannelsForm = ({
       }
     })
 
-    await mutateAsync(
+    mutate(
       {
         sales_channels,
       },
       {
         onSuccess: () => {
           handleSuccess()
+        },
+        onError: (error) => {
+          toast.error(error.message)
         },
       }
     )

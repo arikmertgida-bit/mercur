@@ -37,10 +37,10 @@ export const EditCampaignForm = ({ campaign }: EditCampaignFormProps) => {
     },
   })
 
-  const { mutateAsync, isPending } = useUpdateCampaign(campaign.id)
+  const { mutate, isPending } = useUpdateCampaign(campaign.id)
 
-  const handleSubmit = form.handleSubmit(async (data) => {
-    await mutateAsync(
+  const handleSubmit = form.handleSubmit((data) => {
+    mutate(
       {
         name: data.name,
         description: data.description,

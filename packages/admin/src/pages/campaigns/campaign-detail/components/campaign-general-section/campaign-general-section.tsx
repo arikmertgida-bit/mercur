@@ -38,7 +38,7 @@ export const CampaignGeneralSection = ({
   const { t } = useTranslation()
   const prompt = usePrompt()
   const navigate = useNavigate()
-  const { mutateAsync } = useDeleteCampaign(campaign.id)
+  const { mutate } = useDeleteCampaign(campaign.id)
 
   const handleDelete = async () => {
     const res = await prompt({
@@ -54,7 +54,7 @@ export const CampaignGeneralSection = ({
       return
     }
 
-    await mutateAsync(undefined, {
+    mutate(undefined, {
       onSuccess: () => {
         toast.success(t("campaigns.delete.successToast"))
 

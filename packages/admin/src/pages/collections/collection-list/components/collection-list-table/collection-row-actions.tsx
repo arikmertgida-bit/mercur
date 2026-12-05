@@ -14,7 +14,7 @@ export const CollectionRowActions = ({
   const { t } = useTranslation()
   const prompt = usePrompt()
 
-  const { mutateAsync } = useDeleteCollection(collection.id)
+  const { mutate } = useDeleteCollection(collection.id)
 
   const handleDeleteCollection = async () => {
     const res = await prompt({
@@ -32,7 +32,7 @@ export const CollectionRowActions = ({
       return
     }
 
-    await mutateAsync(undefined, {
+    mutate(undefined, {
       onSuccess: () => {
         toast.success(t("collections.deleteSuccess"))
       },

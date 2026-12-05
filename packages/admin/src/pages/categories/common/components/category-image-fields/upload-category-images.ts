@@ -11,20 +11,37 @@ export type CategoryImagesPayload = {
   icon?: string | null
 }
 
+export type CategoryImagesUpload =
+  | { ok: true; payload: CategoryImagesPayload }
+  | { ok: false; message: string | null }
+
+type CategoryImagesInput = {
+  media?: CategoryMediaItem[]
+  icon?: CategoryIconItem | null
+}
+
 /**
  * Resolve the create/update API payload for a category's images: uploads any
  * pending File objects (media + icon) and keeps already-uploaded URLs as-is.
  *
  * `media` / `icon` are only included when provided, so callers can update the
- * gallery and the icon independently.
+ * gallery and the icon independently. A failed upload comes back as
+ * `{ ok: false }` so the form shows it instead of rejecting out of submit.
  */
-export const uploadCategoryImages = async ({
+export const uploadCategoryImages = async (
+  input: CategoryImagesInput
+): Promise<CategoryImagesUpload> => {
+  try {
+    return { ok: true, payload: await resolveCategoryImages(input) }
+  } catch (error) {
+    return { ok: false, message: error instanceof Error ? error.message : null }
+  }
+}
+
+const resolveCategoryImages = async ({
   media,
   icon,
-}: {
-  media?: CategoryMediaItem[]
-  icon?: CategoryIconItem | null
-}): Promise<CategoryImagesPayload> => {
+}: CategoryImagesInput): Promise<CategoryImagesPayload> => {
   const payload: CategoryImagesPayload = {}
 
   if (media !== undefined) {

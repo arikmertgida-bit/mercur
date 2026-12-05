@@ -631,7 +631,7 @@ const Actions = ({ location }: { location: VendorHttpTypes.VendorStockLocation }
     await mutateAsync(undefined, {
       onSuccess: () => {
         toast.success(
-          t("stockLocations.create.successToast", {
+          t("stockLocations.delete.successToast", {
             name: location.name,
           })
         )

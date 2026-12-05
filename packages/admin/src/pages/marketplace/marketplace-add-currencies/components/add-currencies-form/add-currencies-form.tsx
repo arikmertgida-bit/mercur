@@ -126,9 +126,9 @@ export const AddCurrenciesForm = ({
     },
   })
 
-  const { mutateAsync, isPending } = useUpdateStore(store.id)
+  const { mutate, isPending } = useUpdateStore(store.id)
 
-  const handleSubmit = form.handleSubmit(async (data) => {
+  const handleSubmit = form.handleSubmit((data) => {
     const currencies = Array.from(
       new Set([...data.currencies, ...preSelectedRows])
     )
@@ -141,7 +141,7 @@ export const AddCurrenciesForm = ({
       defaultCurrency = currencies?.[0]
     }
 
-    await mutateAsync(
+    mutate(
       {
         supported_currencies: currencies.map((c) => ({
           currency_code: c,

@@ -77,7 +77,7 @@ export const PromotionGeneralSection = ({
   })
   const promotion = promotionProp ?? fetched
 
-  const { mutateAsync } = useDeletePromotion(promotion?.id ?? id)
+  const { mutate } = useDeletePromotion(promotion?.id ?? id)
 
   if (!promotion) {
     return null
@@ -99,7 +99,7 @@ export const PromotionGeneralSection = ({
       return
     }
 
-    await mutateAsync(undefined, {
+    mutate(undefined, {
       onSuccess: () => {
         toast.success(t("promotions.toasts.promotionDeleteSuccess"))
         navigate("/promotions", { replace: true })

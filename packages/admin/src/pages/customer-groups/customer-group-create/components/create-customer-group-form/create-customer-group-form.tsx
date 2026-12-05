@@ -27,10 +27,10 @@ export const CreateCustomerGroupForm = () => {
     resolver: zodResolver(CreateCustomerGroupSchema),
   })
 
-  const { mutateAsync, isPending } = useCreateCustomerGroup()
+  const { mutate, isPending } = useCreateCustomerGroup()
 
-  const handleSubmit = form.handleSubmit(async (data) => {
-    await mutateAsync(
+  const handleSubmit = form.handleSubmit((data) => {
+    mutate(
       {
         name: data.name,
       },

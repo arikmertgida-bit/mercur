@@ -62,10 +62,10 @@ export const EditCollectionForm = ({ collection }: EditCollectionFormProps) => {
     })
   }, [titleValue, form])
 
-  const { mutateAsync, isPending } = useUpdateCollection(collection.id)
+  const { mutate, isPending } = useUpdateCollection(collection.id)
 
-  const handleSubmit = form.handleSubmit(async (data) => {
-    await mutateAsync(data, {
+  const handleSubmit = form.handleSubmit((data) => {
+    mutate(data, {
       onSuccess: () => {
         toast.success(t("collections.updateSuccess"))
         handleSuccess()

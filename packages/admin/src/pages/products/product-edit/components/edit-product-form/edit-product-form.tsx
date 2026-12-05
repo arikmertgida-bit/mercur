@@ -76,9 +76,9 @@ export const EditProductForm = ({ product }: EditProductFormProps) => {
     });
   }, [titleValue, form]);
 
-  const { mutateAsync, isPending } = useUpdateProduct(product.id);
+  const { mutate, isPending } = useUpdateProduct(product.id);
 
-  const handleSubmit = form.handleSubmit(async (data) => {
+  const handleSubmit = form.handleSubmit((data) => {
     const { title, discountable, handle, status, subtitle, material, description } =
       data;
 
@@ -88,7 +88,7 @@ export const EditProductForm = ({ product }: EditProductFormProps) => {
       description: transformNullableFormValue(description),
     };
 
-    await mutateAsync(
+    mutate(
       {
         title,
         discountable,

@@ -33,9 +33,9 @@ export const ProductBulkEditForm = ({ products }: ProductBulkEditFormProps) => {
 
   const columns = useProductBulkEditColumns()
 
-  const { mutateAsync, isPending } = useBatchProducts()
+  const { mutate, isPending } = useBatchProducts()
 
-  const onSubmit = form.handleSubmit(async (data) => {
+  const onSubmit = form.handleSubmit((data) => {
     const initialById = new Map(
       (initialValues.products ?? []).map((p) => [p?.id, p] as const)
     )
@@ -60,7 +60,7 @@ export const ProductBulkEditForm = ({ products }: ProductBulkEditFormProps) => {
       return
     }
 
-    await mutateAsync(
+    mutate(
       { update: changed },
       {
         onSuccess: () => {

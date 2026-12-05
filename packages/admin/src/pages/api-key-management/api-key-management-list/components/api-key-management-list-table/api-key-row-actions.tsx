@@ -13,8 +13,8 @@ export const ApiKeyRowActions = ({
 }: {
   apiKey: AdminApiKeyResponse["api_key"]
 }) => {
-  const { mutateAsync: revokeAsync } = useRevokeApiKey(apiKey.id)
-  const { mutateAsync: deleteAsync } = useDeleteApiKey(apiKey.id)
+  const { mutate: revokeApiKey } = useRevokeApiKey(apiKey.id)
+  const { mutate: deleteApiKey } = useDeleteApiKey(apiKey.id)
 
   const { t } = useTranslation()
   const prompt = usePrompt()
@@ -33,7 +33,7 @@ export const ApiKeyRowActions = ({
       return
     }
 
-    await deleteAsync(undefined, {
+    deleteApiKey(undefined, {
       onSuccess: () => {
         toast.success(
           t("apiKeyManagement.delete.successToast", {
@@ -61,7 +61,7 @@ export const ApiKeyRowActions = ({
       return
     }
 
-    await revokeAsync(undefined, {
+    revokeApiKey(undefined, {
       onSuccess: () => {
         toast.success(
           t("apiKeyManagement.revoke.successToast", {

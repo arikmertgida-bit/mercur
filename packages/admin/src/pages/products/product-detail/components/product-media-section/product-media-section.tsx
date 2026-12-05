@@ -8,6 +8,7 @@ import {
   Text,
   Tooltip,
   clx,
+  toast,
   usePrompt,
 } from "@medusajs/ui"
 import { useState } from "react"
@@ -43,7 +44,7 @@ export const ProductMediaSection = ({
     })
   }
 
-  const { mutateAsync } = useUpdateProduct(product.id)
+  const { mutate } = useUpdateProduct(product.id)
 
   const handleDelete = async () => {
     const ids = Object.keys(selection)
@@ -72,7 +73,7 @@ export const ProductMediaSection = ({
       ?.filter((i) => !ids.includes(i.id))
       .map((i) => ({ url: i.url}))
 
-    await mutateAsync(
+    mutate(
       {
         images: mediaToKeep,
         thumbnail: includingThumbnail ? "" : undefined,
@@ -80,6 +81,9 @@ export const ProductMediaSection = ({
       {
         onSuccess: () => {
           setSelection({})
+        },
+        onError: (error) => {
+          toast.error(error.message)
         },
       }
     )

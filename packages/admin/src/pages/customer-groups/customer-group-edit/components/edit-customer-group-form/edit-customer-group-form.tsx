@@ -35,10 +35,10 @@ export const EditCustomerGroupForm = ({
     },
   })
 
-  const { mutateAsync, isPending } = useUpdateCustomerGroup(group.id)
+  const { mutate, isPending } = useUpdateCustomerGroup(group.id)
 
-  const handleSubmit = form.handleSubmit(async (data) => {
-    await mutateAsync(data, {
+  const handleSubmit = form.handleSubmit((data) => {
+    mutate(data, {
       onSuccess: ({ customer_group }) => {
         toast.success(
           t("customerGroups.edit.successToast", {

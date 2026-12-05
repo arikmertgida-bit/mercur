@@ -9,7 +9,7 @@ export const useDeleteProductTypeAction = (id: string, value: string) => {
   const prompt = usePrompt()
   const navigate = useNavigate()
 
-  const { mutateAsync } = useDeleteProductType(id)
+  const { mutate } = useDeleteProductType(id)
 
   const handleDelete = async () => {
     const result = await prompt({
@@ -23,7 +23,7 @@ export const useDeleteProductTypeAction = (id: string, value: string) => {
       return
     }
 
-    await mutateAsync(undefined, {
+    mutate(undefined, {
       onSuccess: () => {
         navigate("/settings/product-types", { replace: true })
         toast.success(t("productTypes.delete.successToast", { value }))

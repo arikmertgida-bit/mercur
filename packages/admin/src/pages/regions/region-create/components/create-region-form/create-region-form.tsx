@@ -90,11 +90,11 @@ export const CreateRegionForm = ({ currencies }: CreateRegionFormProps) => {
 
   const { t, i18n } = useTranslation();
 
-  const { mutateAsync: createRegion, isPending: isPendingRegion } =
+  const { mutate: createRegion, isPending: isPendingRegion } =
     useCreateRegion();
 
-  const handleSubmit = form.handleSubmit(async (values) => {
-    await createRegion(
+  const handleSubmit = form.handleSubmit((values) => {
+    createRegion(
       {
         name: values.name,
         countries: values.countries.map((c) => c.code),

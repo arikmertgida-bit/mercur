@@ -119,7 +119,7 @@ const columnHelper = createColumnHelper<ProductVariantDTO>();
 const useColumns = (product: HttpTypes.AdminProduct) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { mutateAsync } = useDeleteVariantLazy(product.id);
+  const { mutate } = useDeleteVariantLazy(product.id);
   const prompt = usePrompt();
   const [searchParams] = useSearchParams();
 
@@ -148,7 +148,7 @@ const useColumns = (product: HttpTypes.AdminProduct) => {
         return;
       }
 
-      await mutateAsync(
+      mutate(
         { variantId: id },
         {
           onError: (error) => {
@@ -157,7 +157,7 @@ const useColumns = (product: HttpTypes.AdminProduct) => {
         },
       );
     },
-    [mutateAsync, prompt, t],
+    [mutate, prompt, t],
   );
 
   // Under SPEC-008 the variant table surfaces only axis attributes.

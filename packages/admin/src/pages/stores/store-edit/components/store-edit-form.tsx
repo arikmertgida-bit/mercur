@@ -178,7 +178,7 @@ export const StoreEditForm = ({ seller }: StoreEditFormProps) => {
     keyName: "field_id",
   });
 
-  const { mutateAsync, isPending } = useUpdateSeller(seller.id);
+  const { mutate, isPending } = useUpdateSeller(seller.id);
 
   const handleSubmit = form.handleSubmit(async (values) => {
     let logoUrl: string | null = null;
@@ -212,7 +212,7 @@ export const StoreEditForm = ({ seller }: StoreEditFormProps) => {
       return;
     }
 
-    await mutateAsync(
+    mutate(
       {
         ...(canSetStatus && values.status !== seller.status
           ? { status: values.status }
@@ -524,7 +524,7 @@ export const StoreEditForm = ({ seller }: StoreEditFormProps) => {
                 {t("actions.cancel")}
               </Button>
             </RouteDrawer.Close>
-            <Button size="small" type="submit" isLoading={isPending}>
+            <Button size="small" type="submit" isLoading={isPending || form.formState.isSubmitting}>
               {t("actions.save")}
             </Button>
           </div>

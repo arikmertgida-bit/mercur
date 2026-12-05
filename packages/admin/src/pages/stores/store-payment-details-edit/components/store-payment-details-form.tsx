@@ -57,11 +57,11 @@ export const StorePaymentDetailsForm = ({
 
   const selectedCountry = useWatch({ control: form.control, name: "country_code" });
 
-  const { mutateAsync, isPending } = useUpdateSellerPaymentDetails(seller.id);
+  const { mutate, isPending } = useUpdateSellerPaymentDetails(seller.id);
 
-  const handleSubmit = form.handleSubmit(async (values) => {
+  const handleSubmit = form.handleSubmit((values) => {
     const isABA = values.country_code === "us";
-    await mutateAsync(
+    mutate(
       {
         country_code: values.country_code,
         holder_name: values.holder_name,

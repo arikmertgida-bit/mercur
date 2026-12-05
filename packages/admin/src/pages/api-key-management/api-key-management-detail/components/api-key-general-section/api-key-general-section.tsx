@@ -41,8 +41,8 @@ export const ApiKeyGeneralSection = ({ apiKey }: ApiKeyGeneralSectionProps) => {
   const prompt = usePrompt()
   const { getFullDate } = useDate()
 
-  const { mutateAsync: revokeAsync } = useRevokeApiKey(apiKey.id)
-  const { mutateAsync: deleteAsync } = useDeleteApiKey(apiKey.id)
+  const { mutate: revokeApiKey } = useRevokeApiKey(apiKey.id)
+  const { mutate: deleteApiKey } = useDeleteApiKey(apiKey.id)
 
   const handleDelete = async () => {
     const res = await prompt({
@@ -58,7 +58,7 @@ export const ApiKeyGeneralSection = ({ apiKey }: ApiKeyGeneralSectionProps) => {
       return
     }
 
-    await deleteAsync(undefined, {
+    deleteApiKey(undefined, {
       onSuccess: () => {
         toast.success(
           t("apiKeyManagement.delete.successToast", {
@@ -87,7 +87,7 @@ export const ApiKeyGeneralSection = ({ apiKey }: ApiKeyGeneralSectionProps) => {
       return
     }
 
-    await revokeAsync(undefined, {
+    revokeApiKey(undefined, {
       onSuccess: () => {
         toast.success(
           t("apiKeyManagement.revoke.successToast", {

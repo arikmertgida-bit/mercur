@@ -101,7 +101,7 @@ export const OrderSummarySection = ({ order }: OrderSummarySectionProps) => {
     (pc) => pc.status === "not_paid",
   );
 
-  const { mutateAsync: markAsPaid } = useMarkPaymentCollectionAsPaid(
+  const { mutate: markAsPaid } = useMarkPaymentCollectionAsPaid(
     order.id,
     unpaidPaymentCollection?.id ?? "",
   );
@@ -136,7 +136,7 @@ export const OrderSummarySection = ({ order }: OrderSummarySectionProps) => {
       return;
     }
 
-    await markAsPaid(
+    markAsPaid(
       { order_id: order.id },
       {
         onSuccess: () => {

@@ -118,7 +118,7 @@ function ShippingOption({
 
   const isStoreOption = isOptionEnabledInStore(option)
 
-  const { mutateAsync } = useDeleteShippingOption(option.id)
+  const { mutate } = useDeleteShippingOption(option.id)
 
   const handleDelete = async () => {
     const res = await prompt({
@@ -136,7 +136,7 @@ function ShippingOption({
       return
     }
 
-    await mutateAsync(undefined, {
+    mutate(undefined, {
       onSuccess: () => {
         toast.success(
           t("stockLocations.shippingOptions.delete.successToast", {
@@ -327,7 +327,7 @@ function ServiceZone({
   const prompt = usePrompt()
   const [open, setOpen] = useState(true)
 
-  const { mutateAsync: deleteZone } = useDeleteFulfillmentServiceZone(
+  const { mutate: deleteZone } = useDeleteFulfillmentServiceZone(
     fulfillmentSetId,
     zone.id
   )
@@ -346,7 +346,7 @@ function ServiceZone({
       return
     }
 
-    await deleteZone(undefined, {
+    deleteZone(undefined, {
       onError: (e) => {
         toast.error(e.message)
       },
@@ -492,15 +492,15 @@ function FulfillmentSet(props: FulfillmentSetProps) {
 
   const hasServiceZones = !!fulfillmentSet?.service_zones.length
 
-  const { mutateAsync: createFulfillmentSet } =
+  const { mutate: createFulfillmentSet } =
     useCreateStockLocationFulfillmentSet(locationId)
 
-  const { mutateAsync: deleteFulfillmentSet } = useDeleteFulfillmentSet(
+  const { mutate: deleteFulfillmentSet } = useDeleteFulfillmentSet(
     fulfillmentSet?.id ?? ""
   )
 
-  const handleCreate = async () => {
-    await createFulfillmentSet(
+  const handleCreate = () => {
+    createFulfillmentSet(
       {
         name: `${locationName} ${
           type === FulfillmentSetType.Pickup ? "pick up" : type
@@ -532,7 +532,7 @@ function FulfillmentSet(props: FulfillmentSetProps) {
       return
     }
 
-    await deleteFulfillmentSet(undefined, {
+    deleteFulfillmentSet(undefined, {
       onSuccess: () => {
         toast.success(t(`stockLocations.fulfillmentSets.disable.${type}`))
       },
@@ -631,7 +631,7 @@ function FulfillmentSet(props: FulfillmentSetProps) {
 const Actions = ({ location }: { location: HttpTypes.AdminStockLocation }) => {
   const navigate = useNavigate()
   const { t } = useTranslation()
-  const { mutateAsync } = useDeleteStockLocation(location.id)
+  const { mutate } = useDeleteStockLocation(location.id)
   const prompt = usePrompt()
 
   const handleDelete = async () => {
@@ -650,10 +650,10 @@ const Actions = ({ location }: { location: HttpTypes.AdminStockLocation }) => {
       return
     }
 
-    await mutateAsync(undefined, {
+    mutate(undefined, {
       onSuccess: () => {
         toast.success(
-          t("stockLocations.create.successToast", {
+          t("stockLocations.delete.successToast", {
             name: location.name,
           })
         )

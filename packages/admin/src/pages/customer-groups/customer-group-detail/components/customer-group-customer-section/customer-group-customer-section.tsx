@@ -1,6 +1,13 @@
 import { PencilSquare, Trash } from "@medusajs/icons"
 import { HttpTypes } from "@medusajs/types"
-import { Button, Checkbox, Container, Heading, usePrompt } from "@medusajs/ui"
+import {
+  Button,
+  Checkbox,
+  Container,
+  Heading,
+  toast,
+  usePrompt,
+} from "@medusajs/ui"
 import { DisplayExtensionZone, PermissionAction } from "@mercurjs/dashboard-shared"
 import { RowSelectionState, createColumnHelper } from "@tanstack/react-table"
 import { useMemo, useState } from "react"
@@ -60,7 +67,7 @@ export const CustomerGroupCustomerSection = ({
     throw error
   }
 
-  const { mutateAsync } = useRemoveCustomersFromGroup(group.id)
+  const { mutate } = useRemoveCustomersFromGroup(group.id)
 
   const handleRemove = async () => {
     const keys = Object.keys(rowSelection)
@@ -80,9 +87,12 @@ export const CustomerGroupCustomerSection = ({
       return
     }
 
-    await mutateAsync(keys, {
+    mutate(keys, {
       onSuccess: () => {
         setRowSelection({})
+      },
+      onError: (error) => {
+        toast.error(error.message)
       },
     })
   }
@@ -147,7 +157,7 @@ const CustomerActions = ({
   customerGroupId: string
 }) => {
   const { t } = useTranslation()
-  const { mutateAsync } = useRemoveCustomersFromGroup(customerGroupId)
+  const { mutate } = useRemoveCustomersFromGroup(customerGroupId)
 
   const prompt = usePrompt()
 
@@ -167,7 +177,11 @@ const CustomerActions = ({
       return
     }
 
-    await mutateAsync([customer.id])
+    mutate([customer.id], {
+      onError: (error) => {
+        toast.error(error.message)
+      },
+    })
   }
 
   return (

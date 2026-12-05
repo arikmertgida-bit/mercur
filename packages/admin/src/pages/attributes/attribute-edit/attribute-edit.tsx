@@ -53,12 +53,12 @@ const AttributeEditForm = ({ attribute }: AttributeEditFormProps) => {
     });
   }, [nameValue, form]);
 
-  const { mutateAsync, isPending: isMutating } = useUpdateProductAttribute(
+  const { mutate, isPending: isMutating } = useUpdateProductAttribute(
     attribute.id,
   );
 
-  const handleSubmit = form.handleSubmit(async (data) => {
-    await mutateAsync(data, {
+  const handleSubmit = form.handleSubmit((data) => {
+    mutate(data, {
       onSuccess: () => {
         toast.success(
           t("attributes.edit.successToast", {

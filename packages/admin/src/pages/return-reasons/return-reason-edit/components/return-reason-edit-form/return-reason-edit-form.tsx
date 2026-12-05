@@ -35,10 +35,10 @@ export const ReturnReasonEditForm = ({
     resolver: zodResolver(ReturnReasonEditSchema),
   })
 
-  const { mutateAsync, isPending } = useUpdateReturnReason(returnReason.id)
+  const { mutate, isPending } = useUpdateReturnReason(returnReason.id)
 
-  const handleSubmit = form.handleSubmit(async (data) => {
-    await mutateAsync(data, {
+  const handleSubmit = form.handleSubmit((data) => {
+    mutate(data, {
       onSuccess: ({ return_reason }) => {
         toast.success(
           t("returnReasons.edit.successToast", {

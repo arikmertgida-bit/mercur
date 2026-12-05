@@ -102,12 +102,12 @@ export function CreatePromotionForm({
     [extraDefaults, reset, setValue]
   )
 
-  const { mutateAsync: createPromotion, isPending: isLoading } =
+  const { mutate: createPromotion, isPending: isLoading } =
     useCreatePromotion()
   const { mutateAsync: upsertPromotionCost } = useUpsertPromotionCost()
 
   const handleSubmit = form.handleSubmit(
-    async (data) => {
+    (data) => {
       if (data.campaign_choice === "existing" && !data.campaign_id) {
         form.setError("campaign_id", {
           message: t("promotions.errors.requiredField"),
@@ -174,7 +174,7 @@ export function CreatePromotionForm({
           : data.campaign.budget.type
       }
 
-      await createPromotion(
+      createPromotion(
         {
           ...promotionData,
           rules: buildRulesData(rules),

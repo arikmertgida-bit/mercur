@@ -41,10 +41,10 @@ export const EditInventoryItemForm = ({ item }: EditInventoryItemFormProps) => {
     defaultValues: getDefaultValues(item),
   })
 
-  const { mutateAsync, isPending: isLoading } = useUpdateInventoryItem(item.id)
+  const { mutate, isPending: isLoading } = useUpdateInventoryItem(item.id)
 
-  const handleSubmit = form.handleSubmit(async (values) => {
-    mutateAsync({ title: values.title, sku: values.sku }, {
+  const handleSubmit = form.handleSubmit((values) => {
+    mutate({ title: values.title, sku: values.sku }, {
       onSuccess: () => {
         toast.success(t("inventory.toast.updateItem"))
         handleSuccess()

@@ -49,11 +49,15 @@ const EditCollectionIconForm = ({
     resolver: zodResolver(EditCollectionIconSchema),
   })
 
-  const { mutateAsync, isPending } = useUpdateCollection(collection.id)
+  const { mutate, isPending } = useUpdateCollection(collection.id)
 
   const handleSubmit = form.handleSubmit(async (data) => {
-    const images = await uploadCollectionImages({ icon: data.icon ?? null })
-    await mutateAsync(images, {
+    const upload = await uploadCollectionImages({ icon: data.icon ?? null })
+    if (!upload.ok) {
+      toast.error(upload.message ?? t("general.unknownError"))
+      return
+    }
+    mutate(upload.payload, {
       onSuccess: () => {
         toast.success(t("collections.icon.edit.successToast"))
         handleSuccess()
@@ -100,7 +104,11 @@ const EditCollectionIconForm = ({
                 {t("actions.cancel")}
               </Button>
             </RouteDrawer.Close>
-            <Button size="small" type="submit" isLoading={isPending}>
+            <Button
+              size="small"
+              type="submit"
+              isLoading={isPending || form.formState.isSubmitting}
+            >
               {t("actions.save")}
             </Button>
           </div>

@@ -70,9 +70,9 @@ export const EditCategoryForm = ({ category }: EditCategoryFormProps) => {
     })
   }, [nameValue, form])
 
-  const { mutateAsync, isPending } = useUpdateProductCategory(category.id)
-  const handleSubmit = form.handleSubmit(async (data) => {
-    await mutateAsync(
+  const { mutate, isPending } = useUpdateProductCategory(category.id)
+  const handleSubmit = form.handleSubmit((data) => {
+    mutate(
       {
         name: data.name,
         description: data.description,

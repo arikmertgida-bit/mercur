@@ -57,7 +57,7 @@ export const RegionCountrySection = ({ region }: RegionCountrySectionProps) => {
     prefix: PREFIX,
   })
 
-  const { mutateAsync } = useUpdateRegion(region.id)
+  const { mutate } = useUpdateRegion(region.id)
 
   const handleRemoveCountries = async () => {
     const ids = Object.keys(rowSelection).filter((k) => rowSelection[k])
@@ -81,7 +81,7 @@ export const RegionCountrySection = ({ region }: RegionCountrySectionProps) => {
       c.iso_2 && !ids.includes(c.iso_2) ? [c.iso_2] : []
     )
 
-    await mutateAsync(
+    mutate(
       {
         countries: payload,
       },
@@ -152,7 +152,7 @@ const CountryActions = ({
 }) => {
   const { t } = useTranslation()
   const prompt = usePrompt()
-  const { mutateAsync } = useUpdateRegion(region.id)
+  const { mutate } = useUpdateRegion(region.id)
 
   const payload = region.countries
     ?.filter((c) => c.iso_2 !== country.iso_2)
@@ -175,7 +175,7 @@ const CountryActions = ({
       return
     }
 
-    await mutateAsync(
+    mutate(
       {
         countries: payload,
       },

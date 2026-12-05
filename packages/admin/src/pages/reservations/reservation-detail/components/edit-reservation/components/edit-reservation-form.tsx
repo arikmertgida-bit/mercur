@@ -83,7 +83,7 @@ export const EditReservationForm = ({
     defaultValues: getDefaultValues(reservation),
   })
 
-  const { mutateAsync } = useUpdateReservationItem(reservation.id)
+  const { mutate, isPending } = useUpdateReservationItem(reservation.id)
 
   const reservedQuantity = form.watch("quantity")
   const locationId = form.watch("location_id")
@@ -100,7 +100,7 @@ export const EditReservationForm = ({
   const maxQuantity =
     (level?.available_quantity ?? 0) + (reservation.quantity ?? 0)
 
-  const handleSubmit = form.handleSubmit(async (values) => {
+  const handleSubmit = form.handleSubmit((values) => {
     // A location with no available stock wins over the empty-field message,
     // matching the Figma error states.
     if (maxQuantity < 1) {
@@ -131,7 +131,7 @@ export const EditReservationForm = ({
 
     const { additional_data: _additionalData, ...payload } = values
 
-    mutateAsync(
+    mutate(
       { ...payload, quantity: values.quantity },
       {
         onSuccess: () => {
@@ -275,7 +275,7 @@ export const EditReservationForm = ({
                 {t("actions.cancel")}
               </Button>
             </RouteDrawer.Close>
-            <Button type="submit" size="small" isLoading={false}>
+            <Button type="submit" size="small" isLoading={isPending}>
               {t("actions.save")}
             </Button>
           </div>

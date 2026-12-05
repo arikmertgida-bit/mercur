@@ -26,7 +26,7 @@ export const CustomerGeneralSection = ({
   const prompt = usePrompt()
   const navigate = useNavigate()
 
-  const { mutateAsync } = useDeleteCustomer(customer.id)
+  const { mutate } = useDeleteCustomer(customer.id)
 
   const name = [customer.first_name, customer.last_name]
     .filter(Boolean)
@@ -53,7 +53,7 @@ export const CustomerGeneralSection = ({
       return
     }
 
-    await mutateAsync(undefined, {
+    mutate(undefined, {
       onSuccess: () => {
         toast.success(
           t("customers.delete.successToast", {

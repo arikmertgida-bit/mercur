@@ -43,10 +43,10 @@ export const TaxRegionEditForm = ({ taxRegion }: TaxRegionEditFormProps) => {
     resolver: zodResolver(TaxRegionEditSchema),
   })
 
-  const { mutateAsync, isPending } = useUpdateTaxRegion(taxRegion.id)
+  const { mutate, isPending } = useUpdateTaxRegion(taxRegion.id)
 
-  const handleSubmit = form.handleSubmit(async (values) => {
-    await mutateAsync(
+  const handleSubmit = form.handleSubmit((values) => {
+    mutate(
       {
         provider_id: values.provider_id,
       },

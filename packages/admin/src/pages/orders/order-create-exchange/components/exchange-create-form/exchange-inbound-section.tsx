@@ -67,7 +67,7 @@ export const ExchangeInboundSection = ({
   /**
    * MUTATIONS
    */
-  const { mutateAsync: updateReturn } = useUpdateReturn(
+  const { mutate: updateReturn } = useUpdateReturn(
     preview?.order_change?.return_id,
     order.id
   )
@@ -85,15 +85,15 @@ export const ExchangeInboundSection = ({
     order.id
   )
 
-  const { mutateAsync: updateInboundItem } = useUpdateExchangeInboundItem(
+  const { mutate: updateInboundItem } = useUpdateExchangeInboundItem(
     exchange.id,
     order.id
   )
 
-  const { mutateAsync: removeInboundItem } = useRemoveExchangeInboundItem(
-    exchange.id,
-    order.id
-  )
+  const {
+    mutate: removeInboundItem,
+    mutateAsync: removeInboundItemAsync,
+  } = useRemoveExchangeInboundItem(exchange.id, order.id)
 
   /**
    * Only consider items that belong to this exchange.
@@ -236,41 +236,44 @@ export const ExchangeInboundSection = ({
   const showInboundItemsPlaceholder = !inboundItems.length
 
   const onItemsSelected = async () => {
-    if (itemsToAdd.length) {
-      await addInboundItem(
-        {
+    try {
+      if (itemsToAdd.length) {
+        await addInboundItem({
           items: itemsToAdd.map((id) => ({
             id,
             quantity: 1,
           })),
-        },
-        {
-          onError: (error) => {
-            toast.error(error.message)
-          },
-        }
-      )
-    }
-
-    for (const itemToRemove of itemsToRemove) {
-      const actionId = previewInboundItems
-        .find((i) => i.id === itemToRemove)
-        ?.actions?.find((a) => a.action === "RETURN_ITEM")?.id
-
-      if (actionId) {
-        await removeInboundItem(actionId, {
-          onError: (error) => {
-            toast.error(error.message)
-          },
         })
       }
+
+      for (const itemToRemove of itemsToRemove) {
+        const actionId = previewInboundItems
+          .find((i) => i.id === itemToRemove)
+          ?.actions?.find((a) => a.action === "RETURN_ITEM")?.id
+
+        if (actionId) {
+          await removeInboundItemAsync(actionId)
+        }
+      }
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : t("general.unknownError")
+      )
+      return
     }
 
     setIsOpen("inbound-items", false)
   }
 
-  const onLocationChange = async (selectedLocationId?: string | null) => {
-    await updateReturn({ location_id: selectedLocationId })
+  const onLocationChange = (selectedLocationId?: string | null) => {
+    updateReturn(
+      { location_id: selectedLocationId },
+      {
+        onError: (error) => {
+          toast.error(error.message)
+        },
+      }
+    )
   }
 
   const onShippingOptionChange = async (
@@ -280,28 +283,27 @@ export const ExchangeInboundSection = ({
       s.actions?.find((a) => a.action === "SHIPPING_ADD" && !!a.return_id)
     )
 
-    const promises = inboundShippingMethods
-      .filter(Boolean)
-      .map((inboundShippingMethod) => {
-        const action = inboundShippingMethod.actions?.find(
-          (a) => a.action === "SHIPPING_ADD" && !!a.return_id
-        )
+    const actionIds = inboundShippingMethods.flatMap(
+      (inboundShippingMethod) =>
+        inboundShippingMethod.actions
+          ?.filter((a) => a.action === "SHIPPING_ADD" && !!a.return_id)
+          .slice(0, 1)
+          .map((a) => a.id) ?? []
+    )
 
-        if (action) {
-          return deleteInboundShipping(action.id)
-        }
-      })
+    try {
+      const deletions: ReturnType<typeof deleteInboundShipping>[] = []
+      for (const actionId of actionIds) {
+        deletions.push(deleteInboundShipping(actionId))
+      }
+      await Promise.all(deletions)
 
-    await Promise.all(promises)
-
-    if (selectedOptionId) {
-      await addInboundShipping(
-        { shipping_option_id: selectedOptionId },
-        {
-          onError: (error) => {
-            toast.error(error.message)
-          },
-        }
+      if (selectedOptionId) {
+        await addInboundShipping({ shipping_option_id: selectedOptionId })
+      }
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : t("general.unknownError")
       )
     }
   }

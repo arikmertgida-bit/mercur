@@ -74,14 +74,14 @@ export const ProductSellerForm = ({ product }: ProductSellerFormProps) => {
     enabled: shippingProfilesGate.allowed && !!sellerId,
   })
 
-  const { mutateAsync, isPending } = useChangeProductSeller(product.id)
+  const { mutate, isPending } = useChangeProductSeller(product.id)
 
-  const handleSubmit = form.handleSubmit(async (data) => {
+  const handleSubmit = form.handleSubmit((data) => {
     const sellerName =
       sellers.options.find((option) => option.value === data.seller_id)
         ?.label ?? ""
 
-    await mutateAsync(data, {
+    mutate(data, {
       onSuccess: ({ product }) => {
         toast.success(
           t("products.sellerChange.successToast", {

@@ -85,11 +85,11 @@ export const EditShippingOptionForm = ({
     resolver: zodResolver(EditShippingOptionSchema),
   })
 
-  const { mutateAsync, isPending: isLoading } = useUpdateShippingOptions(
+  const { mutate, isPending: isLoading } = useUpdateShippingOptions(
     shippingOption.id
   )
 
-  const handleSubmit = form.handleSubmit(async (values) => {
+  const handleSubmit = form.handleSubmit((values) => {
     const rules: (HttpTypes.AdminUpdateShippingOptionRule | HttpTypes.AdminCreateShippingOptionRule)[] = shippingOption.rules.map((r) => ({
       id: r.id,
       attribute: r.attribute,
@@ -116,7 +116,7 @@ export const EditShippingOptionForm = ({
       rules.push({ value: "false", attribute: "is_return", operator: "eq" })
     }
 
-    await mutateAsync(
+    mutate(
       {
         name: values.name,
         price_type: values.price_type,

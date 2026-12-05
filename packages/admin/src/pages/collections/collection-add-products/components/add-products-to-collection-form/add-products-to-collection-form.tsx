@@ -53,7 +53,7 @@ export const AddProductsToCollectionForm = ({
 
   const { setValue } = form
 
-  const { mutateAsync, isPending: isMutating } = useUpdateCollectionProducts(
+  const { mutate, isPending: isMutating } = useUpdateCollectionProducts(
     collection.id
   )
 
@@ -121,8 +121,8 @@ export const AddProductsToCollectionForm = ({
     },
   })
 
-  const handleSubmit = form.handleSubmit(async (values) => {
-    await mutateAsync(
+  const handleSubmit = form.handleSubmit((values) => {
+    mutate(
       {
         add: values.add,
       },

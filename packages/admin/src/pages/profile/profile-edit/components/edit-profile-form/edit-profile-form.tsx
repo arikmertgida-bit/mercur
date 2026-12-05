@@ -49,20 +49,18 @@ export const EditProfileForm = ({ user }: EditProfileProps) => {
   const { mutateAsync, isPending } = useUpdateMe()
 
   const handleSubmit = form.handleSubmit(async (values) => {
-    await mutateAsync(
-      {
+    try {
+      await mutateAsync({
         first_name: values.first_name,
         last_name: values.last_name,
-      },
-      {
-        onError: (error) => {
-          toast.error(error.message)
-          return
-        },
-      }
-    )
-
-    await changeLanguage(values.language)
+      })
+      await changeLanguage(values.language)
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : t("general.unknownError")
+      )
+      return
+    }
 
     toast.success(t("profile.toast.edit"))
     handleSuccess()

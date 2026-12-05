@@ -32,10 +32,10 @@ export const OrderEditItemsSection = ({
   const { setIsOpen } = useStackedModal();
   const [filterTerm, setFilterTerm] = useState("");
 
-  const { mutateAsync: addItems, isPending } = useAddOrderEditItems(order.id);
+  const { mutate: addItems, isPending } = useAddOrderEditItems(order.id);
 
-  const onItemsSelected = async () => {
-    await addItems(
+  const onItemsSelected = () => {
+    addItems(
       {
         items: addedSelections.map((variant_id) => ({
           variant_id,
@@ -43,13 +43,14 @@ export const OrderEditItemsSection = ({
         })),
       },
       {
+        onSuccess: () => {
+          setIsOpen("inbound-items", false);
+        },
         onError: (e) => {
           toast.error(e.message);
         },
       },
     );
-
-    setIsOpen("inbound-items", false);
   };
 
   const debounceFilter = useDebouncedAction(500);
@@ -117,7 +118,7 @@ export const OrderEditItemsSection = ({
                       variant="primary"
                       size="small"
                       disabled={isPending}
-                      onClick={async () => await onItemsSelected()}
+                      onClick={onItemsSelected}
                       data-testid="order-edit-items-section-add-items-modal-save-button"
                     >
                       {t("actions.save")}

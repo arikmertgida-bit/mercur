@@ -47,10 +47,10 @@ export const CreateLocationForm = () => {
     resolver: zodResolver(CreateLocationSchema),
   })
 
-  const { mutateAsync, isPending } = useCreateStockLocation()
+  const { mutate, isPending } = useCreateStockLocation()
 
-  const handleSubmit = form.handleSubmit(async (values) => {
-    await mutateAsync(
+  const handleSubmit = form.handleSubmit((values) => {
+    mutate(
       {
         name: values.name,
         address: values.address,

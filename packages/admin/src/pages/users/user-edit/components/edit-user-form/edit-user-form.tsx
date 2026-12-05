@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Button, Input } from "@medusajs/ui"
+import { Button, Input, toast } from "@medusajs/ui"
 import { useForm } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 import * as zod from "zod"
@@ -31,12 +31,15 @@ export const EditUserForm = ({ user }: EditUserFormProps) => {
     resolver: zodResolver(EditUserFormSchema),
   })
 
-  const { mutateAsync, isPending } = useUpdateUser(user.id)
+  const { mutate, isPending } = useUpdateUser(user.id)
 
-  const handleSubmit = form.handleSubmit(async (values) => {
-    await mutateAsync(values, {
+  const handleSubmit = form.handleSubmit((values) => {
+    mutate(values, {
       onSuccess: () => {
         handleSuccess()
+      },
+      onError: (error) => {
+        toast.error(error.message)
       },
     })
   })

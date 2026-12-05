@@ -2,7 +2,6 @@ import { useRequiredParam } from "@mercurjs/dashboard-shared"
 // Route: /inventory/:id/metadata/edit
 import { useInventoryItem, useUpdateInventoryItem } from "@hooks/api"
 import { MetadataForm } from "@components/forms/metadata-form"
-import type { ClientError } from "@mercurjs/client"
 import type { JsonRecord } from "@mercurjs/types"
 
 export const Component = () => {
@@ -12,12 +11,8 @@ export const Component = () => {
 
   if (isError) throw error
 
-  const handleUpdate = async (
-    params: { metadata?: JsonRecord | null },
-    callbacks: { onSuccess: () => void; onError: (error: ClientError) => void }
-  ) => {
-    return mutateAsync({ metadata: params.metadata ?? undefined }, callbacks)
-  }
+  const handleUpdate = (params: { metadata?: JsonRecord | null }) =>
+    mutateAsync({ metadata: params.metadata ?? undefined })
 
   return (
     <MetadataForm

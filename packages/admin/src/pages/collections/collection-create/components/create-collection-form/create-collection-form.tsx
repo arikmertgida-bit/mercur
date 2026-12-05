@@ -62,7 +62,7 @@ export const CreateCollectionForm = () => {
   })
   const { setValue } = form
 
-  const { mutateAsync, isPending } = useCreateCollection()
+  const { mutate, isPending } = useCreateCollection()
 
   const titleValue = useWatch({ control: form.control, name: "title" })
 
@@ -76,13 +76,18 @@ export const CreateCollectionForm = () => {
   const handleSubmit = form.handleSubmit(async (data) => {
     const { media, icon, ...rest } = data
 
-    const images = await uploadCollectionImages({
+    const upload = await uploadCollectionImages({
       media: media ?? [],
       icon: icon ?? null,
     })
 
-    await mutateAsync(
-      { ...rest, ...images },
+    if (!upload.ok) {
+      toast.error(upload.message ?? t("general.unknownError"))
+      return
+    }
+
+    mutate(
+      { ...rest, ...upload.payload },
       {
         onSuccess: ({ collection }) => {
           handleSuccess(`/collections/${collection.id}`)
@@ -197,7 +202,7 @@ export const CreateCollectionForm = () => {
             size="small"
             variant="primary"
             type="submit"
-            isLoading={isPending}
+            isLoading={isPending || form.formState.isSubmitting}
             data-testid="collection-create-form-create-button"
           >
             {t("actions.create")}

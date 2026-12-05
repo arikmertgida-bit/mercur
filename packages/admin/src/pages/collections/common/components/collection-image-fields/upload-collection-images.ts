@@ -11,20 +11,37 @@ export type CollectionImagesPayload = {
   icon?: string | null
 }
 
+export type CollectionImagesUpload =
+  | { ok: true; payload: CollectionImagesPayload }
+  | { ok: false; message: string | null }
+
+type CollectionImagesInput = {
+  media?: CollectionMediaItem[]
+  icon?: CollectionIconItem | null
+}
+
 /**
  * Resolve the create/update API payload for a collection's images: uploads any
  * pending File objects (media + icon) and keeps already-uploaded URLs as-is.
  *
  * `media` / `icon` are only included when provided, so callers can update the
- * gallery and the icon independently.
+ * gallery and the icon independently. A failed upload comes back as
+ * `{ ok: false }` so the form shows it instead of rejecting out of submit.
  */
-export const uploadCollectionImages = async ({
+export const uploadCollectionImages = async (
+  input: CollectionImagesInput
+): Promise<CollectionImagesUpload> => {
+  try {
+    return { ok: true, payload: await resolveCollectionImages(input) }
+  } catch (error) {
+    return { ok: false, message: error instanceof Error ? error.message : null }
+  }
+}
+
+const resolveCollectionImages = async ({
   media,
   icon,
-}: {
-  media?: CollectionMediaItem[]
-  icon?: CollectionIconItem | null
-}): Promise<CollectionImagesPayload> => {
+}: CollectionImagesInput): Promise<CollectionImagesPayload> => {
   const payload: CollectionImagesPayload = {}
 
   if (media !== undefined) {

@@ -42,7 +42,7 @@ export const OrganizeCategoryForm = () => {
   const [items, setItems] = useState<CategoryTreeItem[] | null>(null)
   const [changes, setChanges] = useState<RankChange[]>([])
 
-  const { mutateAsync, isPending: isSaving } = useMutation({
+  const { mutate, isPending: isSaving } = useMutation({
     mutationFn: async (pending: RankChange[]) => {
       for (const change of pending) {
         await sdk.admin.productCategories.$id.mutate({
@@ -82,12 +82,12 @@ export const OrganizeCategoryForm = () => {
     ])
   }
 
-  const handleSave = async () => {
+  const handleSave = () => {
     if (!changes.length) {
       return
     }
 
-    await mutateAsync(changes)
+    mutate(changes)
   }
 
   if (isError) {

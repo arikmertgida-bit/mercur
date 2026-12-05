@@ -19,7 +19,6 @@ import {
   Trash,
 } from "@medusajs/icons"
 import type { MetadataType } from "@medusajs/types"
-import { ClientError } from "@mercurjs/client"
 import { JsonValueSchema } from "@mercurjs/dashboard-shared"
 import type { JsonRecord } from "@mercurjs/types"
 import { ComponentPropsWithoutRef, forwardRef } from "react"
@@ -34,10 +33,9 @@ import { useDocumentDirection } from "../../../hooks/use-document-direction"
  * The submitted metadata is JSON; it is accepted both by hooks typed with
  * Medusa's `MetadataType` and by `@mercurjs/types` request bodies.
  */
-type MetaDataSubmitHook<TRes> = (
-  params: { metadata?: JsonRecord | null },
-  callbacks: { onSuccess: () => void; onError: (error: ClientError) => void }
-) => Promise<TRes>
+type MetaDataSubmitHook<TRes> = (params: {
+  metadata?: JsonRecord | null
+}) => Promise<TRes>
 
 type MetadataFormProps<TRes> = {
   metadata?: MetadataType
@@ -103,20 +101,17 @@ const InnerForm = <TRes,>({
   const handleSubmit = form.handleSubmit(async (data) => {
     const parsedData = parseValues(data, metadata)
 
-    await hook(
-      {
-        metadata: parsedData,
-      },
-      {
-        onSuccess: () => {
-          toast.success(t("metadata.edit.successToast"))
-          handleSuccess()
-        },
-        onError: (error) => {
-          toast.error(error.message)
-        },
-      }
-    )
+    try {
+      await hook({ metadata: parsedData })
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : t("general.unknownError")
+      )
+      return
+    }
+
+    toast.success(t("metadata.edit.successToast"))
+    handleSuccess()
   })
 
   const { fields, insert, remove } = useFieldArray({

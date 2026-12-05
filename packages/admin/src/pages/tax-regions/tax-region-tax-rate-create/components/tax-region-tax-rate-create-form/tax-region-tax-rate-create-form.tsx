@@ -50,10 +50,10 @@ export const TaxRegionTaxRateCreateForm = ({
     resolver: zodResolver(TaxRegionTaxRateCreateSchema),
   })
 
-  const { mutateAsync, isPending } = useCreateTaxRate()
+  const { mutate, isPending } = useCreateTaxRate()
 
-  const handleSubmit = form.handleSubmit(async (values) => {
-    await mutateAsync(
+  const handleSubmit = form.handleSubmit((values) => {
+    mutate(
       {
         tax_region_id: taxRegion.id,
         is_default: true,

@@ -58,7 +58,7 @@ export const ApiKeySalesChannelsForm = ({
 
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
 
-  const { mutateAsync, isPending: isMutating } =
+  const { mutate, isPending: isMutating } =
     useBatchAddSalesChannelsToApiKey(apiKey)
 
   const searchParams = hooks.useSalesChannelTableQuery({
@@ -91,8 +91,8 @@ export const ApiKeySalesChannelsForm = ({
     setRowSelection(selection)
   }
 
-  const handleSubmit = form.handleSubmit(async (values) => {
-    await mutateAsync(values.sales_channel_ids, {
+  const handleSubmit = form.handleSubmit((values) => {
+    mutate(values.sales_channel_ids, {
       onSuccess: () => {
         toast.success(
           t("apiKeyManagement.salesChannels.successToast", {

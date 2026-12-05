@@ -11,7 +11,7 @@ export const useDeleteCommissionRuleAction = (rule: {
   const { t } = useTranslation();
   const prompt = usePrompt();
   const navigate = useNavigate();
-  const { mutateAsync } = useDeleteCommissionRule(rule.id);
+  const { mutate } = useDeleteCommissionRule(rule.id);
 
   return async () => {
     const confirmed = await prompt({
@@ -28,7 +28,7 @@ export const useDeleteCommissionRuleAction = (rule: {
       return;
     }
 
-    await mutateAsync(undefined, {
+    mutate(undefined, {
       onSuccess: () => {
         toast.success(
           t("commissions.delete.successToast")

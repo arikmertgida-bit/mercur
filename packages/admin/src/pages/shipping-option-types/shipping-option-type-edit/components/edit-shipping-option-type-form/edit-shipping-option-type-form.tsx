@@ -34,12 +34,12 @@ export const EditShippingOptionTypeForm = ({
     resolver: zodResolver(EditShippingOptionTypeSchema),
   })
 
-  const { mutateAsync, isPending } = useUpdateShippingOptionType(
+  const { mutate, isPending } = useUpdateShippingOptionType(
     shippingOptionType.id
   )
 
-  const handleSubmit = form.handleSubmit(async (data) => {
-    await mutateAsync(
+  const handleSubmit = form.handleSubmit((data) => {
+    mutate(
       {
         label: data.label,
         code: data.code,

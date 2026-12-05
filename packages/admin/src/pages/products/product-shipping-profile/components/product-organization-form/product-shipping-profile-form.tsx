@@ -60,10 +60,10 @@ export const ProductShippingProfileForm = ({
     resolver: zodResolver(ProductShippingProfileSchema),
   })
 
-  const { mutateAsync, isPending } = useUpdateProduct(product.id)
+  const { mutate, isPending } = useUpdateProduct(product.id)
 
-  const handleSubmit = form.handleSubmit(async (data) => {
-    await mutateAsync(
+  const handleSubmit = form.handleSubmit((data) => {
+    mutate(
       {
         shipping_profile_id: data.shipping_profile_id,
       },

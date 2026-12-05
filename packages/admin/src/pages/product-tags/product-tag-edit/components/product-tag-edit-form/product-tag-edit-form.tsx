@@ -29,10 +29,10 @@ export const ProductTagEditForm = ({ productTag }: ProductTagEditFormProps) => {
     resolver: zodResolver(ProductTagEditSchema),
   })
 
-  const { mutateAsync, isPending } = useUpdateProductTag(productTag.id)
+  const { mutate, isPending } = useUpdateProductTag(productTag.id)
 
-  const handleSubmit = form.handleSubmit(async (data) => {
-    await mutateAsync(data, {
+  const handleSubmit = form.handleSubmit((data) => {
+    mutate(data, {
       onSuccess: ({ product_tag }) => {
         toast.success(
           t("productTags.edit.successToast", {

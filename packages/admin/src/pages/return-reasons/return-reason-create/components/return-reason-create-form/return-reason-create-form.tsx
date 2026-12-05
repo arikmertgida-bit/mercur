@@ -30,10 +30,10 @@ export const ReturnReasonCreateForm = () => {
     resolver: zodResolver(ReturnReasonCreateSchema),
   })
 
-  const { mutateAsync, isPending } = useCreateReturnReason()
+  const { mutate, isPending } = useCreateReturnReason()
 
-  const handleSubmit = form.handleSubmit(async (data) => {
-    await mutateAsync(data, {
+  const handleSubmit = form.handleSubmit((data) => {
+    mutate(data, {
       onSuccess: ({ return_reason }) => {
         toast.success(
           t("returnReasons.create.successToast", {

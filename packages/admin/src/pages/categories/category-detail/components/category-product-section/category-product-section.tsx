@@ -68,7 +68,7 @@ export const CategoryProductSection = ({
     },
   });
 
-  const { mutateAsync } = useUpdateProductCategoryProducts(category.id);
+  const { mutate } = useUpdateProductCategoryProducts(category.id);
 
   const handleRemove = async () => {
     const selected = Object.keys(selection);
@@ -86,7 +86,7 @@ export const CategoryProductSection = ({
       return;
     }
 
-    await mutateAsync(
+    mutate(
       {
         remove: selected,
       },

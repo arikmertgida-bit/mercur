@@ -20,6 +20,7 @@ import {
   IconButton,
   Text,
   clx,
+  toast,
 } from "@medusajs/ui";
 
 import { Fragment, useMemo } from "react";
@@ -286,16 +287,19 @@ const Logout = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
-  const { mutateAsync: logoutMutation } = useLogout();
+  const { mutate: logoutMutation } = useLogout();
 
-  const handleLogout = async () => {
-    await logoutMutation(undefined, {
+  const handleLogout = () => {
+    logoutMutation(undefined, {
       onSuccess: () => {
         /**
          * When the user logs out, we want to clear the query cache
          */
         queryClient.clear();
         navigate("/login");
+      },
+      onError: (error) => {
+        toast.error(error.message);
       },
     });
   };

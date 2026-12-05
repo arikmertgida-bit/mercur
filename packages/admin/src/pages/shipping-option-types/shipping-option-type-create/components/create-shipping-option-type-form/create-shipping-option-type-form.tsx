@@ -35,11 +35,11 @@ export const CreateShippingOptionTypeForm = () => {
       .replace(/^_|_$/g, "")
   }
 
-  const { mutateAsync, isPending } = useCreateShippingOptionType()
+  const { mutate, isPending } = useCreateShippingOptionType()
 
   const handleSubmit = form.handleSubmit(
-    async (values: z.infer<typeof CreateShippingOptionTypeSchema>) => {
-      await mutateAsync(values, {
+    (values: z.infer<typeof CreateShippingOptionTypeSchema>) => {
+      mutate(values, {
         onSuccess: ({ shipping_option_type }) => {
           toast.success(
             t("shippingOptionTypes.create.successToast", {

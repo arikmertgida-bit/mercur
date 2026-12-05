@@ -212,9 +212,9 @@ export const AddCampaignPromotionForm = ({
 
   const { setValue } = form
 
-  const { mutateAsync, isPending } = useUpdatePromotion(promotion.id)
-  const handleSubmit = form.handleSubmit(async (data) => {
-    await mutateAsync(
+  const { mutate, isPending } = useUpdatePromotion(promotion.id)
+  const handleSubmit = form.handleSubmit((data) => {
+    mutate(
       { campaign_id: data.campaign_id },
       {
         onSuccess: () => {

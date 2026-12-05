@@ -50,7 +50,7 @@ export const AddProductsToSalesChannelForm = ({
 
   const { setValue } = form
 
-  const { mutateAsync, isPending } = useSalesChannelAddProducts(salesChannel.id)
+  const { mutate, isPending } = useSalesChannelAddProducts(salesChannel.id)
 
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
 
@@ -107,8 +107,8 @@ export const AddProductsToSalesChannelForm = ({
     },
   })
 
-  const handleSubmit = form.handleSubmit(async (values) => {
-    await mutateAsync(values.product_ids, {
+  const handleSubmit = form.handleSubmit((values) => {
+    mutate(values.product_ids, {
       onSuccess: () => {
         toast.success(t("salesChannels.toast.update"))
         handleSuccess()

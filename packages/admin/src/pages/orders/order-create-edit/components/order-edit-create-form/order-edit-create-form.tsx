@@ -25,7 +25,7 @@ export const OrderEditCreateForm = ({ order, preview }: ReturnCreateFormProps) =
    * MUTATIONS
    */
 
-  const { mutateAsync: cancelOrderEditRequest, isPending: isCanceling } = useCancelOrderEdit(
+  const { mutate: cancelOrderEditRequest, isPending: isCanceling } = useCancelOrderEdit(
     order.id
   );
 

@@ -89,7 +89,7 @@ const useColumns = (id: string) => {
 
   const base = hooks.useSalesChannelTableColumns()
 
-  const { mutateAsync } = useBatchRemoveSalesChannelsFromApiKey(id)
+  const { mutate } = useBatchRemoveSalesChannelsFromApiKey(id)
 
   const handleDelete = useCallback(
     async (salesChannel: HttpTypes.AdminSalesChannel) => {
@@ -106,7 +106,7 @@ const useColumns = (id: string) => {
         return
       }
 
-      await mutateAsync([salesChannel.id], {
+      mutate([salesChannel.id], {
         onSuccess: () => {
           toast.success(
             t("apiKeyManagement.removeSalesChannel.successToast", {
@@ -119,7 +119,7 @@ const useColumns = (id: string) => {
         },
       })
     },
-    [mutateAsync, prompt, t]
+    [mutate, prompt, t]
   )
 
   return useMemo(
@@ -160,7 +160,7 @@ const useCommands = (
   const { t } = useTranslation()
   const prompt = usePrompt()
 
-  const { mutateAsync } = useBatchRemoveSalesChannelsFromApiKey(id)
+  const { mutate } = useBatchRemoveSalesChannelsFromApiKey(id)
 
   const handleRemove = useCallback(
     async (rowSelection: DataTableRowSelectionState) => {
@@ -179,7 +179,7 @@ const useCommands = (
         return
       }
 
-      await mutateAsync(keys, {
+      mutate(keys, {
         onSuccess: () => {
           toast.success(
             t("apiKeyManagement.removeSalesChannel.successToastBatch", {
@@ -193,7 +193,7 @@ const useCommands = (
         },
       })
     },
-    [mutateAsync, prompt, t, setRowSelection]
+    [mutate, prompt, t, setRowSelection]
   )
 
   return useMemo(

@@ -148,9 +148,9 @@ export const ReservationCreateForm = (props: { inventoryItemId?: string | null }
     }
   )
 
-  const { mutateAsync, isPending } = useCreateReservationItem()
+  const { mutate, isPending } = useCreateReservationItem()
 
-  const handleSubmit = form.handleSubmit(async (data) => {
+  const handleSubmit = form.handleSubmit((data) => {
     const min = 1
     const max = selectedLocationLevel?.available_quantity
       ? selectedLocationLevel.available_quantity
@@ -176,7 +176,7 @@ export const ReservationCreateForm = (props: { inventoryItemId?: string | null }
       return
     }
 
-    await mutateAsync(data, {
+    mutate(data, {
       onSuccess: ({ reservation }) => {
         toast.success(t("inventory.reservation.successToast"))
         handleSuccess(

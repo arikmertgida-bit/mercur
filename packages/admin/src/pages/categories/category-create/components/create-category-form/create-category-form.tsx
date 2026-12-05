@@ -47,7 +47,7 @@ export const CreateCategoryForm = ({
     resolver: zodResolver(schema ?? CreateCategorySchema),
   })
 
-  const { mutateAsync, isPending } = useCreateProductCategory()
+  const { mutate, isPending } = useCreateProductCategory()
 
   const handleSubmit = form.handleSubmit(async (data) => {
     const {
@@ -63,12 +63,17 @@ export const CreateCategoryForm = ({
       handle,
     } = data
 
-    const images = await uploadCategoryImages({
+    const upload = await uploadCategoryImages({
       media: media ?? [],
       icon: icon ?? null,
     })
 
-    await mutateAsync(
+    if (!upload.ok) {
+      toast.error(upload.message ?? t("general.unknownError"))
+      return
+    }
+
+    mutate(
       {
         name: name,
         description: transformNullableFormValue(description, false),
@@ -78,7 +83,7 @@ export const CreateCategoryForm = ({
         is_active: status === "active",
         is_internal: visibility === "internal",
         metadata: is_adult ? { is_adult: true } : undefined,
-        ...images,
+        ...upload.payload,
       },
       {
         onSuccess: ({ product_category }) => {
@@ -109,7 +114,7 @@ export const CreateCategoryForm = ({
       zone="create"
       form={form}
       onSubmit={handleSubmit}
-      isLoading={isPending}
+      isLoading={isPending || form.formState.isSubmitting}
     >
       {hasCustomChildren ? children : defaultTabs}
     </TabbedForm>

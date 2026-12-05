@@ -63,7 +63,7 @@ export const CampaignPromotionSection = ({
     throw error
   }
 
-  const { mutateAsync } = useAddOrRemoveCampaignPromotions(campaign.id)
+  const { mutate } = useAddOrRemoveCampaignPromotions(campaign.id)
 
   const handleRemove = async () => {
     const keys = Object.keys(rowSelection)
@@ -81,7 +81,7 @@ export const CampaignPromotionSection = ({
       return
     }
 
-    await mutateAsync(
+    mutate(
       { remove: keys },
       {
         onSuccess: () => {
@@ -153,7 +153,7 @@ const PromotionActions = ({
   campaignId: string
 }) => {
   const { t } = useTranslation()
-  const { mutateAsync } = useAddOrRemoveCampaignPromotions(campaignId)
+  const { mutate } = useAddOrRemoveCampaignPromotions(campaignId)
 
   const prompt = usePrompt()
 
@@ -173,7 +173,7 @@ const PromotionActions = ({
       return
     }
 
-    await mutateAsync(
+    mutate(
       {
         remove: [promotion.id],
       },

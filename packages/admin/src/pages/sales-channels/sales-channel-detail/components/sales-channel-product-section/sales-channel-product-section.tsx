@@ -74,7 +74,7 @@ export const SalesChannelProductSection = ({
     },
   })
 
-  const { mutateAsync } = useSalesChannelRemoveProducts(salesChannel.id)
+  const { mutate } = useSalesChannelRemoveProducts(salesChannel.id)
 
   const prompt = usePrompt()
   const { t } = useTranslation()
@@ -96,7 +96,7 @@ export const SalesChannelProductSection = ({
       return
     }
 
-    await mutateAsync(ids, {
+    mutate(ids, {
       onSuccess: () => {
         toast.success(t("salesChannels.toast.update"))
         setRowSelection({})
@@ -223,10 +223,10 @@ const ProductListCellActions = ({
 }) => {
   const { t } = useTranslation()
 
-  const { mutateAsync } = useSalesChannelRemoveProducts(salesChannelId)
+  const { mutate } = useSalesChannelRemoveProducts(salesChannelId)
 
-  const onRemove = async () => {
-    await mutateAsync([productId], {
+  const onRemove = () => {
+    mutate([productId], {
       onSuccess: () => {
         toast.success(t("salesChannels.toast.update"))
       },

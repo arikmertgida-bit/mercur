@@ -130,10 +130,10 @@ export const EditCollectionMediaForm = ({
   const handleDragStart = (event: DragStartEvent) => setActiveId(event.active.id)
   const handleDragCancel = () => setActiveId(null)
 
-  const { mutateAsync, isPending } = useUpdateCollection(collection.id)
+  const { mutate, isPending } = useUpdateCollection(collection.id)
 
   const handleSubmit = form.handleSubmit(async ({ media }) => {
-    const images = await uploadCollectionImages({
+    const upload = await uploadCollectionImages({
       media: media.map((m) => ({
         url: m.url,
         file: m.file,
@@ -142,7 +142,12 @@ export const EditCollectionMediaForm = ({
       })),
     })
 
-    await mutateAsync(images, {
+    if (!upload.ok) {
+      toast.error(upload.message ?? t("general.unknownError"))
+      return
+    }
+
+    mutate(upload.payload, {
       onSuccess: () => {
         toast.success(t("collections.media.edit.successToast"))
         handleSuccess()
@@ -300,7 +305,11 @@ export const EditCollectionMediaForm = ({
                 {t("actions.cancel")}
               </Button>
             </RouteFocusModal.Close>
-            <Button size="small" type="submit" isLoading={isPending}>
+            <Button
+              size="small"
+              type="submit"
+              isLoading={isPending || form.formState.isSubmitting}
+            >
               {t("actions.save")}
             </Button>
           </div>

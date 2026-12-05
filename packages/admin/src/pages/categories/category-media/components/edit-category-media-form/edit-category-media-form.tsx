@@ -129,10 +129,10 @@ export const EditCategoryMediaForm = ({
   const handleDragStart = (event: DragStartEvent) => setActiveId(event.active.id)
   const handleDragCancel = () => setActiveId(null)
 
-  const { mutateAsync, isPending } = useUpdateProductCategory(category.id)
+  const { mutate, isPending } = useUpdateProductCategory(category.id)
 
   const handleSubmit = form.handleSubmit(async ({ media }) => {
-    const images = await uploadCategoryImages({
+    const upload = await uploadCategoryImages({
       media: media.map((m) => ({
         url: m.url,
         file: m.file,
@@ -141,7 +141,12 @@ export const EditCategoryMediaForm = ({
       })),
     })
 
-    await mutateAsync(images, {
+    if (!upload.ok) {
+      toast.error(upload.message ?? t("general.unknownError"))
+      return
+    }
+
+    mutate(upload.payload, {
       onSuccess: () => {
         toast.success(t("categories.media.edit.successToast"))
         handleSuccess()
@@ -299,7 +304,11 @@ export const EditCategoryMediaForm = ({
                 {t("actions.cancel")}
               </Button>
             </RouteFocusModal.Close>
-            <Button size="small" type="submit" isLoading={isPending}>
+            <Button
+              size="small"
+              type="submit"
+              isLoading={isPending || form.formState.isSubmitting}
+            >
               {t("actions.save")}
             </Button>
           </div>

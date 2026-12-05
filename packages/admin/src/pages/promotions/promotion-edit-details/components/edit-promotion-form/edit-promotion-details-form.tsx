@@ -121,10 +121,10 @@ export const EditPromotionDetailsForm = ({
   const isOrderTargetType =
     promotion.application_method?.target_type === "order"
 
-  const { mutateAsync, isPending } = useUpdatePromotion(promotion.id)
+  const { mutate, isPending } = useUpdatePromotion(promotion.id)
   const { mutateAsync: upsertPromotionCost } = useUpsertPromotionCost()
 
-  const handleSubmit = form.handleSubmit(async (data) => {
+  const handleSubmit = form.handleSubmit((data) => {
     const value =
       typeof data.value === "number" ? data.value : parseFloat(data.value)
 
@@ -158,7 +158,7 @@ return
       return
     }
 
-    await mutateAsync(
+    mutate(
       {
         is_automatic: data.is_automatic === "true",
         code: data.code,

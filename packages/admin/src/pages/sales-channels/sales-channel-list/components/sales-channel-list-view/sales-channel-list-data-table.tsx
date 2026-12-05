@@ -82,7 +82,7 @@ const useColumns = () => {
   const navigate = useNavigate()
   const base = hooks.useSalesChannelTableColumns()
 
-  const { mutateAsync } = useDeleteSalesChannelLazy()
+  const { mutate } = useDeleteSalesChannelLazy()
 
   const handleDelete = useCallback(
     async (salesChannel: HttpTypes.AdminSalesChannel) => {
@@ -101,7 +101,7 @@ const useColumns = () => {
         return
       }
 
-      await mutateAsync(salesChannel.id, {
+      mutate(salesChannel.id, {
         onSuccess: () => {
           toast.success(t("salesChannels.toast.delete"))
         },
@@ -110,7 +110,7 @@ const useColumns = () => {
         },
       })
     },
-    [t, prompt, mutateAsync]
+    [t, prompt, mutate]
   )
 
   return useMemo(

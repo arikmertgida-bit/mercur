@@ -109,9 +109,9 @@ export const TaxRegionCreateTaxOverrideForm = ({
     resolver: zodResolver(TaxRegionCreateTaxOverrideSchema),
   })
 
-  const { mutateAsync, isPending } = useCreateTaxRate()
+  const { mutate, isPending } = useCreateTaxRate()
 
-  const handleSubmit = form.handleSubmit(async (values) => {
+  const handleSubmit = form.handleSubmit((values) => {
     const {
       product,
       product_type,
@@ -155,7 +155,7 @@ export const TaxRegionCreateTaxOverrideForm = ({
       // productTagRules,
     ].flatMap((r) => r ?? [])
 
-    mutateAsync(
+    mutate(
       {
         name: values.name,
         tax_region_id: taxRegion.id,

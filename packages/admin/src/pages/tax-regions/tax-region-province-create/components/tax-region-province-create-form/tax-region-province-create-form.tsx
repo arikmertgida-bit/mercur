@@ -56,9 +56,9 @@ export const TaxRegionProvinceCreateForm = ({
     resolver: zodResolver(CreateTaxRegionProvinceSchema),
   })
 
-  const { mutateAsync, isPending } = useCreateTaxRegion()
+  const { mutate, isPending } = useCreateTaxRegion()
 
-  const handleSubmit = form.handleSubmit(async (values) => {
+  const handleSubmit = form.handleSubmit((values) => {
     const defaultRate =
       values.name && values.rate?.float
         ? {
@@ -69,7 +69,7 @@ export const TaxRegionProvinceCreateForm = ({
           }
         : undefined
 
-    await mutateAsync(
+    mutate(
       {
         country_code: countryCode,
         province_code: values.province_code,

@@ -40,10 +40,10 @@ export const RefundReasonCreateForm = () => {
       .replace(/^_|_$/g, "");
   };
 
-  const { mutateAsync, isPending } = useCreateRefundReason();
+  const { mutate, isPending } = useCreateRefundReason();
 
-  const handleSubmit = form.handleSubmit(async (data) => {
-    await mutateAsync(data, {
+  const handleSubmit = form.handleSubmit((data) => {
+    mutate(data, {
       onSuccess: ({ refund_reason }) => {
         toast.success(
           t("refundReasons.create.successToast", {

@@ -57,7 +57,7 @@ export const CollectionProductSection = ({
 
   const prompt = usePrompt()
 
-  const { mutateAsync } = useUpdateCollectionProducts(collection.id)
+  const { mutate } = useUpdateCollectionProducts(collection.id)
 
   const handleRemove = async (selection: Record<string, boolean>) => {
     const ids = Object.keys(selection)
@@ -75,7 +75,7 @@ export const CollectionProductSection = ({
       return
     }
 
-    await mutateAsync(
+    mutate(
       {
         remove: ids,
       },
@@ -162,7 +162,7 @@ const ProductActions = ({
 }) => {
   const { t } = useTranslation()
   const prompt = usePrompt()
-  const { mutateAsync } = useUpdateCollectionProducts(collectionId)
+  const { mutate } = useUpdateCollectionProducts(collectionId)
 
   const handleRemove = async () => {
     const res = await prompt({
@@ -178,7 +178,7 @@ const ProductActions = ({
       return
     }
 
-    await mutateAsync(
+    mutate(
       {
         remove: [product.id],
       },

@@ -17,7 +17,7 @@ export const ActiveOrderClaimSection = ({
   const { t } = useTranslation()
   const claimId = orderPreview?.order_change?.claim_id
 
-  const { mutateAsync: cancelClaim } = useCancelClaimRequest(
+  const { mutate: cancelClaim } = useCancelClaimRequest(
     claimId,
     orderPreview.id
   )
@@ -28,8 +28,8 @@ export const ActiveOrderClaimSection = ({
     navigate(`/orders/${orderPreview.id}/claims`)
   }
 
-  const onCancelClaim = async () => {
-    await cancelClaim(undefined, {
+  const onCancelClaim = () => {
+    cancelClaim(undefined, {
       onSuccess: () => {
         toast.success(t("orders.claims.toast.canceledSuccessfully"))
       },

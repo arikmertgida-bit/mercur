@@ -99,15 +99,15 @@ export const AddCountriesForm = ({ region }: AddCountriesFormProps) => {
     prefix: PREFIX,
   })
 
-  const { mutateAsync, isPending: isLoading } = useUpdateRegion(region.id)
+  const { mutate, isPending: isLoading } = useUpdateRegion(region.id)
 
-  const handleSubmit = form.handleSubmit(async (values) => {
+  const handleSubmit = form.handleSubmit((values) => {
     const payload = [
       ...(region.countries?.flatMap((c) => (c.iso_2 ? [c.iso_2] : [])) ?? []),
       ...values.countries,
     ]
 
-    await mutateAsync(
+    mutate(
       {
         countries: payload,
       },

@@ -52,10 +52,10 @@ export const EditInventoryItemAttributesForm = ({
     resolver: zodResolver(EditInventoryItemAttributesSchema),
   })
 
-  const { mutateAsync, isPending: isLoading } = useUpdateInventoryItem(item.id)
+  const { mutate, isPending: isLoading } = useUpdateInventoryItem(item.id)
 
-  const handleSubmit = form.handleSubmit(async (values) => {
-    await mutateAsync(values, {
+  const handleSubmit = form.handleSubmit((values) => {
+    mutate(values, {
       onSuccess: () => {
         toast.success(t("inventory.toast.updateItem"))
         handleSuccess()

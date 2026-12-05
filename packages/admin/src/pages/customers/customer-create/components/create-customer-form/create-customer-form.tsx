@@ -24,7 +24,7 @@ export const CreateCustomerForm = () => {
   const { t } = useTranslation()
   const { handleSuccess } = useRouteModal()
 
-  const { mutateAsync, isPending } = useCreateCustomer()
+  const { mutate, isPending } = useCreateCustomer()
 
   const form = useForm<zod.infer<typeof CreateCustomerSchema>>({
     defaultValues: {
@@ -37,8 +37,8 @@ export const CreateCustomerForm = () => {
     resolver: zodResolver(CreateCustomerSchema),
   })
 
-  const handleSubmit = form.handleSubmit(async (data) => {
-    await mutateAsync(
+  const handleSubmit = form.handleSubmit((data) => {
+    mutate(
       {
         email: data.email,
         first_name: data.first_name || undefined,

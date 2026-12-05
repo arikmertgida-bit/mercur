@@ -80,9 +80,9 @@ const EditGlobalCommissionForm = ({ rate }: { rate: CommissionRate }) => {
     resolver,
   });
 
-  const { mutateAsync, isPending } = useUpdateCommissionRule(rate.id);
+  const { mutate, isPending } = useUpdateCommissionRule(rate.id);
 
-  const handleSubmit = form.handleSubmit(async (values) => {
+  const handleSubmit = form.handleSubmit((values) => {
     const isFixed = values.type === "fixed";
     const payload = {
       code: values.code,
@@ -95,7 +95,7 @@ const EditGlobalCommissionForm = ({ rate }: { rate: CommissionRate }) => {
       include_shipping: values.include_shipping,
     };
 
-    await mutateAsync(payload, {
+    mutate(payload, {
       onSuccess: () => {
         toast.success(
           t("commissions.global.edit.successToast")

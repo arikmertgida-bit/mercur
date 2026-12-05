@@ -101,16 +101,16 @@ export const AttributeCreateForm = ({ children }: AttributeCreateFormProps) => {
     resolver: zodResolver(schema),
   });
 
-  const { mutateAsync, isPending } = useCreateProductAttribute();
+  const { mutate, isPending } = useCreateProductAttribute();
 
-  const handleSubmit = form.handleSubmit(async (values) => {
+  const handleSubmit = form.handleSubmit((values) => {
     const cleanedValues = (values.values ?? [])
       .filter((value) => value.name.trim().length > 0)
       .map((value, index) => ({ ...value, rank: index }));
 
     const { is_global, ...rest } = values;
 
-    await mutateAsync(
+    mutate(
       {
         ...rest,
         handle: values.handle ? values.handle : undefined,

@@ -44,12 +44,12 @@ export const CreateProductVariantForm = ({
     resolver: zodResolver(schema ?? CreateProductVariantSchema),
   });
 
-  const { mutateAsync, isPending } = useCreateProductVariant(product.id);
+  const { mutate, isPending } = useCreateProductVariant(product.id);
 
   const variantAttributes =
     product.attributes?.filter((a) => a.is_variant_axis) ?? [];
 
-  const handleSubmit = form.handleSubmit(async (data) => {
+  const handleSubmit = form.handleSubmit((data) => {
     const { title, options } = data;
 
     // Form keys variant fields by `handle ?? id`; backend keys options
@@ -64,7 +64,7 @@ export const CreateProductVariantForm = ({
       {},
     );
 
-    await mutateAsync(
+    mutate(
       {
         title,
         options: Object.keys(cleanedOptions).length

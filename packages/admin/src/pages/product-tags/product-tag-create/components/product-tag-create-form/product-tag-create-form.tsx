@@ -26,10 +26,10 @@ export const ProductTagCreateForm = () => {
     resolver: zodResolver(ProductTagCreateSchema),
   })
 
-  const { mutateAsync, isPending } = useCreateProductTag()
+  const { mutate, isPending } = useCreateProductTag()
 
-  const handleSubmit = form.handleSubmit(async (data) => {
-    await mutateAsync(data, {
+  const handleSubmit = form.handleSubmit((data) => {
+    mutate(data, {
       onSuccess: ({ product_tag }) => {
         toast.success(
           t("productTags.create.successToast", {

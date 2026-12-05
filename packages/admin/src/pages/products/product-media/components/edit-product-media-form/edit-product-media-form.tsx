@@ -108,7 +108,7 @@ export const EditProductMediaForm = ({ product }: ProductMediaViewProps) => {
     setActiveId(null);
   };
 
-  const { mutateAsync, isPending } = useUpdateProduct(product.id);
+  const { mutate, isPending } = useUpdateProduct(product.id);
 
   const handleSubmit = form.handleSubmit(async ({ media }) => {
     const filesToUpload = media.flatMap((m, i) =>
@@ -118,15 +118,18 @@ export const EditProductMediaForm = ({ product }: ProductMediaViewProps) => {
     let uploaded: HttpTypes.AdminFile[] = [];
 
     if (filesToUpload.length) {
-      const { files: uploads } = await sdk.admin.uploads
+      const uploads = await sdk.admin.uploads
         .mutate({ files: filesToUpload.map((m) => m.file) })
-        .catch(() => {
-          form.setError("media", {
-            type: "invalid_file",
-            message: t("products.media.failedToUpload"),
-          });
-          return { files: [] };
+        .then(({ files }) => files)
+        .catch(() => null);
+
+      if (!uploads) {
+        form.setError("media", {
+          type: "invalid_file",
+          message: t("products.media.failedToUpload"),
         });
+        return;
+      }
       uploaded = uploads;
     }
 
@@ -139,7 +142,7 @@ export const EditProductMediaForm = ({ product }: ProductMediaViewProps) => {
     });
     const thumbnail = withUpdatedUrls.find((m) => m.isThumbnail)?.url;
 
-    await mutateAsync(
+    mutate(
       {
         images: withUpdatedUrls.map((file) =>
           file.file ? { url: file.url } : { url: file.url, id: file.id },
@@ -363,7 +366,7 @@ export const EditProductMediaForm = ({ product }: ProductMediaViewProps) => {
             <Button
               size="small"
               type="submit"
-              isLoading={isPending}
+              isLoading={isPending || form.formState.isSubmitting}
               data-testid="product-edit-media-form-save-button"
             >
               {t("actions.save")}

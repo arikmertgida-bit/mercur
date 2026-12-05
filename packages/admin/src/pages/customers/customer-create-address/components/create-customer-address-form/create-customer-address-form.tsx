@@ -53,10 +53,10 @@ export const CreateCustomerAddressForm = () => {
     resolver: zodResolver(CreateCustomerAddressSchema),
   })
 
-  const { mutateAsync, isPending } = useCreateCustomerAddress(id)
+  const { mutate, isPending } = useCreateCustomerAddress(id)
 
-  const handleSubmit = form.handleSubmit(async (values) => {
-    await mutateAsync(
+  const handleSubmit = form.handleSubmit((values) => {
+    mutate(
       {
         address_name: values.address_name,
         address_1: values.address_1,

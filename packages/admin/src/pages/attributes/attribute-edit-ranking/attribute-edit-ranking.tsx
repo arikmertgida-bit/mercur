@@ -130,7 +130,7 @@ const EditRankingInner = () => {
     })
   }
 
-  const { mutateAsync: upsertValues, isPending: isSaving } =
+  const { mutate: upsertValues, isPending: isSaving } =
     useUpsertProductAttributeValues(id, {
       onSuccess: () => {
         toast.success(t("attributes.editRanking.successToast"))
@@ -141,13 +141,13 @@ const EditRankingInner = () => {
       },
     })
 
-  const handleSave = async () => {
+  const handleSave = () => {
     const values = items.map((item, index) => ({
       id: item.id,
       rank: index + 1,
     }))
 
-    await upsertValues({ values })
+    upsertValues({ values })
   }
 
   if (isLoading || !attribute) {

@@ -39,11 +39,15 @@ const EditCategoryIconForm = ({ category }: EditCategoryIconFormProps) => {
     resolver: zodResolver(EditCategoryIconSchema),
   })
 
-  const { mutateAsync, isPending } = useUpdateProductCategory(category.id)
+  const { mutate, isPending } = useUpdateProductCategory(category.id)
 
   const handleSubmit = form.handleSubmit(async (data) => {
-    const images = await uploadCategoryImages({ icon: data.icon ?? null })
-    await mutateAsync(images, {
+    const upload = await uploadCategoryImages({ icon: data.icon ?? null })
+    if (!upload.ok) {
+      toast.error(upload.message ?? t("general.unknownError"))
+      return
+    }
+    mutate(upload.payload, {
       onSuccess: () => {
         toast.success(t("categories.icon.edit.successToast"))
         handleSuccess()
@@ -88,7 +92,11 @@ const EditCategoryIconForm = ({ category }: EditCategoryIconFormProps) => {
                 {t("actions.cancel")}
               </Button>
             </RouteDrawer.Close>
-            <Button size="small" type="submit" isLoading={isPending}>
+            <Button
+              size="small"
+              type="submit"
+              isLoading={isPending || form.formState.isSubmitting}
+            >
               {t("actions.save")}
             </Button>
           </div>

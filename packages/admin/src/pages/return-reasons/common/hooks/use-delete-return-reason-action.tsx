@@ -10,7 +10,7 @@ export const useDeleteReturnReasonAction = ({
   const { t } = useTranslation()
   const prompt = usePrompt()
 
-  const { mutateAsync } = useDeleteReturnReason(id)
+  const { mutate } = useDeleteReturnReason(id)
 
   const handleDelete = async () => {
     const result = await prompt({
@@ -26,7 +26,7 @@ export const useDeleteReturnReasonAction = ({
       return
     }
 
-    await mutateAsync(undefined, {
+    mutate(undefined, {
       onSuccess: () => {
         toast.success(t("returnReasons.delete.successToast", { label }))
       },

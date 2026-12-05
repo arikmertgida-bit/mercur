@@ -26,7 +26,7 @@ export const CustomerGroupGeneralSection = ({
   const prompt = usePrompt()
   const navigate = useNavigate()
 
-  const { mutateAsync } = useDeleteCustomerGroup(group.id)
+  const { mutate } = useDeleteCustomerGroup(group.id)
 
   const handleDelete = async () => {
     const res = await prompt({
@@ -42,7 +42,7 @@ export const CustomerGroupGeneralSection = ({
       return
     }
 
-    await mutateAsync(undefined, {
+    mutate(undefined, {
       onSuccess: () => {
         toast.success(
           t("customerGroups.delete.successToast", {

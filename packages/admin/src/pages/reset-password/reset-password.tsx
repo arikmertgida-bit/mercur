@@ -137,14 +137,14 @@ const ChooseNewPassword = ({ token }: { token: string }) => {
     },
   });
 
-  const { mutateAsync, isPending } = useUpdateProviderForEmailPass(token);
+  const { mutate, isPending } = useUpdateProviderForEmailPass(token);
 
-  const handleSubmit = form.handleSubmit(async ({ password }) => {
+  const handleSubmit = form.handleSubmit(({ password }) => {
     if (!invite) {
       return;
     }
 
-    await mutateAsync(
+    mutate(
       {
         password,
       },
@@ -305,10 +305,10 @@ export const ResetPassword = () => {
     },
   });
 
-  const { mutateAsync, isPending } = useResetPasswordForEmailPass();
+  const { mutate, isPending } = useResetPasswordForEmailPass();
 
-  const handleSubmit = form.handleSubmit(async ({ email }) => {
-    await mutateAsync(
+  const handleSubmit = form.handleSubmit(({ email }) => {
+    mutate(
       {
         email,
       },

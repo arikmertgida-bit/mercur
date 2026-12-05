@@ -11,7 +11,7 @@ export const useDeleteProductCategoryAction = (
   const navigate = useNavigate()
   const prompt = usePrompt()
 
-  const { mutateAsync } = useDeleteProductCategory(category.id)
+  const { mutate } = useDeleteProductCategory(category.id)
 
   const handleDelete = async () => {
     const res = await prompt({
@@ -27,7 +27,7 @@ export const useDeleteProductCategoryAction = (
       return
     }
 
-    await mutateAsync(undefined, {
+    mutate(undefined, {
       onSuccess: () => {
         toast.success(t("categories.delete.successToast"))
 

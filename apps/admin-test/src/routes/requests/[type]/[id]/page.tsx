@@ -177,10 +177,10 @@ const RequestDetailPage = () => {
     { enabled: Boolean(type && id) },
   );
 
-  const { mutateAsync: acceptRequest, isPending: isAccepting } =
+  const { mutate: acceptRequest, isPending: isAccepting } =
     useAcceptRequest(type ?? "", id ?? "");
 
-  const { mutateAsync: rejectRequest, isPending: isRejecting } =
+  const { mutate: rejectRequest, isPending: isRejecting } =
     useRejectRequest(type ?? "", id ?? "");
 
   const customFields = request?.custom_fields;
@@ -218,7 +218,7 @@ const RequestDetailPage = () => {
 
     if (!res) return;
 
-    await acceptRequest(
+    acceptRequest(
       {},
       {
         onSuccess: () => toast.success(t("requests.detail.acceptSuccess")),
@@ -238,7 +238,7 @@ const RequestDetailPage = () => {
 
     if (!res) return;
 
-    await rejectRequest(
+    rejectRequest(
       {},
       {
         onSuccess: () => toast.success(t("requests.detail.rejectSuccess")),

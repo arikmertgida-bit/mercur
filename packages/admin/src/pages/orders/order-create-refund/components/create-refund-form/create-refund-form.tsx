@@ -120,12 +120,12 @@ export const CreateRefundForm = ({ order }: CreateRefundFormProps) => {
     seedAmount(selectedPaymentAmount);
   }, [seedAmount, selectedPaymentAmount]);
 
-  const { mutateAsync, isPending } = useRefundPayment(
+  const { mutate, isPending } = useRefundPayment(
     order.id,
     payment?.id ?? "",
   );
 
-  const handleSubmit = form.handleSubmit(async (data) => {
+  const handleSubmit = form.handleSubmit((data) => {
     if (!payment) {
       return;
     }
@@ -133,7 +133,7 @@ export const CreateRefundForm = ({ order }: CreateRefundFormProps) => {
     // The schema only accepts a positive amount.
     const amount = data.amount.float ?? 0;
 
-    await mutateAsync(
+    mutate(
       {
         amount,
         note: data.note,

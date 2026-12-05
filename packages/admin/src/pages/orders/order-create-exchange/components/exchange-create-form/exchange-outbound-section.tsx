@@ -77,15 +77,15 @@ export const ExchangeOutboundSection = ({
     order.id
   )
 
-  const { mutateAsync: updateOutboundItem } = useUpdateExchangeOutboundItems(
+  const { mutate: updateOutboundItem } = useUpdateExchangeOutboundItems(
     exchange.id,
     order.id
   )
 
-  const { mutateAsync: removeOutboundItem } = useRemoveExchangeOutboundItem(
-    exchange.id,
-    order.id
-  )
+  const {
+    mutate: removeOutboundItem,
+    mutateAsync: removeOutboundItemAsync,
+  } = useRemoveExchangeOutboundItem(exchange.id, order.id)
 
   /**
    * Only consider items that belong to this exchange and is an outbound item
@@ -161,34 +161,30 @@ export const ExchangeOutboundSection = ({
   const showOutboundItemsPlaceholder = !outboundItems.length
 
   const onItemsSelected = async () => {
-    if (itemsToAdd.length) {
-      await addOutboundItem(
-        {
+    try {
+      if (itemsToAdd.length) {
+        await addOutboundItem({
           items: itemsToAdd.map((variant_id) => ({
             variant_id,
             quantity: 1,
           })),
-        },
-        {
-          onError: (error) => {
-            toast.error(error.message)
-          },
-        }
-      )
-    }
-
-    for (const itemToRemove of itemsToRemove) {
-      const action = previewOutboundItems
-        .find((i) => i.variant_id === itemToRemove)
-        ?.actions?.find((a) => a.action === "ITEM_ADD")
-
-      if (action?.id) {
-        await removeOutboundItem(action?.id, {
-          onError: (error) => {
-            toast.error(error.message)
-          },
         })
       }
+
+      for (const itemToRemove of itemsToRemove) {
+        const action = previewOutboundItems
+          .find((i) => i.variant_id === itemToRemove)
+          ?.actions?.find((a) => a.action === "ITEM_ADD")
+
+        if (action?.id) {
+          await removeOutboundItemAsync(action.id)
+        }
+      }
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : t("general.unknownError")
+      )
+      return
     }
 
     setIsOpen("outbound-items", false)
@@ -215,28 +211,27 @@ export const ExchangeOutboundSection = ({
         !!s.actions?.find((a) => a.action === "SHIPPING_ADD" && !a.return_id)
     )
 
-    const promises = outboundShippingMethods
-      .filter(Boolean)
-      .map((outboundShippingMethod) => {
-        const action = outboundShippingMethod.actions?.find(
-          (a) => a.action === "SHIPPING_ADD" && !a.return_id
-        )
+    const actionIds = outboundShippingMethods.flatMap(
+      (outboundShippingMethod) =>
+        outboundShippingMethod.actions
+          ?.filter((a) => a.action === "SHIPPING_ADD" && !a.return_id)
+          .slice(0, 1)
+          .map((a) => a.id) ?? []
+    )
 
-        if (action) {
-          return deleteOutboundShipping(action.id)
-        }
-      })
+    try {
+      const deletions: ReturnType<typeof deleteOutboundShipping>[] = []
+      for (const actionId of actionIds) {
+        deletions.push(deleteOutboundShipping(actionId))
+      }
+      await Promise.all(deletions)
 
-    await Promise.all(promises)
-
-    if (selectedOptionId) {
-      await addOutboundShipping(
-        { shipping_option_id: selectedOptionId },
-        {
-          onError: (error) => {
-            toast.error(error.message)
-          },
-        }
+      if (selectedOptionId) {
+        await addOutboundShipping({ shipping_option_id: selectedOptionId })
+      }
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : t("general.unknownError")
       )
     }
   }

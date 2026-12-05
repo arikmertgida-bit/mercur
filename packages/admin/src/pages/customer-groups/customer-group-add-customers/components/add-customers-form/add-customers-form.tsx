@@ -101,10 +101,10 @@ export const AddCustomersForm = ({
     },
   })
 
-  const { mutateAsync, isPending } = useAddCustomersToGroup(customerGroupId)
+  const { mutate, isPending } = useAddCustomersToGroup(customerGroupId)
 
-  const handleSubmit = form.handleSubmit(async (data) => {
-    await mutateAsync(data.customer_ids, {
+  const handleSubmit = form.handleSubmit((data) => {
+    mutate(data.customer_ids, {
       onSuccess: () => {
         toast.success(
           t("customerGroups.customers.add.successToast", {

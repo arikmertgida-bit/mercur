@@ -163,7 +163,7 @@ const Content = ({ productId }: { productId: string }) => {
     });
   }
 
-  const { mutateAsync, isPending } = useBatchProductAttributes(productId);
+  const { mutate, isPending } = useBatchProductAttributes(productId);
 
   const form = useForm<AddExistingFormValues>({
     defaultValues: { attributes: [] },
@@ -234,7 +234,7 @@ const Content = ({ productId }: { productId: string }) => {
     });
   };
 
-  const handleSubmit = form.handleSubmit(async (data) => {
+  const handleSubmit = form.handleSubmit((data) => {
     const add: ProductAttributeBatchAdd[] = [];
 
     for (const attr of data.attributes) {
@@ -270,7 +270,7 @@ const Content = ({ productId }: { productId: string }) => {
       return;
     }
 
-    await mutateAsync(
+    mutate(
       { add },
       {
         onSuccess: () => {

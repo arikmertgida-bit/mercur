@@ -30,10 +30,10 @@ export const EditProductTypeForm = ({
     resolver: zodResolver(EditProductTypeSchema),
   })
 
-  const { mutateAsync, isPending } = useUpdateProductType(productType.id)
+  const { mutate, isPending } = useUpdateProductType(productType.id)
 
-  const handleSubmit = form.handleSubmit(async (data) => {
-    await mutateAsync(
+  const handleSubmit = form.handleSubmit((data) => {
+    mutate(
       {
         value: data.value,
       },

@@ -64,10 +64,17 @@ export const ProductEditAttribute = () => {
   const noAccess =
     !isLoading && !!product && !attached && (!canViewAttributes || isCatalogError);
 
+  // EditAttributeForm closes the drawer only when this resolves, so a refused
+  // save is shown here and rethrown to keep the drawer open.
   const onSubmit = async (payload: ProductAttributeBatchPayload) => {
-    await mutateAsync(payload, {
-      onError: (error) => toast.error(error.message),
-    });
+    try {
+      await mutateAsync(payload);
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : t("general.unknownError")
+      );
+      throw error;
+    }
   };
 
   return (

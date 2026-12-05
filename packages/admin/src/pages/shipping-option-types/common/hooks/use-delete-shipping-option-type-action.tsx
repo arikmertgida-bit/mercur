@@ -12,7 +12,7 @@ export const useDeleteShippingOptionTypeAction = (
   const prompt = usePrompt()
   const navigate = useNavigate()
 
-  const { mutateAsync } = useDeleteShippingOptionType(id)
+  const { mutate } = useDeleteShippingOptionType(id)
 
   const handleDelete = async () => {
     const result = await prompt({
@@ -26,7 +26,7 @@ export const useDeleteShippingOptionTypeAction = (
       return
     }
 
-    await mutateAsync(undefined, {
+    mutate(undefined, {
       onSuccess: () => {
         navigate("/settings/locations/shipping-option-types", {
           replace: true,

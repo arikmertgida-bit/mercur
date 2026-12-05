@@ -75,11 +75,11 @@ export const EditRegionForm = ({
     enabled: paymentsGate.allowed,
   });
 
-  const { mutateAsync: updateRegion, isPending: isPendingRegion } =
+  const { mutate: updateRegion, isPending: isPendingRegion } =
     useUpdateRegion(region.id);
 
-  const handleSubmit = form.handleSubmit(async (values) => {
-    await updateRegion(
+  const handleSubmit = form.handleSubmit((values) => {
+    updateRegion(
       {
         name: values.name,
         automatic_taxes: values.automatic_taxes,
