@@ -11,7 +11,6 @@ import {
   validateAndTransformQuery,
 } from "@medusajs/framework"
 import { createBatchBody, createLinkBody } from "@medusajs/medusa/api/utils/validators"
-import { z } from "zod"
 
 import * as QueryConfig from "./query-config"
 import {
@@ -27,34 +26,7 @@ import {
 } from "./validators"
 import { getSellerId } from "../../utils/seller-context"
 import { requireSellerOwned } from "../../utils/require-seller-owned"
-import { validateStoreCurrencies } from "./helpers"
-
-const CurrencyEntrySchema = z.object({ currency_code: z.string().optional() })
-const PriceCurrenciesBodySchema = z.object({
-  prices: z.array(CurrencyEntrySchema).optional(),
-  create: z.array(CurrencyEntrySchema).optional(),
-  update: z.array(CurrencyEntrySchema).optional(),
-})
-
-/** Rejects a price in a currency the store does not sell in (400). */
-const requireStoreCurrencies = async (
-  req: AuthenticatedMedusaRequest,
-  _res: MedusaResponse,
-  next: MedusaNextFunction
-) => {
-  try {
-    const body = PriceCurrenciesBodySchema.parse(req.validatedBody)
-    const codes = [
-      ...(body.prices ?? []),
-      ...(body.create ?? []),
-      ...(body.update ?? []),
-    ].flatMap(({ currency_code }) => (currency_code ? [currency_code] : []))
-    await validateStoreCurrencies(req.scope, codes)
-    return next()
-  } catch (error) {
-    return next(error)
-  }
-}
+import { requireStoreCurrencies } from "../../utils/price-list-prices"
 
 const applySellerPriceListLinkFilter = (
   req: AuthenticatedMedusaRequest,

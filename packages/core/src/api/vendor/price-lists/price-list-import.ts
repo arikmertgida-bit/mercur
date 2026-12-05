@@ -11,7 +11,7 @@ import { z } from "zod"
 
 import { GraphBigNumberSchema, parseGraphRows } from "../../../utils/graph-rows"
 import { getSellerVisibleProductIds } from "../products/helpers"
-import { getStoreCurrencyCodes } from "./helpers"
+import { getStoreCurrencyCodes } from "../../utils/price-list-prices"
 import { VendorImportPriceListPriceRowType } from "./validators"
 
 type ImportRowResult = HttpTypes.VendorPriceListImportRowResult

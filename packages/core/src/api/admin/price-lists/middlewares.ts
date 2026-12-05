@@ -6,6 +6,10 @@ import { AdminGetPriceListsParams } from "@medusajs/medusa/api/admin/price-lists
 import { z } from "zod"
 
 import { ORIGINAL_MIDDLEWARES } from "../../../utils/disable-medusa-middlewares"
+import {
+  requireStoreCurrencies,
+  requireValidPriceListPrices,
+} from "../../utils/price-list-prices"
 
 const LIST_MATCHER = "/admin/price-lists"
 
@@ -55,8 +59,24 @@ const AdminGetPriceListsWithFilters = AdminGetPriceListsParams.merge(
   })
 )
 
+// Medusa's own POST routes stay, body validator included; these run after
+// them (same matcher, registered later) on the body it has already accepted.
+// `POST /admin/price-lists/:id` takes no prices: Medusa's strict schema
+// refuses the field.
+const priceChecks = [requireValidPriceListPrices, requireStoreCurrencies]
+
 export const adminPriceListsMiddlewares: MiddlewareRoute[] = [
   ...baseWithoutOverrides,
+  {
+    method: ["POST"],
+    matcher: LIST_MATCHER,
+    middlewares: priceChecks,
+  },
+  {
+    method: ["POST"],
+    matcher: "/admin/price-lists/:id/prices/batch",
+    middlewares: priceChecks,
+  },
   {
     method: ["GET"],
     matcher: LIST_MATCHER,
