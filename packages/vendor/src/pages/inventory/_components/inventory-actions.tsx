@@ -9,7 +9,7 @@ import { useTranslation } from "react-i18next"
 export const InventoryActions = ({ item }: { item: HttpTypes.VendorInventoryItem }) => {
   const { t } = useTranslation()
   const prompt = usePrompt()
-  const { mutateAsync } = useDeleteInventoryItem(item.id)
+  const { mutate } = useDeleteInventoryItem(item.id)
 
   const handleDelete = async () => {
     const res = await prompt({
@@ -23,7 +23,7 @@ export const InventoryActions = ({ item }: { item: HttpTypes.VendorInventoryItem
       return
     }
 
-    await mutateAsync(undefined, {
+    mutate(undefined, {
       onSuccess: () => toast.success(t("inventory.toast.deleteItem")),
       onError: (e) => toast.error(e.message),
     })

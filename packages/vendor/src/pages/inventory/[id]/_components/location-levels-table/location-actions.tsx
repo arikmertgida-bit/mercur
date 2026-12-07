@@ -13,7 +13,7 @@ export const LocationActions = ({
 }) => {
   const { t } = useTranslation()
   const prompt = usePrompt()
-  const { mutateAsync } = useDeleteInventoryItemLevel(
+  const { mutate } = useDeleteInventoryItemLevel(
     level.inventory_item_id,
     level.location_id
   )
@@ -35,7 +35,7 @@ export const LocationActions = ({
       return
     }
 
-    await mutateAsync(undefined, {
+    mutate(undefined, {
       onSuccess: () => toast.success(t("inventory.levelDeleted")),
       onError: (e) => toast.error(e.message),
     })

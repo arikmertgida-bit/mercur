@@ -132,7 +132,7 @@ export const CreateRefundForm = ({ order }: CreateRefundFormProps) => {
     },
   })
 
-  const handleSubmit = form.handleSubmit(async (values) => {
+  const handleSubmit = form.handleSubmit((values) => {
     const amount = values.amount.float ?? 0
 
     if (amount > remaining) {
@@ -144,7 +144,7 @@ export const CreateRefundForm = ({ order }: CreateRefundFormProps) => {
       return
     }
 
-    await refundPayment.mutateAsync(
+    refundPayment.mutate(
       {
         amount,
         refund_reason_id: values.refund_reason_id,

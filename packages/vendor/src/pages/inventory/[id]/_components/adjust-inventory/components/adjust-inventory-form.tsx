@@ -92,13 +92,13 @@ export const AdjustInventoryForm = ({
     ? castNumber(stockedQuantityUpdate) - level.reserved_quantity
     : 0 - level.reserved_quantity
 
-  const { mutateAsync, isPending: isLoading } = useUpdateInventoryLevel(
+  const { mutate, isPending: isLoading } = useUpdateInventoryLevel(
     item.id,
     level.location_id
   )
 
-  const handleSubmit = form.handleSubmit(async (value) => {
-    await mutateAsync(
+  const handleSubmit = form.handleSubmit((value) => {
+    mutate(
       {
         stocked_quantity: castNumber(value.stocked_quantity),
       },

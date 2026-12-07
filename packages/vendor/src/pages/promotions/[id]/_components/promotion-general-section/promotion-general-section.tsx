@@ -7,6 +7,7 @@ import {
   Heading,
   StatusBadge,
   Text,
+  toast,
   usePrompt,
 } from "@medusajs/ui"
 import { useTranslation } from "react-i18next"
@@ -75,7 +76,7 @@ export const PromotionGeneralSection = ({
   const { t } = useTranslation()
   const prompt = usePrompt()
   const navigate = useNavigate()
-  const { mutateAsync } = useDeletePromotion(promotion.id)
+  const { mutate } = useDeletePromotion(promotion.id)
 
   const handleDelete = async () => {
     const confirm = await prompt({
@@ -93,9 +94,12 @@ export const PromotionGeneralSection = ({
       return
     }
 
-    await mutateAsync(undefined, {
+    mutate(undefined, {
       onSuccess: () => {
         navigate("/promotions", { replace: true })
+      },
+      onError: (error) => {
+        toast.error(error.message)
       },
     })
   }

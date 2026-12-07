@@ -105,7 +105,8 @@ export const CreatePromotionForm = () => {
     [reset, setValue]
   );
 
-  const { mutateAsync: createPromotion } = useCreatePromotion();
+  const { mutate: createPromotion, isPending: isCreating } =
+    useCreatePromotion();
   const { mutate: generatePromotionCode } = useGenerateVendorPromotionCode();
 
   useEffect(() => {
@@ -132,7 +133,7 @@ export const CreatePromotionForm = () => {
   };
 
   const handleSubmit = form.handleSubmit(
-    async data => {
+    data => {
       if (data.campaign_choice === 'existing' && !data.campaign_id) {
         form.setError('campaign_id', { message: t('promotions.errors.requiredField') });
         return;
@@ -1083,7 +1084,7 @@ export const CreatePromotionForm = () => {
                 key="save-btn"
                 type="submit"
                 size="small"
-                isLoading={false}
+                isLoading={isCreating}
               >
                 {t('actions.save')}
               </Button>

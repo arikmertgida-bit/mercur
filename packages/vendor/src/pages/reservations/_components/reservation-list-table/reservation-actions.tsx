@@ -15,7 +15,7 @@ export const ReservationActions = ({
   const { t } = useTranslation()
   const navigate = useNavigate()
   const prompt = usePrompt()
-  const { mutateAsync } = useDeleteReservationItem(reservation.id)
+  const { mutate } = useDeleteReservationItem(reservation.id)
 
   // Reservations linked to an unfulfilled order cannot be edited or deleted.
   // A fulfilled order auto-removes its reservation, so a still-present
@@ -62,7 +62,7 @@ export const ReservationActions = ({
       return
     }
 
-    await mutateAsync(undefined, {
+    mutate(undefined, {
       onSuccess: () => {
         toast.success(t("inventory.reservation.deleteSuccessToast"))
       },

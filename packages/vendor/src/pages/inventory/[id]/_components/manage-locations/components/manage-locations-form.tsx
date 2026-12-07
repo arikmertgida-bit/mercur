@@ -51,11 +51,11 @@ export const ManageLocationsForm = ({
     });
   };
 
-  const { mutateAsync, isPending } = useBatchInventoryItemLocationLevels(
+  const { mutate, isPending } = useBatchInventoryItemLocationLevels(
     item.id,
   );
 
-  const handleSubmit = async () => {
+  const handleSubmit = () => {
     const toCreate = Array.from(selectedLocationIds).filter(
       (id) => !existingLocationLevels.has(id),
     );
@@ -68,7 +68,7 @@ export const ManageLocationsForm = ({
       .map((id) => item.location_levels?.find((l) => l.location_id === id)?.id)
       .filter((id): id is string => typeof id === "string");
 
-    await mutateAsync(
+    mutate(
       {
         create: toCreate.map((location_id) => ({
           location_id,

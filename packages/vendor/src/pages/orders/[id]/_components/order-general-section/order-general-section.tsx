@@ -36,8 +36,8 @@ export const OrderGeneralSection = ({ order }: OrderGeneralSectionProps) => {
   const prompt = usePrompt()
   const { getFullDate } = useDate()
 
-  const { mutateAsync: cancelOrder } = useCancelOrder(order.id)
-  const { mutateAsync: completeOrder } = useCompleteOrder(order.id)
+  const { mutate: cancelOrder } = useCancelOrder(order.id)
+  const { mutate: completeOrder } = useCompleteOrder(order.id)
 
   const hasAnyFulfilledItem = order.items?.some(
     (i) => (i.detail?.fulfilled_quantity ?? 0) > 0
@@ -50,8 +50,8 @@ export const OrderGeneralSection = ({ order }: OrderGeneralSectionProps) => {
       ? t("orders.actions.cancelDisabledFulfilled")
       : undefined
 
-  const handleComplete = async () => {
-    await completeOrder(undefined, {
+  const handleComplete = () => {
+    completeOrder(undefined, {
       onSuccess: () => {
         toast.success(t("orders.orderCompleted"))
       },
@@ -75,7 +75,7 @@ export const OrderGeneralSection = ({ order }: OrderGeneralSectionProps) => {
       return
     }
 
-    await cancelOrder(undefined, {
+    cancelOrder(undefined, {
       onSuccess: () => {
         toast.success(t("orders.orderCanceled"))
       },

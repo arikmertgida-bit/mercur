@@ -75,12 +75,12 @@ export const EditVariantMediaForm = ({
     (image) => !formImageIds.includes(image.id)
   )
 
-  const { mutateAsync, isPending } = useUpdateProductVariant(
+  const { mutate, isPending } = useUpdateProductVariant(
     variant.product_id ?? "",
     variant.id
   )
 
-  const handleSubmit = form.handleSubmit(async (data) => {
+  const handleSubmit = form.handleSubmit((data) => {
     const add = data.image_ids.filter((id) => !variantImageIds.includes(id))
     const remove = variantImageIds.filter((id) => !data.image_ids.includes(id))
 
@@ -93,7 +93,7 @@ export const EditVariantMediaForm = ({
     const thumbnail =
       data.thumbnail && selectedUrls.has(data.thumbnail) ? data.thumbnail : null
 
-    await mutateAsync(
+    mutate(
       {
         images: { add, remove },
         thumbnail,

@@ -50,7 +50,7 @@ export const AddCampaignPromotionsForm = ({
   })
 
   const { setValue } = form
-  const { mutateAsync, isPending } = useAddOrRemoveCampaignPromotions(
+  const { mutate, isPending } = useAddOrRemoveCampaignPromotions(
     campaign.id
   )
 
@@ -105,8 +105,8 @@ export const AddCampaignPromotionsForm = ({
     },
   })
 
-  const handleSubmit = form.handleSubmit(async (values) => {
-    await mutateAsync(
+  const handleSubmit = form.handleSubmit((values) => {
+    mutate(
       { add: values.promotion_ids },
       {
         onSuccess: () => {

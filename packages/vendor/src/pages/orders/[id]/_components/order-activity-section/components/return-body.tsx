@@ -1,4 +1,4 @@
-import { Button, Text, usePrompt } from "@medusajs/ui"
+import { Button, Text, toast, usePrompt } from "@medusajs/ui"
 import { AdminReturn } from "@medusajs/types"
 import { useTranslation } from "react-i18next"
 import { PermissionAction } from "@mercurjs/dashboard-shared"
@@ -18,7 +18,7 @@ export const ReturnBody = ({
   const prompt = usePrompt()
   const { t } = useTranslation()
 
-  const { mutateAsync: cancelReturnRequest } = useCancelReturn(
+  const { mutate: cancelReturnRequest } = useCancelReturn(
     orderReturn.id,
     orderReturn.order_id
   )
@@ -35,7 +35,11 @@ export const ReturnBody = ({
       return
     }
 
-    await cancelReturnRequest()
+    cancelReturnRequest(undefined, {
+      onError: (error) => {
+        toast.error(error.message)
+      },
+    })
   }
 
   const numberOfItems = (orderReturn.items ?? []).reduce((acc, item) => {

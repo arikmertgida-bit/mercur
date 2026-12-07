@@ -29,7 +29,7 @@ export function OrderCreateShipmentForm({
   const { t } = useTranslation()
   const { handleSuccess } = useRouteModal()
 
-  const { mutateAsync: createShipment, isPending: isMutating } =
+  const { mutate: createShipment, isPending: isMutating } =
     useCreateOrderShipment(order.id, fulfillment?.id)
 
   const form = useForm<zod.infer<typeof CreateShipmentSchema>>({
@@ -45,8 +45,8 @@ export function OrderCreateShipmentForm({
     control: form.control,
   })
 
-  const handleSubmit = form.handleSubmit(async (data) => {
-    await createShipment(
+  const handleSubmit = form.handleSubmit((data) => {
+    createShipment(
       {
         items:
           fulfillment.items?.flatMap((i) =>

@@ -119,14 +119,17 @@ export function OrderAllocateItemsForm({ order }: OrderAllocateItemsFormProps) {
         return
       }
 
-      const promises = allocations.map((item) =>
-        allocateItems({
-          location_id: data.location_id,
-          inventory_item_id: item.inventory_item_id,
-          line_item_id: item.line_item_id,
-          quantity: item.quantity,
-        })
-      )
+      const promises: ReturnType<typeof allocateItems>[] = []
+      for (const item of allocations) {
+        promises.push(
+          allocateItems({
+            location_id: data.location_id,
+            inventory_item_id: item.inventory_item_id,
+            line_item_id: item.line_item_id,
+            quantity: item.quantity,
+          })
+        )
+      }
 
       /**
        * TODO: we should have bulk endpoint for this so this is executed in a workflow and can be reverted

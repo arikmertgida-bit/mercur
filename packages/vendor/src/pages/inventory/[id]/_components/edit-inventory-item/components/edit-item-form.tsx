@@ -40,12 +40,12 @@ export const EditInventoryItemForm = ({ item }: EditInventoryItemFormProps) => {
     defaultValues: getDefaultValues(item),
   })
 
-  const { mutateAsync, isPending: isLoading } = useUpdateInventoryItem(item.id)
+  const { mutate, isPending: isLoading } = useUpdateInventoryItem(item.id)
 
-  const handleSubmit = form.handleSubmit(async (values) => {
+  const handleSubmit = form.handleSubmit((values) => {
     // SKU is read-only for sellers — never forwarded to the update mutation
     // (the backend's own `.strict()` schema rejects it outright either way).
-    mutateAsync(
+    mutate(
       { title: values.title },
       {
         onSuccess: () => {

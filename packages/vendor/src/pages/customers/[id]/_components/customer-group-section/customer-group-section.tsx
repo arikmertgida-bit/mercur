@@ -88,7 +88,7 @@ export const CustomerGroupSection = ({
     customerCountByGroup[g.id] = g.customers?.length ?? 0
   }
 
-  const { mutateAsync: batchCustomerCustomerGroups } =
+  const { mutate: batchCustomerCustomerGroups } =
     useBatchCustomerCustomerGroups(customer.id)
 
   const filters = useCustomerGroupTableFilters()
@@ -132,7 +132,7 @@ export const CustomerGroupSection = ({
 
     const customerGroupIds = selectedGroups.map((g) => g.id)
 
-    await batchCustomerCustomerGroups(
+    batchCustomerCustomerGroups(
       { remove: customerGroupIds, add: [] },
       {
         onSuccess: () => {
@@ -210,7 +210,7 @@ const CustomerGroupRowActions = ({
   const prompt = usePrompt()
   const { t } = useTranslation()
 
-  const { mutateAsync } = useRemoveCustomersFromGroup(group.id)
+  const { mutate } = useRemoveCustomersFromGroup(group.id)
 
   const onRemove = async () => {
     const res = await prompt({
@@ -226,7 +226,7 @@ const CustomerGroupRowActions = ({
       return
     }
 
-    await mutateAsync([customerId], {
+    mutate([customerId], {
       onSuccess: () => {
         toast.success(
           t("customers.groups.removed.successOne", { groups: group.name })

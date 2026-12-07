@@ -54,6 +54,7 @@ import { useShippingOptions } from "@hooks/api/shipping-options"
 import { useStockLocations } from "@hooks/api/stock-locations"
 import { useUpdateReturn } from "@hooks/api/returns"
 import { getStylizedAmount } from "@lib/money-amount-helpers"
+import { runInSequence } from "@lib/run-in-sequence"
 import {
   getOrderChangeActionAmount,
   getOrderChangeActionDetails,
@@ -90,13 +91,13 @@ export const ClaimCreateForm = ({
   /**
    * MUTATIONS
    */
-  const { mutateAsync: confirmClaimRequest, isPending: isConfirming } =
+  const { mutate: confirmClaimRequest, isPending: isConfirming } =
     useClaimConfirmRequest(claim.id, order.id)
 
-  const { mutateAsync: cancelClaimRequest, isPending: isCanceling } =
+  const { mutate: cancelClaimRequest, isPending: isCanceling } =
     useCancelClaimRequest(claim.id, order.id)
 
-  const { mutateAsync: updateReturn, isPending: isUpdating } = useUpdateReturn(
+  const { mutate: updateReturn, isPending: isUpdating } = useUpdateReturn(
     preview?.order_change?.return_id ?? "",
     order.id
   )
@@ -119,11 +120,14 @@ export const ClaimCreateForm = ({
   const { mutateAsync: addInboundItem, isPending: isAddingInboundItem } =
     useAddClaimInboundItems(claim.id, order.id)
 
-  const { mutateAsync: updateInboundItem, isPending: isUpdatingInboundItem } =
+  const { mutate: updateInboundItem, isPending: isUpdatingInboundItem } =
     useUpdateClaimInboundItem(claim.id, order.id)
 
-  const { mutateAsync: removeInboundItem, isPending: isRemovingInboundItem } =
-    useRemoveClaimInboundItem(claim.id, order.id)
+  const {
+    mutate: removeInboundItem,
+    mutateAsync: removeInboundItemAsync,
+    isPending: isRemovingInboundItem,
+  } = useRemoveClaimInboundItem(claim.id, order.id)
 
   const isRequestLoading =
     isConfirming ||
@@ -323,7 +327,7 @@ export const ClaimCreateForm = ({
 
     // The claim request route takes no body: like Medusa's own, the
     // confirm step does not read `no_notification`.
-    await confirmClaimRequest(undefined, {
+    confirmClaimRequest(undefined, {
         onSuccess: () => {
           toast.success(t("orders.claims.toast.confirmedSuccessfully"))
           handleSuccess()
@@ -335,22 +339,6 @@ export const ClaimCreateForm = ({
   })
 
   const onItemsSelected = async () => {
-    if (itemsToAdd.length) {
-      await addInboundItem(
-        {
-          items: itemsToAdd.map((id) => ({
-            id,
-            quantity: 1,
-          })),
-        },
-        {
-          onError: (error) => {
-            toast.error(error.message)
-          },
-        }
-      )
-    }
-
     const removeActionIds = itemsToRemove.flatMap((itemToRemove) => {
       const actionId = previewItems
         .find((i) => i.id === itemToRemove)
@@ -359,25 +347,37 @@ export const ClaimCreateForm = ({
       return actionId ? [actionId] : []
     })
 
-    // One at a time: every removal edits the same claim's order change.
-    await removeActionIds.reduce<Promise<void>>(
-      (previous, actionId) =>
-        previous.then(async () => {
-          await removeInboundItem(actionId, {
-            onError: (error) => {
-              toast.error(error.message)
-            },
-          })
-        }),
-      Promise.resolve()
-    )
+    try {
+      if (itemsToAdd.length) {
+        await addInboundItem({
+          items: itemsToAdd.map((id) => ({
+            id,
+            quantity: 1,
+          })),
+        })
+      }
+
+      await runInSequence(removeActionIds, removeInboundItemAsync)
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : t("general.unknownError")
+      )
+      return
+    }
 
     setIsOpen("inbound-items", false)
   }
 
-  const onLocationChange = async (selectedLocationId?: string) => {
+  const onLocationChange = (selectedLocationId?: string) => {
     if (!preview?.order_change?.return_id || !selectedLocationId) return
-    await updateReturn({ location_id: selectedLocationId })
+    updateReturn(
+      { location_id: selectedLocationId },
+      {
+        onError: (error) => {
+          toast.error(error.message)
+        },
+      }
+    )
   }
 
   const onShippingOptionChange = async (
@@ -392,29 +392,27 @@ export const ClaimCreateForm = ({
       }
     )
 
-    const promises = inboundShippingMethods
-      .filter(Boolean)
-      .map((inboundShippingMethod) => {
-        const action = inboundShippingMethod.actions?.find(
-          (a) => a.action === "SHIPPING_ADD" && !!a.return_id
-        )
+    const actionIds = inboundShippingMethods.flatMap((inboundShippingMethod) => {
+      const action = inboundShippingMethod.actions?.find(
+        (a) => a.action === "SHIPPING_ADD" && !!a.return_id
+      )
 
-        if (action) {
-          return deleteInboundShipping(action.id)
-        }
-        return Promise.resolve()
-      })
+      return action ? [action.id] : []
+    })
 
-    await Promise.all(promises)
+    try {
+      const deletions: ReturnType<typeof deleteInboundShipping>[] = []
+      for (const actionId of actionIds) {
+        deletions.push(deleteInboundShipping(actionId))
+      }
+      await Promise.all(deletions)
 
-    if (selectedOptionId) {
-      await addInboundShipping(
-        { shipping_option_id: selectedOptionId },
-        {
-          onError: (error) => {
-            toast.error(error.message)
-          },
-        }
+      if (selectedOptionId) {
+        await addInboundShipping({ shipping_option_id: selectedOptionId })
+      }
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : t("general.unknownError")
       )
     }
   }

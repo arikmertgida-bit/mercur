@@ -69,7 +69,7 @@ export const CustomerGroupCustomerSection = ({
     throw error;
   }
 
-  const { mutateAsync } = useRemoveCustomersFromGroup(group.id);
+  const { mutate } = useRemoveCustomersFromGroup(group.id);
 
   const handleRemove = async () => {
     const keys = Object.keys(rowSelection);
@@ -89,7 +89,7 @@ export const CustomerGroupCustomerSection = ({
       return;
     }
 
-    await mutateAsync(keys, {
+    mutate(keys, {
       onSuccess: () => {
         setRowSelection({});
         toast.success(
@@ -185,7 +185,7 @@ const CustomerActions = ({
   customerGroupId: string;
 }) => {
   const { t } = useTranslation();
-  const { mutateAsync } = useRemoveCustomersFromGroup(customerGroupId);
+  const { mutate } = useRemoveCustomersFromGroup(customerGroupId);
 
   const prompt = usePrompt();
 
@@ -205,7 +205,7 @@ const CustomerActions = ({
       return;
     }
 
-    await mutateAsync([customer.id], {
+    mutate([customer.id], {
       onSuccess: () => {
         toast.success(
           t("customerGroups.customers.remove.successToast", { count: 1 }),

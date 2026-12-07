@@ -22,6 +22,7 @@ import { AddExchangeOutboundItemsTable } from "../add-exchange-outbound-items-ta
 import { ItemPlaceholder } from "../../../../claims/create/_components/claim-create-form/item-placeholder"
 import { ExchangeOutboundItem } from "./exchange-outbound-item"
 import { CreateExchangeSchemaType } from "./schema"
+import { runInSequence } from "@lib/run-in-sequence"
 
 type ExchangePreview = HttpTypes.AdminOrderPreview
 
@@ -57,7 +58,7 @@ export const ExchangeOutboundSection = ({
 
   const { setIsOpen } = useStackedModal()
 
-  const { mutateAsync: addOutboundShipping } = useAddExchangeOutboundShipping(
+  const { mutate: addOutboundShipping } = useAddExchangeOutboundShipping(
     exchange.id,
     order.id
   )
@@ -67,15 +68,13 @@ export const ExchangeOutboundSection = ({
     order.id
   )
 
-  const { mutateAsync: updateOutboundItem } = useUpdateExchangeOutboundItem(
+  const { mutate: updateOutboundItem } = useUpdateExchangeOutboundItem(
     exchange.id,
     order.id
   )
 
-  const { mutateAsync: removeOutboundItem } = useRemoveExchangeOutboundItem(
-    exchange.id,
-    order.id
-  )
+  const { mutate: removeOutboundItem, mutateAsync: removeOutboundItemAsync } =
+    useRemoveExchangeOutboundItem(exchange.id, order.id)
 
   /**
    * Only consider items that belong to this exchange and are outbound.
@@ -146,22 +145,6 @@ export const ExchangeOutboundSection = ({
   const showOutboundItemsPlaceholder = !outboundItems.length
 
   const onItemsSelected = async () => {
-    if (variantsToAdd.length) {
-      await addOutboundItem(
-        {
-          items: variantsToAdd.map((variant_id) => ({
-            variant_id,
-            quantity: 1,
-          })),
-        },
-        {
-          onError: (error) => {
-            toast.error(error.message)
-          },
-        }
-      )
-    }
-
     const removeActionIds = variantsToRemove.flatMap((variantToRemove) => {
       const field = outboundItems.find(
         (f) => f.variant_id === variantToRemove
@@ -176,19 +159,23 @@ export const ExchangeOutboundSection = ({
       return actionId ? [actionId] : []
     })
 
-    // Chained, not parallel: every removal mutates the same exchange's order
-    // change, and concurrent requests race on it.
-    await removeActionIds.reduce<Promise<void>>(
-      (previous, actionId) =>
-        previous.then(async () => {
-          await removeOutboundItem(actionId, {
-            onError: (error) => {
-              toast.error(error.message)
-            },
-          })
-        }),
-      Promise.resolve()
-    )
+    try {
+      if (variantsToAdd.length) {
+        await addOutboundItem({
+          items: variantsToAdd.map((variant_id) => ({
+            variant_id,
+            quantity: 1,
+          })),
+        })
+      }
+
+      await runInSequence(removeActionIds, removeOutboundItemAsync)
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : t("general.unknownError")
+      )
+      return
+    }
 
     setIsOpen("outbound-items", false)
   }
@@ -208,11 +195,9 @@ export const ExchangeOutboundSection = ({
     }
   }, [preview.shipping_methods, setValue])
 
-  const onShippingOptionChange = async (
-    selectedOptionId: string | undefined
-  ) => {
+  const onShippingOptionChange = (selectedOptionId: string | undefined) => {
     if (selectedOptionId) {
-      await addOutboundShipping(
+      addOutboundShipping(
         { shipping_option_id: selectedOptionId },
         {
           onError: (error) => {

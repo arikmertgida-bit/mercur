@@ -108,7 +108,7 @@ const ProductActions = ({ product }: { product: HttpTypes.VendorProduct }) => {
   const { t } = useTranslation();
   const prompt = usePrompt();
   const isSellerActive = useIsSellerActive();
-  const { mutateAsync } = useDeleteProduct(product.id);
+  const { mutate } = useDeleteProduct(product.id);
 
   const handleDelete = async () => {
     if (!isSellerActive) {
@@ -129,7 +129,7 @@ const ProductActions = ({ product }: { product: HttpTypes.VendorProduct }) => {
       return;
     }
 
-    await mutateAsync(undefined, {
+    mutate(undefined, {
       onSuccess: () => {
         toast.success(t("products.toasts.delete.success.header"), {
           description: t("products.toasts.delete.success.description", {

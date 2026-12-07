@@ -78,7 +78,7 @@ export const CampaignListDataTable = () => {
 const CampaignActions = ({ campaign }: { campaign: AdminCampaign }) => {
   const { t } = useTranslation();
   const prompt = usePrompt();
-  const { mutateAsync } = useDeleteCampaign(campaign.id);
+  const { mutate } = useDeleteCampaign(campaign.id);
 
   const handleDelete = async () => {
     const confirm = await prompt({
@@ -94,7 +94,7 @@ const CampaignActions = ({ campaign }: { campaign: AdminCampaign }) => {
       return;
     }
 
-    await mutateAsync(undefined, {
+    mutate(undefined, {
       onSuccess: () => {
         toast.success(
           t("campaigns.delete.successToast", { name: campaign.name }),

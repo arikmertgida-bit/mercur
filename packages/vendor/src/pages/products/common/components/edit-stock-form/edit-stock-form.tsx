@@ -112,10 +112,10 @@ export const EditStockForm = ({
 
   const { fields } = useFieldArray({ control: form.control, name: "levels" })
 
-  const { mutateAsync, isPending } = useBatchInventoryItemsLocationLevels()
+  const { mutate, isPending } = useBatchInventoryItemsLocationLevels()
 
-  const handleSubmit = form.handleSubmit(async (values) => {
-    await mutateAsync(
+  const handleSubmit = form.handleSubmit((values) => {
+    mutate(
       {
         update: values.levels.map((level) => ({
           inventory_item_id: level.inventory_item_id,

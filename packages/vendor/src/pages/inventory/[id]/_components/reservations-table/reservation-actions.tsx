@@ -13,7 +13,7 @@ export const ReservationActions = ({
 }) => {
   const { t } = useTranslation()
   const prompt = usePrompt()
-  const { mutateAsync } = useDeleteReservationItem(reservation.id)
+  const { mutate } = useDeleteReservationItem(reservation.id)
 
   const handleDelete = async () => {
     if (reservation.line_item_id) {
@@ -38,7 +38,7 @@ export const ReservationActions = ({
       return
     }
 
-    await mutateAsync(undefined, {
+    mutate(undefined, {
       onSuccess: () => {
         toast.success(t("inventory.reservation.deleteSuccessToast"))
       },

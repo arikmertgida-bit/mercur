@@ -105,7 +105,7 @@ const PromotionActions = ({
   const { t } = useTranslation();
   const prompt = usePrompt();
   const navigate = useNavigate();
-  const { mutateAsync } = useDeletePromotion(promotion.id);
+  const { mutate } = useDeletePromotion(promotion.id);
 
   const handleDelete = async () => {
     const res = await prompt({
@@ -123,7 +123,7 @@ const PromotionActions = ({
       return;
     }
 
-    await mutateAsync(undefined, {
+    mutate(undefined, {
       onSuccess: () => {
         toast.success(
           t("promotions.toasts.promotionDeleteSuccess", {

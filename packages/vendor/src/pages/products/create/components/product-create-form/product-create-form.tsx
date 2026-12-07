@@ -268,7 +268,7 @@ const ProductCreateFormContent = ({
     ),
   })
 
-  const { mutateAsync, isPending } = useCreateProduct()
+  const { mutate, isPending } = useCreateProduct()
 
   // Every region's currency, not just the seller's own onboarding currency —
   // mirrors `@mercurjs/admin`'s product-create-form (`regionsCurrencyMap`) so
@@ -287,7 +287,7 @@ const ProductCreateFormContent = ({
 
   useEffect(() => subscribeVariantsToAttributes(form), [form])
 
-  const submitProduct = async (
+  const submitProduct = (
     values: ProductCreateSchemaType,
     isDraftSubmission: boolean
   ) => {
@@ -318,7 +318,7 @@ const ProductCreateFormContent = ({
         ? "proposed"
         : "published"
 
-    await mutateAsync(
+    mutate(
       normalizeProductFormValues(
         {
           ...payload,
@@ -390,8 +390,8 @@ const ProductCreateFormContent = ({
   }
 
   const handleSubmit = form.handleSubmit(
-    async (values) => {
-      await submitProduct(values, false)
+    (values) => {
+      submitProduct(values, false)
     },
     (errors) => {
       // The DataGrid marks the affected cells and TabbedForm opens the tab
@@ -417,7 +417,7 @@ const ProductCreateFormContent = ({
       )
       return
     }
-    await submitProduct(form.getValues(), true)
+    submitProduct(form.getValues(), true)
   }
 
   const defaultTabs = useMemo(

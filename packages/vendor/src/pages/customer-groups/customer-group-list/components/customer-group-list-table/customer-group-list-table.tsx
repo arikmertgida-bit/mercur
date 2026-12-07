@@ -186,7 +186,7 @@ const CustomerGroupActions = ({
 }) => {
   const { t } = useTranslation();
   const prompt = usePrompt();
-  const { mutateAsync: deleteCustomerGroup } = useDeleteCustomerGroupLazy();
+  const { mutate: deleteCustomerGroup } = useDeleteCustomerGroupLazy();
 
   const handleDelete = useCallback(async () => {
     const res = await prompt({
@@ -204,7 +204,7 @@ const CustomerGroupActions = ({
       return;
     }
 
-    await deleteCustomerGroup(
+    deleteCustomerGroup(
       { id: group.id },
       {
         onSuccess: () => {

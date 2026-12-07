@@ -130,9 +130,9 @@ const EditProductMediaFormContent = ({ product }: ProductMediaViewProps) => {
     setActiveId(null)
   }
 
-  const { mutateAsync, isPending } = useUpdateProduct(product.id)
+  const { mutate, isPending } = useUpdateProduct(product.id)
 
-  const handleSubmit = form.handleSubmit(async ({ media }) => {
+  const handleSubmit = form.handleSubmit(({ media }) => {
     // Every freshly picked file was already uploaded in the background as
     // soon as it was selected (see `ProductMediaUploadProvider`) — this just
     // reads back the finished results. `null` means something is still
@@ -152,7 +152,7 @@ const EditProductMediaFormContent = ({ product }: ProductMediaViewProps) => {
     const thumbnail =
       resolved.find((m) => m.isThumbnail)?.url ?? resolved[0]?.url
 
-    await mutateAsync(
+    mutate(
       {
         images: resolved.map((file) => ({
           url: file.url,

@@ -54,7 +54,7 @@ export const VariantMediaSection = ({
 
   const media = getMedia(variant)
 
-  const { mutateAsync } = useUpdateProductVariant(
+  const { mutate } = useUpdateProductVariant(
     variant.product_id ?? "",
     variant.id
   )
@@ -93,7 +93,7 @@ export const VariantMediaSection = ({
     const linkedIds = new Set(getVariantImages(variant).map((i) => i.id))
     const remove = ids.filter((id) => linkedIds.has(id))
 
-    await mutateAsync(
+    mutate(
       {
         images: { remove },
         thumbnail: includingThumbnail ? "" : undefined,

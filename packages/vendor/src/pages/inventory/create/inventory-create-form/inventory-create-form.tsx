@@ -127,18 +127,19 @@ export function InventoryCreateForm({ locations }: InventoryCreateFormProps) {
       width: transformNullableFormNumber(width, false),
     }
 
-    const { inventory_item } = await createInventoryItem(
-      {
-        ...cleanData,
-        ...cleanNumbers,
-      },
-      {
-        onError: (e) => {
-          toast.error(e.message)
-          return
-        },
-      }
-    )
+    const created = await createInventoryItem({
+      ...cleanData,
+      ...cleanNumbers,
+    }).catch((e) => {
+      toast.error(e instanceof Error ? e.message : t("general.unknownError"))
+      return null
+    })
+
+    if (!created) {
+      return
+    }
+
+    const { inventory_item } = created
 
     await fetchQuery(`/vendor/inventory-items/${inventory_item.id}/location-levels/batch`, {
         method: "POST",
@@ -552,7 +553,7 @@ export function InventoryCreateForm({ locations }: InventoryCreateFormProps) {
               <Button
                 size="small"
                 className="whitespace-nowrap"
-                isLoading={isLoading}
+                isLoading={isLoading || form.formState.isSubmitting}
                 onClick={tab !== Tab.AVAILABILITY ? onNext : undefined}
                 key={tab === Tab.AVAILABILITY ? "details" : "pricing"}
                 type={tab === Tab.AVAILABILITY ? "submit" : "button"}

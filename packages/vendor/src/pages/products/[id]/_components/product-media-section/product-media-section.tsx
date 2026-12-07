@@ -9,6 +9,7 @@ import {
   Container,
   Heading,
   Text,
+  toast,
   Tooltip,
   usePrompt
 } from '@medusajs/ui';
@@ -51,7 +52,7 @@ export const ProductMediaSection = ({
     });
   };
 
-  const { mutateAsync } = useUpdateProduct(product.id);
+  const { mutate } = useUpdateProduct(product.id);
 
   const handleDelete = async () => {
     const ids = Object.keys(selection);
@@ -76,7 +77,7 @@ export const ProductMediaSection = ({
 
     const mediaToKeep = product.images?.filter(i => !ids.includes(i.id)).map(i => ({ url: i.url }));
 
-    await mutateAsync(
+    mutate(
       {
         images: mediaToKeep,
         thumbnail: includingThumbnail ? '' : undefined
@@ -84,6 +85,9 @@ export const ProductMediaSection = ({
       {
         onSuccess: () => {
           setSelection({});
+        },
+        onError: (error) => {
+          toast.error(error.message);
         }
       }
     );

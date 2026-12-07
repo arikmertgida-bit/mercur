@@ -126,7 +126,7 @@ const isDisplayablePrice = (price: HttpTypes.AdminPrice): boolean =>
 const useColumns = (product: HttpTypes.VendorProduct) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { mutateAsync } = useDeleteVariantLazy(product.id);
+  const { mutate: deleteVariant } = useDeleteVariantLazy(product.id);
   const prompt = usePrompt();
   const [searchParams] = useSearchParams();
 
@@ -155,7 +155,7 @@ const useColumns = (product: HttpTypes.VendorProduct) => {
         return;
       }
 
-      await mutateAsync(
+      deleteVariant(
         { variantId: id },
         {
           onError: (error) => {
@@ -164,7 +164,7 @@ const useColumns = (product: HttpTypes.VendorProduct) => {
         },
       );
     },
-    [mutateAsync, prompt, t],
+    [deleteVariant, prompt, t],
   );
 
   // Under SPEC-008 the variant table surfaces only axis attributes.

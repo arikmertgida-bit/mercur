@@ -83,9 +83,9 @@ export const CreateProductVariantForm = ({
     form.setValue("sku", generateVariantSku(seller), { shouldDirty: false })
   }, [seller, form])
 
-  const { mutateAsync, isPending } = useCreateProductVariant(product.id)
+  const { mutate, isPending } = useCreateProductVariant(product.id)
 
-  const handleSubmit = form.handleSubmit(async (data) => {
+  const handleSubmit = form.handleSubmit((data) => {
     const { title, sku, options } = data
     const { prices, inventory } = toVariantStockPayload({
       prices: data.prices ?? {},
@@ -104,7 +104,7 @@ export const CreateProductVariantForm = ({
       {}
     )
 
-    await mutateAsync(
+    mutate(
       {
         title,
         sku: sku || undefined,

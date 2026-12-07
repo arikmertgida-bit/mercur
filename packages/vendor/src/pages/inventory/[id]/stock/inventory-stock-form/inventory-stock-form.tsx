@@ -47,9 +47,9 @@ export const InventoryStockForm = ({
 
   const columns = useInventoryStockColumns(locations)
 
-  const { mutateAsync, isPending } = useBatchInventoryItemsLocationLevels()
+  const { mutate, isPending } = useBatchInventoryItemsLocationLevels()
 
-  const onSubmit = form.handleSubmit(async (data) => {
+  const onSubmit = form.handleSubmit((data) => {
     const create: NonNullable<BatchLevelsPayload["create"]> = []
     const update: NonNullable<BatchLevelsPayload["update"]> = []
     const toDelete: NonNullable<BatchLevelsPayload["delete"]> = []
@@ -92,7 +92,7 @@ export const InventoryStockForm = ({
       }
     }
 
-    await mutateAsync({ create, update, delete: toDelete, force: true }, {
+    mutate({ create, update, delete: toDelete, force: true }, {
       onSuccess: () => {
         toast.success(t("inventory.stock.successToast"))
         handleSuccess()

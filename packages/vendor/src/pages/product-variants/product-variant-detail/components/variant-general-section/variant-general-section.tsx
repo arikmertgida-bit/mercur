@@ -1,5 +1,5 @@
 import { Component, PencilSquare, Trash } from "@medusajs/icons"
-import { Badge, Container, Heading, usePrompt } from "@medusajs/ui"
+import { Badge, Container, Heading, toast, usePrompt } from "@medusajs/ui"
 import { useTranslation } from "react-i18next"
 import { useNavigate } from "react-router-dom"
 
@@ -20,7 +20,7 @@ export function VariantGeneralSection({
 
   const hasInventoryKit = (variant.inventory_items?.length ?? 0) > 1
 
-  const { mutateAsync } = useDeleteVariant(
+  const { mutate } = useDeleteVariant(
     variant.product_id ?? "",
     variant.id
   )
@@ -39,9 +39,12 @@ export function VariantGeneralSection({
       return
     }
 
-    await mutateAsync(undefined, {
+    mutate(undefined, {
       onSuccess: () => {
         navigate("..", { replace: true })
+      },
+      onError: (error) => {
+        toast.error(error.message)
       },
     })
   }

@@ -77,9 +77,9 @@ export const EditProductForm = ({ product }: EditProductFormProps) => {
     });
   }, [titleValue, form]);
 
-  const { mutateAsync, isPending } = useUpdateProduct(product.id);
+  const { mutate, isPending } = useUpdateProduct(product.id);
 
-  const handleSubmit = form.handleSubmit(async (data) => {
+  const handleSubmit = form.handleSubmit((data) => {
     if (!isSellerActive) {
       sellerSuspensionBridge.requestOpen();
       return;
@@ -88,7 +88,7 @@ export const EditProductForm = ({ product }: EditProductFormProps) => {
     const { description, discountable, handle, title } = data;
     const additional_data = data.additional_data;
 
-    const payload: Parameters<typeof mutateAsync>[0] = {
+    const payload: Parameters<typeof mutate>[0] = {
       description,
       discountable,
       handle,
@@ -98,7 +98,7 @@ export const EditProductForm = ({ product }: EditProductFormProps) => {
         : {}),
     };
 
-    await mutateAsync(
+    mutate(
       payload,
       {
         onSuccess: () => {

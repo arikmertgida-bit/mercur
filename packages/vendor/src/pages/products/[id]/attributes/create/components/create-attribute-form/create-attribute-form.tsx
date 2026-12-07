@@ -67,10 +67,10 @@ export const CreateAttributeForm = ({
 
   const useForVariants = useWatch({ control: form.control, name: "use_for_variants" })
 
-  const { mutateAsync: createAttribute, isPending } =
+  const { mutate: createAttribute, isPending } =
     useBatchProductAttributes(productId)
 
-  const handleSubmit = form.handleSubmit(async (data) => {
+  const handleSubmit = form.handleSubmit((data) => {
     const values = Array.isArray(data.values)
       ? data.values
       : data.values
@@ -78,7 +78,7 @@ export const CreateAttributeForm = ({
           .map((v) => v.trim())
           .filter(Boolean)
 
-    await createAttribute(
+    createAttribute(
       {
         add: [
           {

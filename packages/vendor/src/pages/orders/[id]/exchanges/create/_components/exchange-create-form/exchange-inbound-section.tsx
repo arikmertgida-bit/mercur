@@ -30,6 +30,7 @@ import {
 } from "./exchange-inbound-item"
 import { CreateExchangeSchemaType } from "./schema"
 import { getOrderChangeActionDetails } from "@lib/order-change-action"
+import { runInSequence } from "@lib/run-in-sequence"
 
 type ExchangePreview = HttpTypes.AdminOrderPreview
 
@@ -80,7 +81,7 @@ export const ExchangeInboundSection = ({
 
   const { setIsOpen } = useStackedModal()
 
-  const { mutateAsync: addInboundShipping } = useAddExchangeInboundShipping(
+  const { mutate: addInboundShipping } = useAddExchangeInboundShipping(
     exchange.id,
     order.id
   )
@@ -90,15 +91,13 @@ export const ExchangeInboundSection = ({
     order.id
   )
 
-  const { mutateAsync: updateInboundItem } = useUpdateExchangeInboundItem(
+  const { mutate: updateInboundItem } = useUpdateExchangeInboundItem(
     exchange.id,
     order.id
   )
 
-  const { mutateAsync: removeInboundItem } = useRemoveExchangeInboundItem(
-    exchange.id,
-    order.id
-  )
+  const { mutate: removeInboundItem, mutateAsync: removeInboundItemAsync } =
+    useRemoveExchangeInboundItem(exchange.id, order.id)
 
   /**
    * Only consider items that belong to this exchange.
@@ -236,22 +235,6 @@ export const ExchangeInboundSection = ({
   const showInboundItemsPlaceholder = !inboundItems.length
 
   const onItemsSelected = async () => {
-    if (itemsToAdd.length) {
-      await addInboundItem(
-        {
-          items: itemsToAdd.map((id) => ({
-            id,
-            quantity: 1,
-          })),
-        },
-        {
-          onError: (error) => {
-            toast.error(error.message)
-          },
-        }
-      )
-    }
-
     const removeActionIds = itemsToRemove.flatMap((itemToRemove) => {
       const actionId = previewInboundItems
         .find((i) => i.id === itemToRemove)
@@ -260,19 +243,23 @@ export const ExchangeInboundSection = ({
       return actionId ? [actionId] : []
     })
 
-    // Chained, not parallel: every removal mutates the same exchange's order
-    // change, and concurrent requests race on it.
-    await removeActionIds.reduce<Promise<void>>(
-      (previous, actionId) =>
-        previous.then(async () => {
-          await removeInboundItem(actionId, {
-            onError: (error) => {
-              toast.error(error.message)
-            },
-          })
-        }),
-      Promise.resolve()
-    )
+    try {
+      if (itemsToAdd.length) {
+        await addInboundItem({
+          items: itemsToAdd.map((id) => ({
+            id,
+            quantity: 1,
+          })),
+        })
+      }
+
+      await runInSequence(removeActionIds, removeInboundItemAsync)
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : t("general.unknownError")
+      )
+      return
+    }
 
     setIsOpen("inbound-items", false)
   }
@@ -288,11 +275,9 @@ export const ExchangeInboundSection = ({
   // Vendor doesn't have `useDeleteExchangeInboundShipping`; the backend
   // overwrites the previous SHIPPING_ADD action when a new one is added,
   // so we just call add. Errors surface via toast.
-  const onShippingOptionChange = async (
-    selectedOptionId: string | undefined
-  ) => {
+  const onShippingOptionChange = (selectedOptionId: string | undefined) => {
     if (selectedOptionId) {
-      await addInboundShipping(
+      addInboundShipping(
         { shipping_option_id: selectedOptionId },
         {
           onError: (error) => {

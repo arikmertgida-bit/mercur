@@ -266,8 +266,11 @@ const Fulfillment = ({
     statusTimestamp = fulfillment.shipped_at
   }
 
-  const { mutateAsync } = useCancelOrderFulfillment(order.id, fulfillment.id)
-  const { mutateAsync: markAsDelivered } = useMarkOrderFulfillmentAsDelivered(
+  const { mutate: cancelFulfillment } = useCancelOrderFulfillment(
+    order.id,
+    fulfillment.id
+  )
+  const { mutate: markAsDelivered } = useMarkOrderFulfillmentAsDelivered(
     order.id,
     fulfillment.id
   )
@@ -299,7 +302,7 @@ const Fulfillment = ({
     })
 
     if (res) {
-      await markAsDelivered(undefined, {
+      markAsDelivered(undefined, {
         onSuccess: () => {
           toast.success(
             t(
@@ -330,7 +333,7 @@ const Fulfillment = ({
     })
 
     if (res) {
-      await mutateAsync({}, {
+      cancelFulfillment({}, {
         onSuccess: () => {
           toast.success(t("orders.fulfillment.toast.canceled"))
         },

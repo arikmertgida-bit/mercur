@@ -142,12 +142,12 @@ export const ProductEditVariantForm = ({
     form.setValue("prices", defaultPrices, { shouldDirty: false })
   }, [defaultPrices, form])
 
-  const { mutateAsync, isPending } = useUpdateProductVariant(
+  const { mutate, isPending } = useUpdateProductVariant(
     variant.product_id ?? "",
     variant.id,
   )
 
-  const handleSubmit = form.handleSubmit(async (data) => {
+  const handleSubmit = form.handleSubmit((data) => {
     const {
       title,
       weight,
@@ -200,7 +200,7 @@ export const ProductEditVariantForm = ({
       return acc
     }, [])
 
-    await mutateAsync(
+    mutate(
       {
         weight: transformNullableFormNumber(weight),
         height: transformNullableFormNumber(height),

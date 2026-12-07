@@ -97,21 +97,28 @@ export const CampaignPromotionSection = ({
 
     /* Solution below isn't ideal, we should consider making additional backend logic for assigning/unassigning promotions from campaigns, especially batched */
 
-    await Promise.all(
-      keys.map((promotionId) =>
-        fetchQuery(`/vendor/promotions/${promotionId}`, {
-          method: "POST",
-          body: { campaign_id: null },
-        })
+    try {
+      await Promise.all(
+        keys.map((promotionId) =>
+          fetchQuery(`/vendor/promotions/${promotionId}`, {
+            method: "POST",
+            body: { campaign_id: null },
+          })
+        )
       )
-    )
-
-    queryClient.invalidateQueries({
-      queryKey: campaignsQueryKeys.details(),
-    })
-    queryClient.invalidateQueries({
-      queryKey: promotionsQueryKeys.all,
-    })
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : t("general.unknownError")
+      )
+      return
+    } finally {
+      queryClient.invalidateQueries({
+        queryKey: campaignsQueryKeys.details(),
+      })
+      queryClient.invalidateQueries({
+        queryKey: promotionsQueryKeys.all,
+      })
+    }
 
     toast.success(
       t("campaigns.promotions.toast.removed", { count: keys.length })
@@ -181,7 +188,7 @@ export const CampaignPromotionSection = ({
 
 const PromotionActions = ({ promotion }: { promotion: AdminPromotion }) => {
   const { t } = useTranslation()
-  const { mutateAsync } = useRemovePromotionFromCampaign(promotion.id)
+  const { mutate } = useRemovePromotionFromCampaign(promotion.id)
 
   const prompt = usePrompt()
 
@@ -201,7 +208,7 @@ const PromotionActions = ({ promotion }: { promotion: AdminPromotion }) => {
       return
     }
 
-    await mutateAsync(undefined, {
+    mutate(undefined, {
       onSuccess: () => {
         toast.success(t("campaigns.promotions.toast.removed", { count: 1 }))
       },

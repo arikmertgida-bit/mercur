@@ -71,7 +71,7 @@ export const EditPromotionDetailsForm = ({ promotion }: EditPromotionFormProps) 
     }
   });
 
-  const { mutateAsync, isPending } = useUpdatePromotion(promotion.id);
+  const { mutate, isPending } = useUpdatePromotion(promotion.id);
 
   const watchValueType = useWatch({
     control: form.control,
@@ -96,7 +96,7 @@ export const EditPromotionDetailsForm = ({ promotion }: EditPromotionFormProps) 
     }
   }, [canBeTaxInclusive, form]);
 
-  const handleSubmit = form.handleSubmit(async data => {
+  const handleSubmit = form.handleSubmit(data => {
     const value = parseFloat(String(data.value));
 
     if (isNaN(value) || value < 0) {
@@ -106,7 +106,7 @@ export const EditPromotionDetailsForm = ({ promotion }: EditPromotionFormProps) 
       return;
     }
 
-    await mutateAsync(
+    mutate(
       {
         is_automatic: data.is_automatic === 'true',
         status: data.status,

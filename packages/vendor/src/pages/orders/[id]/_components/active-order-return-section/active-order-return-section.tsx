@@ -29,7 +29,7 @@ export const ActiveOrderReturnSection = ({
   const isReturnRequest =
     orderChange?.change_type === "return_request" && !!returnId
 
-  const { mutateAsync: cancelReturn } = useCancelReturnRequest(
+  const { mutate: cancelReturn } = useCancelReturnRequest(
     returnId ?? "",
     orderPreview.id
   )
@@ -42,8 +42,8 @@ export const ActiveOrderReturnSection = ({
     navigate(`/orders/${orderPreview.id}/returns/create`)
   }
 
-  const onCancelReturn = async () => {
-    await cancelReturn(undefined, {
+  const onCancelReturn = () => {
+    cancelReturn(undefined, {
       onSuccess: () => {
         toast.success(t("orders.returns.toast.canceledSuccessfully"))
       },

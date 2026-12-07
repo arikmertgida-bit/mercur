@@ -26,7 +26,7 @@ export const ActiveOrderExchangeSection = ({
 
   const exchangeId = orderPreview?.order_change?.exchange_id || undefined
 
-  const { mutateAsync: cancelExchange } = useCancelExchangeBegin(
+  const { mutate: cancelExchange } = useCancelExchangeBegin(
     exchangeId ?? "",
     orderPreview.id
   )
@@ -39,8 +39,8 @@ export const ActiveOrderExchangeSection = ({
     navigate(`/orders/${orderPreview.id}/exchanges/create`)
   }
 
-  const onCancelExchange = async () => {
-    await cancelExchange(undefined, {
+  const onCancelExchange = () => {
+    cancelExchange(undefined, {
       onSuccess: () => {
         toast.success(t("orders.exchanges.toast.canceledSuccessfully"))
       },

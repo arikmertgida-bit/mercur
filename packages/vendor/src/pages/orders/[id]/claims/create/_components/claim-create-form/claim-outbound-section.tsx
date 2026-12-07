@@ -51,17 +51,17 @@ export const ClaimOutboundSection = ({
   const { t } = useTranslation()
   const { setIsOpen } = useStackedModal()
 
-  const { mutateAsync: addOutboundItem } = useAddClaimOutboundItems(
+  const { mutate: addOutboundItem } = useAddClaimOutboundItems(
     claim.id,
     order.id
   )
 
-  const { mutateAsync: updateOutboundItem } = useUpdateClaimOutboundItem(
+  const { mutate: updateOutboundItem } = useUpdateClaimOutboundItem(
     claim.id,
     order.id
   )
 
-  const { mutateAsync: removeOutboundItem } = useRemoveClaimOutboundItem(
+  const { mutate: removeOutboundItem } = useRemoveClaimOutboundItem(
     claim.id,
     order.id
   )
@@ -135,7 +135,7 @@ export const ClaimOutboundSection = ({
 
   const showOutboundItemsPlaceholder = !outboundItems.length
 
-  const onItemsSelected = async () => {
+  const onItemsSelected = () => {
     const alreadyAdded = new Set(
       previewOutboundItems
         .map((i) => i.variant_id)
@@ -145,23 +145,27 @@ export const ClaimOutboundSection = ({
       (id) => !alreadyAdded.has(id)
     )
 
-    if (variantsToAdd.length) {
-      await addOutboundItem(
-        {
-          items: variantsToAdd.map((variant_id) => ({
-            variant_id,
-            quantity: 1,
-          })),
-        },
-        {
-          onError: (error) => {
-            toast.error(error.message)
-          },
-        }
-      )
+    if (!variantsToAdd.length) {
+      setIsOpen(STACKED_MODAL_ID, false)
+      return
     }
 
-    setIsOpen(STACKED_MODAL_ID, false)
+    addOutboundItem(
+      {
+        items: variantsToAdd.map((variant_id) => ({
+          variant_id,
+          quantity: 1,
+        })),
+      },
+      {
+        onSuccess: () => {
+          setIsOpen(STACKED_MODAL_ID, false)
+        },
+        onError: (error) => {
+          toast.error(error.message)
+        },
+      }
+    )
   }
 
   return (
@@ -217,7 +221,7 @@ export const ClaimOutboundSection = ({
                   variant="primary"
                   size="small"
                   data-testid="claim-add-outbound-save"
-                  onClick={async () => await onItemsSelected()}
+                  onClick={onItemsSelected}
                 >
                   {t("actions.save")}
                 </Button>

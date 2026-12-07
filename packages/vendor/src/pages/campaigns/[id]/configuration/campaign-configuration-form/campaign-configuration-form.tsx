@@ -33,10 +33,10 @@ export const CampaignConfigurationForm = ({
     resolver: zodResolver(CampaignConfigurationSchema),
   })
 
-  const { mutateAsync, isPending } = useUpdateCampaign(campaign.id)
+  const { mutate, isPending } = useUpdateCampaign(campaign.id)
 
-  const handleSubmit = form.handleSubmit(async (data) => {
-    await mutateAsync(
+  const handleSubmit = form.handleSubmit((data) => {
+    mutate(
       {
         starts_at: data.starts_at || null,
         ends_at: data.ends_at || null,

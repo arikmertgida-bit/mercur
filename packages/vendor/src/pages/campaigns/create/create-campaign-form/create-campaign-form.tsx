@@ -20,7 +20,7 @@ export { CreateCampaignSchema } from "../../common/schema"
 export const CreateCampaignForm = () => {
   const { t } = useTranslation()
   const { handleSuccess } = useRouteModal()
-  const { mutateAsync, isPending } = useCreateCampaign()
+  const { mutate, isPending } = useCreateCampaign()
 
   const schema = useMemo(
     () =>
@@ -59,11 +59,11 @@ export const CreateCampaignForm = () => {
     resolver: zodResolver(schema),
   })
 
-  const handleSubmit = form.handleSubmit(async ({ campaign: data }) => {
+  const handleSubmit = form.handleSubmit(({ campaign: data }) => {
     const attribute = data.budget.attribute || null
     const type = attribute ? "use_by_attribute" : data.budget.type
 
-    await mutateAsync(
+    mutate(
       {
         name: data.name,
         description: data.description,

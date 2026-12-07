@@ -1,5 +1,5 @@
 import type { HttpTypes as VendorHttpTypes } from "@mercurjs/types"
-import { Button, Input } from "@medusajs/ui"
+import { Button, Input, toast } from "@medusajs/ui"
 import { useTranslation } from "react-i18next"
 import * as zod from "zod"
 import { Form } from "@components/common/form"
@@ -54,10 +54,10 @@ export const ProductAttributesForm = ({
     resolver: zodResolver(ProductAttributesSchema),
   })
 
-  const { mutateAsync, isPending } = useUpdateProduct(product.id)
+  const { mutate, isPending } = useUpdateProduct(product.id)
 
-  const handleSubmit = form.handleSubmit(async (data) => {
-    await mutateAsync(
+  const handleSubmit = form.handleSubmit((data) => {
+    mutate(
       {
         weight: data.weight ? data.weight : null,
         length: data.length ? data.length : null,
@@ -70,6 +70,9 @@ export const ProductAttributesForm = ({
       {
         onSuccess: () => {
           handleSuccess()
+        },
+        onError: (error) => {
+          toast.error(error.message)
         },
       }
     )

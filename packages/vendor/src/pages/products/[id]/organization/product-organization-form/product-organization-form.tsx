@@ -90,10 +90,10 @@ export const ProductOrganizationForm = ({
     resolver: zodResolver(ProductOrganizationSchema),
   });
 
-  const { mutateAsync, isPending } = useUpdateProduct(product.id);
+  const { mutate, isPending } = useUpdateProduct(product.id);
 
-  const handleSubmit = form.handleSubmit(async (data) => {
-    await mutateAsync(
+  const handleSubmit = form.handleSubmit((data) => {
+    mutate(
       {
         type_id: data.type_id || null,
         collection_id: data.collection_id || null,

@@ -6,7 +6,15 @@ import {
   TriangleLeftMini,
   TriangleRightMini,
 } from "@medusajs/icons"
-import { Button, IconButton, Text, Tooltip, clx, usePrompt } from "@medusajs/ui"
+import {
+  Button,
+  IconButton,
+  Text,
+  Tooltip,
+  clx,
+  toast,
+  usePrompt,
+} from "@medusajs/ui"
 import { useCallback, useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Link, useLocation } from "react-router-dom"
@@ -25,7 +33,7 @@ export const ProductMediaGallery = ({ product }: ProductMediaGalleryProps) => {
 
   const { t } = useTranslation()
   const prompt = usePrompt()
-  const { mutateAsync, isPending } = useUpdateProduct(product.id)
+  const { mutate, isPending } = useUpdateProduct(product.id)
 
   const media = getMedia(product.images, product.thumbnail)
 
@@ -95,10 +103,17 @@ export const ProductMediaGallery = ({ product }: ProductMediaGalleryProps) => {
       setCurr((prev) => prev - 1)
     }
 
-    await mutateAsync({
-      images: mediaToKeep,
-      thumbnail: current.isThumbnail ? "" : undefined,
-    })
+    mutate(
+      {
+        images: mediaToKeep,
+        thumbnail: current.isThumbnail ? "" : undefined,
+      },
+      {
+        onError: (error) => {
+          toast.error(error.message)
+        },
+      }
+    )
   }
 
   useEffect(() => {
