@@ -52,10 +52,10 @@ export const StoreAddressForm = ({ seller }: StoreAddressFormProps) => {
     },
   });
 
-  const { mutateAsync, isPending } = useUpdateSellerAddress(seller.id);
+  const { mutate, isPending } = useUpdateSellerAddress(seller.id);
 
-  const handleSubmit = form.handleSubmit(async (values) => {
-    await mutateAsync(
+  const handleSubmit = form.handleSubmit((values) => {
+    mutate(
       {
         name: values.name,
         address_1: values.address_1 || null,

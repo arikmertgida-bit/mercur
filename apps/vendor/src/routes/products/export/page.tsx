@@ -12,7 +12,7 @@ function ExportProductsContent() {
   const { t } = useTranslation()
   const { handleSuccess } = useRouteModal()
 
-  const { mutateAsync: exportProducts, isPending } = useExportProducts({
+  const { mutate: exportProducts, isPending } = useExportProducts({
     onSuccess: (data) => {
       if (data.url) {
         const a = document.createElement("a")
@@ -33,8 +33,8 @@ function ExportProductsContent() {
     },
   })
 
-  const handleExport = async () => {
-    await exportProducts()
+  const handleExport = () => {
+    exportProducts()
   }
 
   return (

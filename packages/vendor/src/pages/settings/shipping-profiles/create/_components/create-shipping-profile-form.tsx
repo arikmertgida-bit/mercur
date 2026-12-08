@@ -28,10 +28,10 @@ export const CreateShippingProfileForm = () => {
     resolver: zodResolver(CreateShippingProfileSchema),
   })
 
-  const { mutateAsync, isPending } = useCreateShippingProfile()
+  const { mutate, isPending } = useCreateShippingProfile()
 
-  const handleSubmit = form.handleSubmit(async (values) => {
-    await mutateAsync(
+  const handleSubmit = form.handleSubmit((values) => {
+    mutate(
       { name: values.name, type: values.type },
       {
         onSuccess: ({ shipping_profile }) => {

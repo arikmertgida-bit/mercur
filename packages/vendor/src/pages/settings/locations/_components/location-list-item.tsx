@@ -88,7 +88,7 @@ function LocationListItem(props: LocationProps) {
   const { t, i18n } = useTranslation();
   const prompt = usePrompt();
 
-  const { mutateAsync: deleteLocation } = useDeleteStockLocation(location.id);
+  const { mutate: deleteLocation } = useDeleteStockLocation(location.id);
 
   const handleDelete = async () => {
     const result = await prompt({
@@ -104,10 +104,10 @@ function LocationListItem(props: LocationProps) {
       return;
     }
 
-    await deleteLocation(undefined, {
+    deleteLocation(undefined, {
       onSuccess: () => {
         toast.success(
-          t("shippingProfile.delete.successToast", {
+          t("stockLocations.delete.successToast", {
             name: location.name,
           }),
         );

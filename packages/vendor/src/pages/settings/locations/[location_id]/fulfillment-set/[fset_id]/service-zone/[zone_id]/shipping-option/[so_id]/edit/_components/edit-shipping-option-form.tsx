@@ -73,17 +73,17 @@ export const EditShippingOptionForm = ({
     resolver: zodResolver(EditShippingOptionSchema),
   })
 
-  const { mutateAsync, isPending: isLoading } = useUpdateShippingOptions(
+  const { mutate, isPending: isLoading } = useUpdateShippingOptions(
     shippingOption.id
   )
 
-  const handleSubmit = form.handleSubmit(async (values) => {
+  const handleSubmit = form.handleSubmit((values) => {
     const rules = buildShippingOptionRules(
       shippingOption,
       !!values.enabled_in_store
     )
 
-    await mutateAsync(
+    mutate(
       {
         name: values.name,
         price_type: toShippingOptionPriceType(values.price_type),

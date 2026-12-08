@@ -48,12 +48,12 @@ export function CreateServiceZoneForm({
     resolver: zodResolver(CreateServiceZoneSchema),
   })
 
-  const { mutateAsync, isPending } = useCreateFulfillmentSetServiceZone(
+  const { mutate, isPending } = useCreateFulfillmentSetServiceZone(
     fulfillmentSet.id
   )
 
-  const handleSubmit = form.handleSubmit(async (data) => {
-    await mutateAsync(
+  const handleSubmit = form.handleSubmit((data) => {
+    mutate(
       {
         name: data.name,
         geo_zones: data.countries.map(({ iso_2 }) => ({

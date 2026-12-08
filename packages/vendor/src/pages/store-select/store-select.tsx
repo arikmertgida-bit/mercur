@@ -1,6 +1,6 @@
 import { Children, ReactNode } from "react";
 import { ChevronRight, Plus, Spinner } from "@medusajs/icons";
-import { Avatar, Heading, StatusBadge, Text } from "@medusajs/ui";
+import { Avatar, Heading, StatusBadge, Text, toast } from "@medusajs/ui";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
@@ -60,11 +60,18 @@ const StoreSelectList = ({
 }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { mutateAsync: selectSeller } = useSelectSeller();
+  const { mutate: selectSeller } = useSelectSeller();
 
-  const handleSelect = async (sellerId: string) => {
-    await selectSeller({ seller_id: sellerId });
-    navigate("/", { replace: true });
+  const handleSelect = (sellerId: string) => {
+    selectSeller(
+      { seller_id: sellerId },
+      {
+        onSuccess: () => navigate("/", { replace: true }),
+        onError: (error) => {
+          toast.error(error.message);
+        },
+      },
+    );
   };
 
   return (

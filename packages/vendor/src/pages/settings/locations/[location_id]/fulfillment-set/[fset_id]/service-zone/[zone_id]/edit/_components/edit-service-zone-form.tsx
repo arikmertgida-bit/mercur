@@ -33,11 +33,11 @@ export const EditServiceZoneForm = ({
     },
   })
 
-  const { mutateAsync, isPending: isLoading } =
+  const { mutate, isPending: isLoading } =
     useUpdateFulfillmentSetServiceZone(fulfillmentSetId, zone.id)
 
-  const handleSubmit = form.handleSubmit(async (values) => {
-    await mutateAsync(
+  const handleSubmit = form.handleSubmit((values) => {
+    mutate(
       {
         name: values.name,
       },

@@ -35,7 +35,7 @@ const CollectionRequestCreateForm = () => {
     resolver: zodResolver(CreateCollectionRequestSchema),
   });
 
-  const { mutateAsync, isPending } = useCreateProductCollectionRequest();
+  const { mutate, isPending } = useCreateProductCollectionRequest();
 
   const titleValue = useWatch({ control: form.control, name: "title" });
 
@@ -46,8 +46,8 @@ const CollectionRequestCreateForm = () => {
     });
   }, [titleValue, form]);
 
-  const handleSubmit = form.handleSubmit(async (data) => {
-    await mutateAsync(data, {
+  const handleSubmit = form.handleSubmit((data) => {
+    mutate(data, {
       onSuccess: () => {
         toast.success(t("requests.collections.create.successToast"));
         handleSuccess(`/requests/collections`);

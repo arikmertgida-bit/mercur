@@ -1,3 +1,4 @@
+import { toast } from "@medusajs/ui";
 import { useCallback, useContext, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -96,15 +97,18 @@ export const useGlobalShortcuts = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
-  const { mutateAsync } = useLogout();
+  const { mutate } = useLogout();
   // Read directly: `usePermissions` throws outside a provider.
   const permissions = useContext(PermissionsContext);
 
-  const handleLogout = async () => {
-    await mutateAsync(undefined, {
+  const handleLogout = () => {
+    mutate(undefined, {
       onSuccess: () => {
         queryClient.clear();
         navigate("/login");
+      },
+      onError: (error) => {
+        toast.error(error.message);
       },
     });
   };

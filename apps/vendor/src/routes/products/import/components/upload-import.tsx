@@ -16,7 +16,7 @@ export const UploadImport = ({ onSuccess }: UploadImportProps) => {
   const { t } = useTranslation()
   const [file, setFile] = useState<FileType | null>(null)
 
-  const { mutateAsync: importProducts, isPending } = useImportProducts({
+  const { mutate: importProducts, isPending } = useImportProducts({
     onSuccess: (data) => {
       toast.success(
         t("productImportExport.importSuccessToast", {
@@ -37,11 +37,11 @@ export const UploadImport = ({ onSuccess }: UploadImportProps) => {
     }
   }
 
-  const handleImport = async () => {
+  const handleImport = () => {
     if (!file) {
       return
     }
-    await importProducts(file.file)
+    importProducts(file.file)
   }
 
   const handleRemoveFile = () => {

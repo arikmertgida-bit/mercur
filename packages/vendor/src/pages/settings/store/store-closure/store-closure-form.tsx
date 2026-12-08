@@ -40,10 +40,10 @@ export const StoreClosureForm = ({ seller }: StoreClosureFormProps) => {
     resolver: zodResolver(StoreClosureSchema),
   });
 
-  const { mutateAsync, isPending } = useUpdateSeller(seller.id);
+  const { mutate, isPending } = useUpdateSeller(seller.id);
 
-  const handleSubmit = form.handleSubmit(async (data) => {
-    await mutateAsync(
+  const handleSubmit = form.handleSubmit((data) => {
+    mutate(
       {
         closed_from: data.closed_from || null,
         closed_to: data.closed_to || null,

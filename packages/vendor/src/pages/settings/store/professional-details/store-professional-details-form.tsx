@@ -39,12 +39,12 @@ export const StoreProfessionalDetailsForm = ({
     },
   });
 
-  const { mutateAsync, isPending } = useUpdateSellerProfessionalDetails(
+  const { mutate, isPending } = useUpdateSellerProfessionalDetails(
     seller.id,
   );
 
-  const handleSubmit = form.handleSubmit(async (values) => {
-    await mutateAsync(
+  const handleSubmit = form.handleSubmit((values) => {
+    mutate(
       {
         corporate_name: values.corporate_name || null,
         registration_number: values.registration_number || null,

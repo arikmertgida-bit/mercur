@@ -93,7 +93,7 @@ export function EditShippingOptionsPricingForm({
     resolver: zodResolver(EditShippingOptionPricingSchema),
   })
 
-  const { mutateAsync, isPending } = useUpdateShippingOptions(shippingOption.id)
+  const { mutate, isPending } = useUpdateShippingOptions(shippingOption.id)
 
   const {
     currency_code,
@@ -133,7 +133,7 @@ export function EditShippingOptionsPricingForm({
 
   const data = useMemo(() => [[...(currencies || [])]], [currencies])
 
-  const handleSubmit = form.handleSubmit(async (data) => {
+  const handleSubmit = form.handleSubmit((data) => {
     const currencyPrices = Object.entries(data.currency_prices)
       .map(([code, value]) => {
         if (
@@ -215,7 +215,7 @@ export function EditShippingOptionsPricingForm({
       ...conditionalRegionPrices,
     ]
 
-    await mutateAsync(
+    mutate(
       { prices: allPrices },
       {
         onSuccess: () => {

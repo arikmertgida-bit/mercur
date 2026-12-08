@@ -30,10 +30,10 @@ const TagRequestCreateForm = () => {
     resolver: zodResolver(CreateTagRequestSchema),
   });
 
-  const { mutateAsync, isPending } = useCreateProductTagRequest();
+  const { mutate, isPending } = useCreateProductTagRequest();
 
-  const handleSubmit = form.handleSubmit(async (data) => {
-    await mutateAsync(data, {
+  const handleSubmit = form.handleSubmit((data) => {
+    mutate(data, {
       onSuccess: () => {
         toast.success(t("requests.tags.create.successToast"));
         handleSuccess(`/requests/tags`);

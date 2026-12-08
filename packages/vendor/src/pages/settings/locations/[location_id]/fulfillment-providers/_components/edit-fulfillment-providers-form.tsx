@@ -102,15 +102,15 @@ export const LocationEditFulfillmentProvidersForm = ({
     pageSize: PAGE_SIZE,
   })
 
-  const { mutateAsync, isPending: isMutating } =
+  const { mutate, isPending: isMutating } =
     useUpdateStockLocationFulfillmentProviders(location.id)
 
-  const handleSubmit = form.handleSubmit(async (data) => {
+  const handleSubmit = form.handleSubmit((data) => {
     const originalIds = location.fulfillment_providers?.map((sc) => sc.id)
 
     const arr = data.fulfillment_providers ?? []
 
-    await mutateAsync(
+    mutate(
       {
         add: arr.filter((i) => !originalIds?.includes(i)),
         remove: originalIds?.filter((i) => !arr.includes(i)),

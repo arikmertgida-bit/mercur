@@ -49,7 +49,7 @@ const CategoryRequestCreateForm = () => {
     resolver: zodResolver(CreateCategoryRequestSchema),
   });
 
-  const { mutateAsync, isPending } = useCreateProductCategoryRequest();
+  const { mutate, isPending } = useCreateProductCategoryRequest();
 
   const nameValue = useWatch({ control: form.control, name: "name" });
 
@@ -60,9 +60,9 @@ const CategoryRequestCreateForm = () => {
     });
   }, [nameValue, form]);
 
-  const handleSubmit = form.handleSubmit(async ({ handle, ...data }) => {
+  const handleSubmit = form.handleSubmit(({ handle, ...data }) => {
     const payload = handle ? { ...data, handle } : data;
-    await mutateAsync(payload, {
+    mutate(payload, {
       onSuccess: () => {
         toast.success(t("requests.categories.create.successToast"));
         handleSuccess(`/requests/categories`);

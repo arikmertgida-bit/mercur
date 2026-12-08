@@ -30,10 +30,10 @@ const ReturnReasonRequestCreateForm = () => {
     resolver: zodResolver(CreateReturnReasonRequestSchema),
   });
 
-  const { mutateAsync, isPending } = useCreateReturnReasonRequest();
+  const { mutate, isPending } = useCreateReturnReasonRequest();
 
-  const handleSubmit = form.handleSubmit(async (data) => {
-    await mutateAsync(data, {
+  const handleSubmit = form.handleSubmit((data) => {
+    mutate(data, {
       onSuccess: () => {
         toast.success(
           t("returnReasons.create.successToast", { label: data.label }),

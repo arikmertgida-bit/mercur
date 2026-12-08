@@ -5,7 +5,6 @@ import {
   findUnhandledMutations,
   unhandledMutationCounts,
 } from "./unhandled-mutation-rejection"
-import { PENDING_9H5 } from "./unhandled-mutation-rejection.pending"
 
 const ROOT = fileURLToPath(new URL("../../../../../", import.meta.url))
 const DIRS = [
@@ -37,15 +36,9 @@ describe("unhandled mutation rejections", () => {
     ])
   })
 
-  it("no file leaves a mutateAsync rejection uncaught beyond the 9h-5 list", () => {
+  it("no file leaves a mutateAsync rejection uncaught", () => {
     const counts = unhandledMutationCounts(ROOT, DIRS)
 
-    const unexpected = [...counts].filter(
-      ([file, count]) => count > (PENDING_9H5[file] ?? 0)
-    )
-    const fixed = Object.keys(PENDING_9H5).filter((file) => !counts.has(file))
-
-    expect(unexpected).toEqual([])
-    expect(fixed).toEqual([])
+    expect([...counts]).toEqual([])
   })
 })

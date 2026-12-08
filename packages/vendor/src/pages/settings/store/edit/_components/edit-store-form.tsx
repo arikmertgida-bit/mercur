@@ -201,7 +201,7 @@ export const EditStoreForm = ({ seller }: EditStoreFormProps) => {
     keyName: "field_id",
   });
 
-  const { mutateAsync, isPending } = useUpdateSeller(seller.id);
+  const { mutate, isPending } = useUpdateSeller(seller.id);
 
   const handleSubmit = form.handleSubmit(async (values) => {
     let logoUrl: string | null = null;
@@ -229,13 +229,13 @@ export const EditStoreForm = ({ seller }: EditStoreFormProps) => {
         bannerUrl = values.bannerMedia[0].url;
       }
     } catch (error) {
-      if (error instanceof Error) {
-        toast.error(error.message);
-      }
+      toast.error(
+        error instanceof Error ? error.message : t("general.unknownError"),
+      );
       return;
     }
 
-    await mutateAsync(
+    mutate(
       {
         name: values.name,
         handle: values.handle || undefined,
@@ -576,7 +576,11 @@ export const EditStoreForm = ({ seller }: EditStoreFormProps) => {
                 {t("actions.cancel")}
               </Button>
             </RouteDrawer.Close>
-            <Button size="small" type="submit" isLoading={isPending}>
+            <Button
+              size="small"
+              type="submit"
+              isLoading={isPending || form.formState.isSubmitting}
+            >
               {t("actions.save")}
             </Button>
           </div>

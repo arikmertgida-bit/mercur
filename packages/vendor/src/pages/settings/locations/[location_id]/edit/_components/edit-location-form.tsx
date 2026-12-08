@@ -50,12 +50,12 @@ export const EditLocationForm = ({ location }: EditLocationFormProps) => {
     resolver: zodResolver(EditLocationSchema),
   })
 
-  const { mutateAsync, isPending } = useUpdateStockLocation(location.id)
+  const { mutate, isPending } = useUpdateStockLocation(location.id)
 
-  const handleSubmit = form.handleSubmit(async (values) => {
+  const handleSubmit = form.handleSubmit((values) => {
     const { name, address } = values
 
-    await mutateAsync(
+    mutate(
       {
         name: name,
         address: address,

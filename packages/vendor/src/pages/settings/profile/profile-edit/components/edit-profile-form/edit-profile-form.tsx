@@ -50,10 +50,10 @@ export const EditProfileForm = () => {
     a.display_name.localeCompare(b.display_name)
   )
 
-  const { mutateAsync: updateMe, isPending } = useUpdateMe()
+  const { mutate: updateMe, isPending } = useUpdateMe()
 
-  const handleSubmit = form.handleSubmit(async (values) => {
-    await updateMe(
+  const handleSubmit = form.handleSubmit((values) => {
+    updateMe(
       {
         first_name: values.first_name || null,
         last_name: values.last_name || null,

@@ -235,7 +235,9 @@ const Inner = ({
         {...attributes}
         ref={combinedRed}
         className="txt-compact-small w-full flex-1 cursor-default appearance-none bg-transparent pl-[60px] text-right outline-none"
-        value={localValue || undefined}
+        // Never undefined: the library clears its own text when `value` turns
+        // undefined, so a "-" or "," typed over a saved amount vanished.
+        value={localValue}
         onValueChange={handleValueChange}
         formatValueOnBlur
         onBlur={() => {

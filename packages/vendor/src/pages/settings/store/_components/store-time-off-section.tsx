@@ -38,7 +38,7 @@ const TimeOffNoteCell = ({ note }: { note: string | null }) => (
 const TimeOffActions = ({ sellerId }: { sellerId: string }) => {
   const { t } = useTranslation();
   const prompt = usePrompt();
-  const { mutateAsync: updateSeller } = useUpdateSeller(sellerId);
+  const { mutate: updateSeller } = useUpdateSeller(sellerId);
 
   const handleDelete = async () => {
     const confirmed = await prompt({
@@ -50,7 +50,7 @@ const TimeOffActions = ({ sellerId }: { sellerId: string }) => {
 
     if (!confirmed) return;
 
-    await updateSeller(
+    updateSeller(
       { closed_from: null, closed_to: null, closure_note: null },
       {
         onSuccess: () => {

@@ -53,11 +53,11 @@ export function EditServiceZoneAreasForm({
     resolver: zodResolver(EditeServiceZoneSchema),
   })
 
-  const { mutateAsync: editServiceZone, isPending: isLoading } =
+  const { mutate: editServiceZone, isPending: isLoading } =
     useUpdateFulfillmentSetServiceZone(fulfillmentSetId, zone.id)
 
-  const handleSubmit = form.handleSubmit(async (data) => {
-    await editServiceZone(
+  const handleSubmit = form.handleSubmit((data) => {
+    editServiceZone(
       {
         geo_zones: data.countries.map(({ iso_2 }) => ({
           country_code: iso_2,

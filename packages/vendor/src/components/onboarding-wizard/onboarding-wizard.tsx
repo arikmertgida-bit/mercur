@@ -1,3 +1,4 @@
+import { toast } from "@medusajs/ui";
 import { AnimatePresence } from "motion/react";
 import { useNavigate } from "react-router-dom";
 
@@ -20,7 +21,7 @@ type OnboardingWizardProps = {
 
 export const OnboardingWizard = ({ memberEmail }: OnboardingWizardProps) => {
   const navigate = useNavigate();
-  const { mutateAsync: logoutMutation } = useLogout();
+  const { mutate: logoutMutation } = useLogout();
   const { seller_members } = useSellers(useLinkQuery("seller"));
   const hasStores = (seller_members?.length ?? 0) > 0;
 
@@ -38,13 +39,16 @@ export const OnboardingWizard = ({ memberEmail }: OnboardingWizardProps) => {
 
   const currentStepId = WIZARD_STEPS[currentStep]?.id ?? DEFAULT_WIZARD_STEP_ID;
 
-  const handleBack = async () => {
+  const handleBack = () => {
     if (currentStep === 0) {
       if (hasStores) {
         navigate("/store-select", { replace: true });
       } else {
-        await logoutMutation(undefined, {
+        logoutMutation(undefined, {
           onSuccess: () => queryClient.clear(),
+          onError: (error) => {
+            toast.error(error.message);
+          },
           onSettled: () => navigate("/login"),
         });
       }

@@ -86,15 +86,15 @@ export const LocationEditSalesChannelsForm = ({
   const columns = useColumns()
   const emptyState = hooks.useSalesChannelTableEmptyState()
 
-  const { mutateAsync, isPending: isMutating } =
+  const { mutate, isPending: isMutating } =
     useUpdateStockLocationSalesChannels(location.id)
 
-  const handleSubmit = form.handleSubmit(async (data) => {
+  const handleSubmit = form.handleSubmit((data) => {
     const originalIds = location.sales_channels?.map((sc) => sc.id)
 
     const arr = data.sales_channels ?? []
 
-    await mutateAsync(
+    mutate(
       {
         add: arr.filter((i) => !originalIds?.includes(i)),
         remove: originalIds?.filter((i) => !arr.includes(i)),

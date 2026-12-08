@@ -22,6 +22,7 @@ import {
   IconButton,
   Text,
   clx,
+  toast,
 } from "@medusajs/ui";
 import { Fragment, useMemo } from "react";
 import { Collapsible as RadixCollapsible } from "radix-ui";
@@ -283,12 +284,19 @@ const StoreList = ({ currentSellerId }: { currentSellerId: string }) => {
   const navigate = useNavigate();
   const { seller_member } = useMe();
   const { seller_members } = useSellers();
-  const { mutateAsync: selectSeller } = useSelectSeller();
+  const { mutate: selectSeller } = useSelectSeller();
 
-  const handleSelect = async (sellerId: string) => {
+  const handleSelect = (sellerId: string) => {
     if (sellerId === currentSellerId) return;
-    await selectSeller({ seller_id: sellerId });
-    navigate("/", { replace: true });
+    selectSeller(
+      { seller_id: sellerId },
+      {
+        onSuccess: () => navigate("/", { replace: true }),
+        onError: (error) => {
+          toast.error(error.message);
+        },
+      },
+    );
   };
 
   return (

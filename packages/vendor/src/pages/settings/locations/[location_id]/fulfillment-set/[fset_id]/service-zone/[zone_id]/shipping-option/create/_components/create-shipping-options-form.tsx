@@ -110,9 +110,9 @@ export function CreateShippingOptionsForm({
   const isCalculatedPriceType =
     useWatch({ control: form.control, name: "price_type" }) === ShippingOptionPriceType.Calculated
 
-  const { mutateAsync, isPending: isLoading } = useCreateShippingOptions()
+  const { mutate, isPending: isLoading } = useCreateShippingOptions()
 
-  const handleSubmit = form.handleSubmit(async (data) => {
+  const handleSubmit = form.handleSubmit((data) => {
     const currencyPrices = Object.entries(data.currency_prices)
       .map(([code, value]) => {
         if (!value) {
@@ -168,7 +168,7 @@ export function CreateShippingOptionsForm({
         )
       : undefined
 
-    await mutateAsync(
+    mutate(
       {
         name: data.name,
         service_zone_id: zone.id,

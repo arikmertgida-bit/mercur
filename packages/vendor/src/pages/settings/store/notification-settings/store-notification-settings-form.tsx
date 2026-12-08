@@ -77,9 +77,9 @@ export const StoreNotificationSettingsForm = ({
     resolver: zodResolver(NotificationSettingsSchema),
   });
 
-  const { mutateAsync, isPending } = useUpdateNotificationPreferences();
+  const { mutate, isPending } = useUpdateNotificationPreferences();
 
-  const handleSubmit = form.handleSubmit(async (values) => {
+  const handleSubmit = form.handleSubmit((values) => {
     const nextPreferences: NotificationPreferenceEntry[] = CATEGORY_TYPES.map(
       (notificationType) => ({
       notificationType,
@@ -87,7 +87,7 @@ export const StoreNotificationSettingsForm = ({
       })
     );
 
-    await mutateAsync(nextPreferences, {
+    mutate(nextPreferences, {
       onSuccess: () => {
         notificationPreferencesBridge.publishChanged();
         toast.success(t("store.notificationSettings.edit.successToast"));

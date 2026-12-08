@@ -30,10 +30,10 @@ const TypeRequestCreateForm = () => {
     resolver: zodResolver(CreateTypeRequestSchema),
   });
 
-  const { mutateAsync, isPending } = useCreateProductTypeRequest();
+  const { mutate, isPending } = useCreateProductTypeRequest();
 
-  const handleSubmit = form.handleSubmit(async (data) => {
-    await mutateAsync(data, {
+  const handleSubmit = form.handleSubmit((data) => {
+    mutate(data, {
       onSuccess: () => {
         toast.success(t("requests.types.create.successToast"));
         handleSuccess(`/requests/types`);
