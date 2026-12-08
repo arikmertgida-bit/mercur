@@ -11,8 +11,9 @@ import {
   promotionsInSellerScope,
   PromotionMatchableProduct,
 } from './promotion-index'
-import { SearchDoc, SearchDocAttribute, SearchDocPrice } from './types'
+import { IndexableSearchDoc, SearchDocAttribute, SearchDocPrice } from './types'
 import { type GraphList, presentItems } from '../graph-list'
+import { loadProductImageVectors } from '../image-embedding/vectors'
 
 export type SearchRegion = {
   id: string
@@ -77,6 +78,7 @@ export type SearchProductRow = {
   variants?: GraphList<ProductVariantInventoryRow>
   product_attribute_values?: GraphList<ProductAttributeValueRow>
   sellers?: GraphList<ProductSellerRow>
+  images?: GraphList<{ id: string; url: string; rank?: number | null }>
 }
 
 // Curated list — never `+`-prefixed on a default product list, which 500s
@@ -116,6 +118,9 @@ export const searchProductFields = [
   'sellers.is_premium',
   'sellers.closed_from',
   'sellers.closed_to',
+  'images.id',
+  'images.url',
+  'images.rank',
 ]
 
 // Meilisearch has no notion of "now" — a closure window's start/end can't
@@ -271,7 +276,7 @@ export const buildProductDocs = async (
   activePromotions: IndexedProductPromotion[] = [],
   upcomingPromotions: IndexedProductPromotion[] = []
 ): Promise<{
-  docs: SearchDoc[]
+  docs: IndexableSearchDoc[]
   attributesByProduct: Map<
     string,
     { tokens: string[]; attributes: SearchDocAttribute[] }
@@ -295,11 +300,15 @@ export const buildProductDocs = async (
     }
   }
 
+  // Stored vectors only — a stock, campaign or seller reindex replaces the
+  // whole document and must carry them over without running the model.
+  const imageVectors = await loadProductImageVectors(container, products)
+
   const attributesByProduct = new Map<
     string,
     { tokens: string[]; attributes: SearchDocAttribute[] }
   >()
-  const docs: SearchDoc[] = products.map((product) => {
+  const docs: IndexableSearchDoc[] = products.map((product) => {
     const attrs = buildAttributes(product)
     attributesByProduct.set(product.id, attrs)
     const seller = presentItems(product.sellers)[0]
@@ -353,6 +362,7 @@ export const buildProductDocs = async (
         matchableProduct,
         promotionsInSellerScope(upcomingPromotions, seller?.id)
       ),
+      image_vectors: imageVectors.get(product.id) ?? null,
     }
   })
 

@@ -2,6 +2,7 @@ import type {
   FacetHit,
   Index,
   Meilisearch as MeilisearchClient,
+  Task,
 } from 'meilisearch' with { 'resolution-mode': 'import' }
 
 import {
@@ -16,7 +17,10 @@ import {
   SIZE_ATTRIBUTE_HANDLES,
 } from './meilisearch-types'
 import { mapSort, RANKING_RULES } from './ranking'
+import { STEP, StepOutcome, walkPages } from '../sequential'
+import { EMBEDDING_DIMENSIONS, IMAGE_EMBEDDER } from '../visual-search/constants'
 import {
+  IndexableSearchDoc,
   SearchDoc,
   SearchFacetAttribute,
   SearchFacetValue,
@@ -78,10 +82,81 @@ type DisjunctiveFacetKey = (typeof DISJUNCTIVE_FACET_KEYS)[number]
 // monitor Meilisearch resource usage before increasing beyond this value.
 const MAX_TOTAL_HITS = 1_000_000
 
+// Product-image vectors come from our own model (kayi_visual_search), so
+// Meilisearch never embeds anything itself. With a userProvided embedder every
+// written document must carry `_vectors.image` (null when it has none):
+// v1.46 fails the whole batch otherwise — see enrichSearchDoc.
+export const PRODUCT_INDEX_EMBEDDERS = {
+  [IMAGE_EMBEDDER]: { source: 'userProvided' as const, dimensions: EMBEDDING_DIMENSIONS },
+}
+
+const TASK_TIMEOUT_MS = 120_000
+const EMBEDDER_BACKFILL_PAGE = 1000
+
+export function assertTaskSucceeded(task: Pick<Task, 'status' | 'error' | 'uid'>, action: string): void {
+  if (task.status !== 'succeeded') {
+    throw new Error(
+      `[search] Meilisearch task ${task.uid} could not ${action}: ${task.status}${
+        task.error ? ` — ${task.error.code}: ${task.error.message}` : ''
+      }`
+    )
+  }
+}
+
+export function enrichSearchDoc(indexable: IndexableSearchDoc): MeilisearchIndexedDoc {
+  const { image_vectors: imageVectors, ...doc } = indexable
+  const prices = doc.prices ?? {}
+  // Single-default-region simplification: this deployment currently runs one
+  // active region/currency, so the first indexed price is the default price.
+  // A genuinely multi-region marketplace would need per-region sortable
+  // fields declared ahead of time — revisit if/when that becomes real.
+  const defaultPrice = Object.values(prices)[0]
+  const categoryIds = doc.category_ids ?? []
+  const categoryLabels = doc.categories ?? []
+  const attributes = doc.attributes ?? []
+
+  const valuesForHandles = (handles: Set<string>): string[] =>
+    attributes
+      .filter((attribute) => handles.has(attribute.handle.toLowerCase()))
+      .flatMap((attribute) => attribute.values.map((value) => value.name))
+
+  return {
+    ...doc,
+    default_price_amount: defaultPrice?.calculated_amount ?? null,
+    // Label first, id second — Meilisearch's facet-search (`facetQuery`,
+    // used by searchFacetValues for the sidebar's Collection/Type search
+    // box) matches on a PREFIX of the whole facet value, not a substring
+    // anywhere within it. An id-first token would put an opaque, unrelated
+    // prefix ("pcol_01…") in front of every label, so a query for the
+    // label's own text would never match. category_facets/attribute_facets
+    // keep the id-first convention (`decodeFacetToken` still destructures
+    // them as [id, ...]) since nothing does a facetQuery search on those
+    // today — this order only applies to the two fields that do.
+    collection_facet: doc.collection_id
+      ? encodeFacetToken(doc.collection ?? doc.collection_id, doc.collection_id)
+      : undefined,
+    type_facet: doc.type_id
+      ? encodeFacetToken(doc.type_title ?? doc.type_id, doc.type_id)
+      : undefined,
+    category_facets: categoryIds.map((id, index) =>
+      encodeFacetToken(id, categoryLabels[index] ?? id)
+    ),
+    attribute_facets: attributes.flatMap((attribute) =>
+      attribute.values.map((value) =>
+        encodeFacetToken(attribute.handle, attribute.name, value.id, value.name)
+      )
+    ),
+    size_values: valuesForHandles(SIZE_ATTRIBUTE_HANDLES),
+    color_values: valuesForHandles(COLOR_ATTRIBUTE_HANDLES),
+    condition_values: valuesForHandles(CONDITION_ATTRIBUTE_HANDLES),
+    _vectors: { [IMAGE_EMBEDDER]: imageVectors },
+  }
+}
+
 class MeilisearchProductIndex {
   private readonly client_: MeilisearchClient
   private readonly productIndex_: Index<MeilisearchIndexedDoc>
-  private settingsApplied_ = false
+  private settingsPromise_: Promise<void> | null = null
 
   private constructor(client: MeilisearchClient) {
     this.client_ = client
@@ -97,101 +172,114 @@ class MeilisearchProductIndex {
     return new MeilisearchProductIndex(new Meilisearch({ host, apiKey }))
   }
 
-  private async ensureSettings(): Promise<void> {
-    if (this.settingsApplied_) {
-      return
+  // Memoized per process; a failure clears it so the next call retries.
+  private ensureSettings(): Promise<void> {
+    if (!this.settingsPromise_) {
+      this.settingsPromise_ = this.applySettings().catch((error: Error) => {
+        this.settingsPromise_ = null
+        throw error
+      })
     }
+    return this.settingsPromise_
+  }
+
+  private async applySettings(): Promise<void> {
     // `updateSettings` only enqueues the change — Meilisearch applies it
     // asynchronously. Awaiting the promise alone resolves as soon as the
     // task is queued, not once it's live, so a search immediately after a
     // settings change (e.g. a newly added filterable attribute, right after
     // a fresh deploy) can 400 against attributes that technically exist but
     // aren't indexed yet. `waitTask()` blocks until Meilisearch actually
-    // finishes applying it.
-    await this.productIndex_
-      .updateSettings({
-        searchableAttributes: SEARCHABLE_ATTRIBUTES,
-        filterableAttributes: FILTERABLE_ATTRIBUTES,
-        sortableAttributes: SORTABLE_ATTRIBUTES,
-        rankingRules: RANKING_RULES,
-        pagination: { maxTotalHits: MAX_TOTAL_HITS },
-        // Bounds disjunctive-facet computation cost on a catalog with many
-        // distinct collections/types (10k+ vendor scale) and surfaces the
-        // most-stocked ones first — the standard "most popular filter value
-        // first" convention, and a hard cap Meilisearch enforces regardless
-        // (default 100) so this is an explicit, deliberate value rather than
-        // an implicit one.
-        faceting: {
-          maxValuesPerFacet: 200,
-          sortFacetValuesBy: { '*': 'count' },
-        },
-      })
-      .waitTask()
-    this.settingsApplied_ = true
+    // finishes applying it — and a failed task is a failure, not a success.
+    assertTaskSucceeded(
+      await this.productIndex_
+        .updateSettings({
+          searchableAttributes: SEARCHABLE_ATTRIBUTES,
+          filterableAttributes: FILTERABLE_ATTRIBUTES,
+          sortableAttributes: SORTABLE_ATTRIBUTES,
+          rankingRules: RANKING_RULES,
+          pagination: { maxTotalHits: MAX_TOTAL_HITS },
+          // Bounds disjunctive-facet computation cost on a catalog with many
+          // distinct collections/types (10k+ vendor scale) and surfaces the
+          // most-stocked ones first — the standard "most popular filter value
+          // first" convention, and a hard cap Meilisearch enforces regardless
+          // (default 100) so this is an explicit, deliberate value rather than
+          // an implicit one.
+          faceting: {
+            maxValuesPerFacet: 200,
+            sortFacetValuesBy: { '*': 'count' },
+          },
+        })
+        .waitTask({ timeout: TASK_TIMEOUT_MS }),
+      'apply product index settings'
+    )
+    await this.ensureImageEmbedder()
   }
 
-  private enrichDoc(doc: SearchDoc): MeilisearchIndexedDoc {
-    const prices = doc.prices ?? {}
-    // Single-default-region simplification: this deployment currently runs one
-    // active region/currency, so the first indexed price is the default price.
-    // A genuinely multi-region marketplace would need per-region sortable
-    // fields declared ahead of time — revisit if/when that becomes real.
-    const defaultPrice = Object.values(prices)[0]
-    const categoryIds = doc.category_ids ?? []
-    const categoryLabels = doc.categories ?? []
-    const attributes = doc.attributes ?? []
-
-    const valuesForHandles = (handles: Set<string>): string[] =>
-      attributes
-        .filter((attribute) => handles.has(attribute.handle.toLowerCase()))
-        .flatMap((attribute) => attribute.values.map((value) => value.name))
-
-    return {
-      ...doc,
-      default_price_amount: defaultPrice?.calculated_amount ?? null,
-      // Label first, id second — Meilisearch's facet-search (`facetQuery`,
-      // used by searchFacetValues for the sidebar's Collection/Type search
-      // box) matches on a PREFIX of the whole facet value, not a substring
-      // anywhere within it. An id-first token would put an opaque, unrelated
-      // prefix ("pcol_01…") in front of every label, so a query for the
-      // label's own text would never match. category_facets/attribute_facets
-      // keep the id-first convention (`decodeFacetToken` still destructures
-      // them as [id, ...]) since nothing does a facetQuery search on those
-      // today — this order only applies to the two fields that do.
-      collection_facet: doc.collection_id
-        ? encodeFacetToken(doc.collection ?? doc.collection_id, doc.collection_id)
-        : undefined,
-      type_facet: doc.type_id
-        ? encodeFacetToken(doc.type_title ?? doc.type_id, doc.type_id)
-        : undefined,
-      category_facets: categoryIds.map((id, index) =>
-        encodeFacetToken(id, categoryLabels[index] ?? id)
-      ),
-      attribute_facets: attributes.flatMap((attribute) =>
-        attribute.values.map((value) =>
-          encodeFacetToken(attribute.handle, attribute.name, value.id, value.name)
-        )
-      ),
-      size_values: valuesForHandles(SIZE_ATTRIBUTE_HANDLES),
-      color_values: valuesForHandles(COLOR_ATTRIBUTE_HANDLES),
-      condition_values: valuesForHandles(CONDITION_ATTRIBUTE_HANDLES),
+  // Adding a userProvided embedder to an index that already holds documents
+  // without `_vectors.image` fails the whole settings task (v1.46: "no vectors
+  // provided for document …"). Those documents are first marked as having no
+  // vector (partial update, nothing else changes), then the embedder is added.
+  private async ensureImageEmbedder(): Promise<void> {
+    const wanted = PRODUCT_INDEX_EMBEDDERS[IMAGE_EMBEDDER]
+    const current = (await this.productIndex_.getEmbedders())?.[IMAGE_EMBEDDER]
+    if (
+      current &&
+      current.source === wanted.source &&
+      'dimensions' in current &&
+      current.dimensions === wanted.dimensions
+    ) {
+      return
     }
+
+    await walkPages(
+      EMBEDDER_BACKFILL_PAGE,
+      async (offset) =>
+        (await this.productIndex_.getDocuments({ fields: ['id'], limit: EMBEDDER_BACKFILL_PAGE, offset }))
+          .results,
+      async (docs): Promise<StepOutcome> => {
+        assertTaskSucceeded(
+          await this.productIndex_
+            .updateDocuments(docs.map((doc) => ({ id: doc.id, _vectors: { [IMAGE_EMBEDDER]: null } })))
+            .waitTask({ timeout: TASK_TIMEOUT_MS }),
+          'mark documents without image vectors'
+        )
+        return STEP.continue
+      }
+    )
+
+    assertTaskSucceeded(
+      await this.productIndex_
+        .updateSettings({ embedders: PRODUCT_INDEX_EMBEDDERS })
+        .waitTask({ timeout: TASK_TIMEOUT_MS }),
+      'add the image embedder'
+    )
   }
 
-  async index(docs: SearchDoc[]): Promise<void> {
+  async index(docs: IndexableSearchDoc[]): Promise<void> {
     if (!docs.length) {
       return
     }
     await this.ensureSettings()
-    const enriched = docs.map((doc) => this.enrichDoc(doc))
-    await this.productIndex_.addDocuments(enriched, { primaryKey: 'id' })
+    const enriched = docs.map(enrichSearchDoc)
+    // Waited for: a rejected batch (e.g. a malformed vector) must surface in
+    // the caller's log instead of leaving the index silently stale.
+    assertTaskSucceeded(
+      await this.productIndex_
+        .addDocuments(enriched, { primaryKey: 'id' })
+        .waitTask({ timeout: TASK_TIMEOUT_MS }),
+      `index ${enriched.length} product document(s)`
+    )
   }
 
   async remove(ids: string[]): Promise<void> {
     if (!ids.length) {
       return
     }
-    await this.productIndex_.deleteDocuments(ids)
+    assertTaskSucceeded(
+      await this.productIndex_.deleteDocuments(ids).waitTask({ timeout: TASK_TIMEOUT_MS }),
+      `remove ${ids.length} product document(s)`
+    )
   }
 
   // seller_status is always constrained to "open" and in_stock to "true"
@@ -314,6 +402,7 @@ class MeilisearchProductIndex {
         size_values: _sizeValues,
         color_values: _colorValues,
         condition_values: _conditionValues,
+        _vectors: _imageVectors,
         ...searchDoc
       } = doc
       const price = regionId ? searchDoc.prices?.[regionId] ?? null : null
@@ -361,7 +450,7 @@ class MeilisearchProductIndex {
     })
 
     // collection_facet/type_facet hits carry an encoded `label|id` token
-    // (label first — see the comment in enrichDoc) rather than a
+    // (label first — see the comment in enrichSearchDoc) rather than a
     // human-readable value on their own, unlike size/color/condition/
     // promotion, which ARE their own label.
     const toDecodedFacetValue = (hit: FacetHit): SearchFacetValue => {
@@ -438,7 +527,7 @@ function getProductIndex(): Promise<MeilisearchProductIndex> {
   return singleton
 }
 
-export async function indexDocs(docs: SearchDoc[]): Promise<void> {
+export async function indexDocs(docs: IndexableSearchDoc[]): Promise<void> {
   return (await getProductIndex()).index(docs)
 }
 

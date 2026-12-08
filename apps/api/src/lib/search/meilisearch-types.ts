@@ -48,6 +48,7 @@ export type MeilisearchIndexedDoc = SearchDoc & {
   size_values: string[]
   color_values: string[]
   condition_values: string[]
+  _vectors: { image: number[][] | null }
 }
 
 const FACET_TOKEN_SEP = '|'

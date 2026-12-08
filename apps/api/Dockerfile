@@ -47,6 +47,9 @@ ENV COOKIE_SECRET=build-placeholder
 ENV MESSENGER_INTERNAL_SECRET=build-placeholder
 ENV MESSENGER_JWT_SECRET=build-placeholder-messenger
 
+# Görsel servisi adresi (requireEnv); gerçek değer docker-compose.yml'den gelir.
+ENV VISUAL_SEARCH_URL=http://visual-search:7800
+
 # The MinIO file provider options are validated (requireEnv) at config-load
 # time too, for the same reason as CORS above — no real connection happens
 # during build, but the values must be defined or the build step throws.

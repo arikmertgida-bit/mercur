@@ -29,6 +29,10 @@ requireEnv('MESSENGER_INTERNAL_SECRET')
 // Messenger tokens get their own secret so Medusa never accepts one as a
 // session (lib/messenger-token also refuses a value equal to JWT_SECRET).
 requireEnv('MESSENGER_JWT_SECRET')
+// kayi_visual_search (product-image embeddings for image search), reachable
+// only on the internal inference-tier network. Read lazily in
+// src/lib/visual-search/client.ts, so asserted here.
+requireEnv('VISUAL_SEARCH_URL')
 
 module.exports = withMercur({
   projectConfig: {
@@ -107,6 +111,9 @@ module.exports = withMercur({
     },
     {
       resolve: './src/modules/attribute-legacy-cleanup',
+    },
+    {
+      resolve: './src/modules/image-embedding',
     },
     {
       resolve: '@mercurjs/core/modules/admin-ui',

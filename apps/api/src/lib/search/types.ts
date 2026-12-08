@@ -50,6 +50,12 @@ export interface SearchDoc {
   upcoming_campaign_ids?: string[]
 }
 
+// What the indexer writes: `image_vectors` becomes `_vectors.image` (see
+// meilisearch-client.ts) and is never part of a search hit.
+export type IndexableSearchDoc = SearchDoc & {
+  image_vectors: number[][] | null
+}
+
 export interface SearchDocAttribute {
   id: string
   handle: string
