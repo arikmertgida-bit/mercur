@@ -35,6 +35,7 @@ import { storeProductPromotionsMiddlewares } from "./store/products/[id]/promoti
 import { storeCatalogFacetsMiddlewares } from "./store/catalog/facets/middlewares";
 import { storeSellerProductsMiddlewares } from "./store/sellers/[handle]/products/middlewares";
 import { storeSearchSuggestMiddlewares } from "./store/search/suggest/middlewares";
+import { storeSearchImageMiddlewares } from "./store/search/image/middlewares";
 import { storeReturnsReturnWindowMiddlewares } from "./store/returns/middlewares";
 import { campaignPromotionsBudgetMiddlewares } from "./campaign-promotions/middlewares";
 import { storeOrdersLinkFieldsMiddlewares } from "./store/orders/middlewares";
@@ -111,6 +112,7 @@ export default defineMiddlewares({
         ...storeProductPromotionsMiddlewares,
         ...storeSellerProductsMiddlewares,
         ...storeSearchSuggestMiddlewares,
+        ...storeSearchImageMiddlewares,
         ...storeReturnsReturnWindowMiddlewares,
         ...campaignPromotionsBudgetMiddlewares,
         ...storeOrdersLinkFieldsMiddlewares,

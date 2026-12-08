@@ -127,6 +127,17 @@ jobs:
           --health-timeout 5s
           --health-retries 10
 
+      # Only the image search spec talks to it (it sets MEILISEARCH_HOST for
+      # itself); every other spec runs without search, as before.
+      meilisearch:
+        image: getmeili/meilisearch:v1.46.1
+        env:
+          MEILI_MASTER_KEY: integration-meili-master-key-0123456789
+          MEILI_NO_ANALYTICS: "true"
+          MEILI_ENV: development
+        ports:
+          - 57700:7700
+
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/mercur
       # @medusajs/test-utils derives its Postgres connection from these DB_*

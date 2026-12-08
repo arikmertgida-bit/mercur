@@ -1,4 +1,9 @@
-import { isUncountedAuthSuccess, resolveClientIp, resolveReporterKey } from "../rate-limit"
+import {
+  isUncountedAuthSuccess,
+  resolveClientIp,
+  resolveImageSearchKey,
+  resolveReporterKey,
+} from "../rate-limit"
 
 const request = (
   remoteAddress: string,
@@ -66,5 +71,13 @@ describe("isUncountedAuthSuccess", () => {
     expect(isUncountedAuthSuccess("/auth/customer/emailpass/register", 200)).toBe(false)
     expect(isUncountedAuthSuccess("/auth/customer/emailpass/reset-password", 201)).toBe(false)
     expect(isUncountedAuthSuccess("/auth/customer/emailpass/update", 200)).toBe(false)
+  })
+})
+
+describe("resolveImageSearchKey", () => {
+  it("keys image search by the visitor address under its own prefix", () => {
+    const key = resolveImageSearchKey(request("172.18.0.9", { "x-real-ip": "85.105.1.2" }))
+    expect(key).toBe("image-search:85.105.1.2")
+    expect(key).not.toBe(resolveClientIp(request("172.18.0.9", { "x-real-ip": "85.105.1.2" })))
   })
 })

@@ -3,6 +3,8 @@ import { isIP } from 'node:net'
 import type { MedusaRequest } from '@medusajs/framework/http'
 import rateLimit, { ipKeyGenerator } from 'express-rate-limit'
 
+import { IMAGE_SEARCH_ERROR } from './visual-search/image-search'
+
 // Docker-network peers: kayi_nginx_gateway and the storefront server.
 const PRIVATE_PEER =
   /^(?:::ffff:)?(?:10\.|127\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)|^::1$|^f[cd][0-9a-f]{2}:/i
@@ -105,4 +107,45 @@ export const reportRateLimiter = rateLimit({
     type: "not_allowed",
     message: "Too many reports, please try again later.",
   },
+})
+
+// Image search runs our own model on every request (one inference at a time),
+// open to guests. Two windows per visitor address: a short burst cap and an
+// hourly cap. Its own key prefix and its own limiter instances, so it never
+// shares a bucket with the auth limiter. Mounted before the route reads the
+// body: a refused request never has its upload buffered.
+const IMAGE_SEARCH_KEY_PREFIX = 'image-search'
+
+export function resolveImageSearchKey(req: ClientAddressSource): string {
+  return `${IMAGE_SEARCH_KEY_PREFIX}:${resolveClientIp(req)}`
+}
+
+// Two limiters on one route: draft-8 headers carry one named entry per
+// limiter (appended), where the older drafts let the hourly one overwrite the
+// per-minute numbers.
+const IMAGE_SEARCH_HEADERS = 'draft-8'
+
+const imageSearchRateLimitMessage = {
+  type: IMAGE_SEARCH_ERROR.rateLimited,
+  message: 'Too many image searches, please try again later.',
+}
+
+export const imageSearchMinuteRateLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 10,
+  standardHeaders: IMAGE_SEARCH_HEADERS,
+  identifier: 'image-search-minute',
+  legacyHeaders: false,
+  keyGenerator: resolveImageSearchKey,
+  message: imageSearchRateLimitMessage,
+})
+
+export const imageSearchHourRateLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 60,
+  standardHeaders: IMAGE_SEARCH_HEADERS,
+  identifier: 'image-search-hour',
+  legacyHeaders: false,
+  keyGenerator: resolveImageSearchKey,
+  message: imageSearchRateLimitMessage,
 })

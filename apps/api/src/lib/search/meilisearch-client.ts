@@ -4,6 +4,7 @@ import type {
   Meilisearch as MeilisearchClient,
   Task,
 } from 'meilisearch' with { 'resolution-mode': 'import' }
+import { z } from 'zod'
 
 import {
   COLOR_ATTRIBUTE_HANDLES,
@@ -89,6 +90,12 @@ const MAX_TOTAL_HITS = 1_000_000
 export const PRODUCT_INDEX_EMBEDDERS = {
   [IMAGE_EMBEDDER]: { source: 'userProvided' as const, dimensions: EMBEDDING_DIMENSIONS },
 }
+
+const ImageSearchHitsSchema = z.array(
+  z.object({ id: z.string().min(1), _rankingScore: z.number().min(0).max(1) })
+)
+
+export type ImageSearchHit = { id: string; score: number }
 
 const TASK_TIMEOUT_MS = 120_000
 const EMBEDDER_BACKFILL_PAGE = 1000
@@ -424,6 +431,32 @@ class MeilisearchProductIndex {
     }
   }
 
+  // Pure semantic search (empty q, semanticRatio 1) over the product image
+  // vectors. The storefront visibility rules are the same buildFilterParts()
+  // clauses as the text search, with no extra filter of its own; only the id
+  // and score come back, never `_vectors`.
+  async searchByImageVector(
+    vector: number[],
+    options: { limit: number; rankingScoreThreshold: number }
+  ): Promise<ImageSearchHit[]> {
+    await this.ensureSettings()
+    const result = await this.productIndex_.search('', {
+      vector,
+      hybrid: { embedder: IMAGE_EMBEDDER, semanticRatio: 1 },
+      filter: this.buildFilterParts({}).join(' AND '),
+      limit: options.limit,
+      rankingScoreThreshold: options.rankingScoreThreshold,
+      showRankingScore: true,
+      retrieveVectors: false,
+      attributesToRetrieve: ['id'],
+    })
+    const parsed = ImageSearchHitsSchema.safeParse(result.hits)
+    if (!parsed.success) {
+      throw new Error(`[search] unexpected image search hits: ${parsed.error.message}`)
+    }
+    return parsed.data.map((hit) => ({ id: hit.id, score: hit._rankingScore }))
+  }
+
   private buildFacets(
     facetDistribution: Record<string, Record<string, number>> | undefined,
     disjunctiveFacets: {
@@ -537,6 +570,13 @@ export async function removeDocs(ids: string[]): Promise<void> {
 
 export async function searchProducts(query: SearchQueryBase): Promise<SearchResults> {
   return (await getProductIndex()).search(query)
+}
+
+export async function searchProductsByImageVector(
+  vector: number[],
+  options: { limit: number; rankingScoreThreshold: number }
+): Promise<ImageSearchHit[]> {
+  return (await getProductIndex()).searchByImageVector(vector, options)
 }
 
 // Powers the sidebar Collection/Type search box: a lightweight, context-aware

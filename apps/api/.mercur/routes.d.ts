@@ -677,6 +677,7 @@ export type Routes = {
         };
         returns: typeof import("@medusajs/medusa/api/store/returns/route");
         search: typeof import("@medusajs/medusa/api/store/search/route") & {
+            image: typeof import("../src/api/store/search/image/route");
             suggest: typeof import("../src/api/store/search/suggest/route");
         };
         sellers: typeof import("@mercurjs/core/api/store/sellers/route") & {
