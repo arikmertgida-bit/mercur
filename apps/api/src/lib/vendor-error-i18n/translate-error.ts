@@ -21,6 +21,11 @@ import {
 } from "@mercurjs/core/api/utils/price-list-price-messages"
 
 import { AUTOMATIC_PROMOTION_ATTRIBUTE_BUDGET_CODE } from "../campaign-budget-attribute"
+import {
+  DISCOUNT_REFERENCE_HISTORY_INCOMPLETE_CODE,
+  DiscountReferenceHistoryError,
+} from "../discount-reference/errors"
+import { formatDiscountHistoryMessage } from "../discount-reference/messages"
 import type { VendorLanguage } from "./languages"
 import { VENDOR_ERROR_MESSAGES, VendorErrorCustomCodes, VendorErrorMessages } from "./messages"
 
@@ -262,6 +267,14 @@ export function translateVendorError(
         code: error.code,
         type: error.type,
         message: priceCurrencyMessage(error.message, messages),
+      }
+    }
+
+    if (error instanceof DiscountReferenceHistoryError) {
+      return {
+        code: DISCOUNT_REFERENCE_HISTORY_INCOMPLETE_CODE,
+        type: error.type,
+        message: formatDiscountHistoryMessage(error.gaps, language),
       }
     }
 

@@ -14,6 +14,7 @@ import {
 } from "../../../helpers/create-admin-user"
 import { createCustomerUser } from "../../../helpers/create-customer-user"
 import { createVendorProduct } from "../../../helpers/create-product"
+import { seedProductPriceHistory } from "../../../helpers/price-history"
 import { seedSellerProductWithShipping } from "../../../helpers/split-order-checkout"
 
 jest.setTimeout(120000)
@@ -49,6 +50,7 @@ medusaIntegrationTestRunner({
         value: number,
         type: "fixed" | "percentage" = "fixed"
       ): Promise<string> => {
+        await seedProductPriceHistory(appContainer, productIds)
         const reservation = await reserveCode(seller.headers)
         await api.post(
           `/vendor/promotions`,
@@ -337,6 +339,7 @@ medusaIntegrationTestRunner({
       it("rejects a promotion rule that names another seller's product", async () => {
         const sellerA = await seed("cart-cross-a@test.com", "CartCrossA", 2000)
         const sellerB = await seed("cart-cross-b@test.com", "CartCrossB", 3000)
+        await seedProductPriceHistory(appContainer, [sellerA.product.id])
         const reservation = await reserveCode(sellerA.headers)
 
         const created = await api

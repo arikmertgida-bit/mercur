@@ -97,6 +97,16 @@ type ReferenceWindow = {
   historyTo: string
 }
 
+// The law's window is the ten days before the discount began, counted in
+// Istanbul calendar days; the start day's own midnight snapshot is left out
+// so a discount starting at 00:00 can never price its own reference.
+function historyDaysBefore(startDay: string): { historyFrom: string; historyTo: string } {
+  return {
+    historyFrom: shiftDateString(startDay, -REFERENCE_PRICE_WINDOW_DAYS),
+    historyTo: shiftDateString(startDay, -1),
+  }
+}
+
 function windowFor(anchor: DiscountAnchor | undefined, now: Date): ReferenceWindow {
   const today = getIstanbulDateString(now)
   if (!anchor || toTime(anchor.startsAt) > now.getTime()) {
@@ -104,12 +114,7 @@ function windowFor(anchor: DiscountAnchor | undefined, now: Date): ReferenceWind
     return { from, to: today, historyFrom: from, historyTo: today }
   }
 
-  // The law's window is the ten days before the discount began, counted in
-  // Istanbul calendar days; the start day's own midnight snapshot is left out
-  // so a discount starting at 00:00 can never price its own reference.
-  const startDay = getIstanbulDateString(new Date(anchor.startsAt))
-  const historyFrom = shiftDateString(startDay, -REFERENCE_PRICE_WINDOW_DAYS)
-  const historyTo = shiftDateString(startDay, -1)
+  const { historyFrom, historyTo } = historyDaysBefore(getIstanbulDateString(new Date(anchor.startsAt)))
   return {
     from: historyFrom,
     to: anchor.snapshotsIncludeDiscount ? historyTo : today,
@@ -129,6 +134,75 @@ function anchorFor(
     return { startsAt: promotionStartsAt, snapshotsIncludeDiscount: false }
   }
   return undefined
+}
+
+export type DiscountHistoryAssessment = {
+  missing_days: number
+  earliest_start_date: string
+}
+
+// The earliest day a discount may start for one variant, and how many of the
+// ten days before the requested start were never tracked. The same days
+// `has_full_history` counts on the storefront: a discount that passes here
+// shows its "was" price there. Days from today on are not tracked yet and are
+// left to the daily job; a start in the past counts from today, the day the
+// discount actually begins.
+export function assessDiscountHistory(
+  trackedDates: ReadonlySet<string>,
+  startsAt: Date,
+  now: Date
+): DiscountHistoryAssessment {
+  const today = getIstanbulDateString(now)
+  const requestedDay = getIstanbulDateString(startsAt)
+  const startDay = requestedDay > today ? requestedDay : today
+
+  const { historyFrom, historyTo } = historyDaysBefore(startDay)
+  let missingDays = 0
+  for (let day = historyFrom; day <= historyTo && day < today; day = shiftDateString(day, 1)) {
+    if (!trackedDates.has(day)) {
+      missingDays += 1
+    }
+  }
+
+  let lastGap: string | undefined
+  for (let day = shiftDateString(today, -REFERENCE_PRICE_WINDOW_DAYS); day < today; day = shiftDateString(day, 1)) {
+    if (!trackedDates.has(day)) {
+      lastGap = day
+    }
+  }
+
+  return {
+    missing_days: missingDays,
+    earliest_start_date: lastGap ? shiftDateString(lastGap, REFERENCE_PRICE_WINDOW_DAYS + 1) : today,
+  }
+}
+
+// Tracked days per variant for one currency, from `fromDate` on.
+export async function loadTrackedSnapshotDates(
+  service: SnapshotReader,
+  variantIds: string[],
+  currencyCode: string,
+  fromDate: string
+): Promise<Map<string, Set<string>>> {
+  const result = new Map<string, Set<string>>()
+  if (variantIds.length === 0) {
+    return result
+  }
+  const rows = await service.listVariantPriceSnapshots({
+    variant_id: variantIds,
+    currency_code: currencyCode,
+    captured_date: { $gte: fromDate },
+  })
+  for (const row of parseRows(SnapshotRowSchema, rows)) {
+    const dates = result.get(row.variant_id) ?? new Set<string>()
+    dates.add(row.captured_date)
+    result.set(row.variant_id, dates)
+  }
+  return result
+}
+
+export function istanbulDaysBefore(now: Date, days: number): string {
+  return shiftDateString(getIstanbulDateString(now), -days)
 }
 
 // Reduces the tracked snapshots per variant to a floor in application code

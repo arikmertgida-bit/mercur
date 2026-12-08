@@ -38,6 +38,7 @@ import { storeSearchSuggestMiddlewares } from "./store/search/suggest/middleware
 import { storeSearchImageMiddlewares } from "./store/search/image/middlewares";
 import { storeReturnsReturnWindowMiddlewares } from "./store/returns/middlewares";
 import { campaignPromotionsBudgetMiddlewares } from "./campaign-promotions/middlewares";
+import { discountReferenceMiddlewares } from "./discount-reference/middlewares";
 import { storeOrdersLinkFieldsMiddlewares } from "./store/orders/middlewares";
 import { vendorFollowersMiddlewares } from "./vendor/followers/middlewares";
 import { authRateLimiter, registrationRateLimiter } from "../lib/rate-limit";
@@ -115,6 +116,7 @@ export default defineMiddlewares({
         ...storeSearchImageMiddlewares,
         ...storeReturnsReturnWindowMiddlewares,
         ...campaignPromotionsBudgetMiddlewares,
+        ...discountReferenceMiddlewares,
         ...storeOrdersLinkFieldsMiddlewares,
         ...adminGrantsMiddlewares,
         ...adminInvitesMiddlewares,

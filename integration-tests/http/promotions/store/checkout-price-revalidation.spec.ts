@@ -19,6 +19,7 @@ import {
 } from "../../../helpers/create-admin-user"
 import { createVendorProduct } from "../../../helpers/create-product"
 import { approveSeller } from "../../../helpers/split-order-checkout"
+import { seedProductPriceHistory } from "../../../helpers/price-history"
 
 jest.setTimeout(180000)
 
@@ -369,6 +370,7 @@ medusaIntegrationTestRunner({
                     "revalidation-seller-b@test.com",
                     "Revalidation Seller B"
                 )
+                await seedProductPriceHistory(appContainer, [other.product.id])
                 const created = await api.post(
                         `/vendor/promotions`,
                         {
