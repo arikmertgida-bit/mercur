@@ -3,7 +3,7 @@ import type { MedusaContainer } from '@medusajs/framework/types'
 
 import type { HydratedCatalogProduct } from './catalog-hydration'
 import type { ResolvedRegion } from './resolve-region'
-import { loadReferencePrices, ReferencePriceEntry } from './reference-price'
+import { loadStorefrontReferencePrices, ReferencePriceEntry } from './reference-price'
 import {
   CampaignWindow,
   earliestDiscountStart,
@@ -22,8 +22,6 @@ import {
   presentProductPromotions,
   PromotionDetail,
 } from './search/promotion-details'
-import { VARIANT_PRICE_HISTORY_MODULE } from '../modules/variant-price-history'
-import VariantPriceHistoryService from '../modules/variant-price-history/service'
 
 export type ProductCampaignWindows = {
   active: CampaignWindow | null
@@ -53,7 +51,7 @@ const EMPTY_RESULT: CatalogPromotionPricing = {
 // on the storefront), computed once for an entire catalog/seller-listing
 // page instead of once per product — `loadActiveProductPromotions` and
 // `loadPromotionDetails` are each called exactly once regardless of how many
-// products are on the page, and `loadReferencePrices` runs a single batched
+// products are on the page, and `loadStorefrontReferencePrices` runs a single batched
 // lookup across every variant on the page.
 export async function loadCatalogPromotionPricing(
   container: MedusaContainer,
@@ -156,11 +154,8 @@ export async function loadCatalogPromotionPricing(
         }
       }
     }
-    const variantPriceHistoryService = container.resolve<VariantPriceHistoryService>(
-      VARIANT_PRICE_HISTORY_MODULE
-    )
-    const entries = await loadReferencePrices(
-      variantPriceHistoryService,
+    const entries = await loadStorefrontReferencePrices(
+      container,
       variantIds,
       region.currency_code,
       discountStartByVariantId

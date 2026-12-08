@@ -15,11 +15,9 @@ import {
   promotionsInSellerScope,
 } from "../../../../../lib/search/promotion-index"
 import { loadPromotionDetails, presentProductPromotions } from "../../../../../lib/search/promotion-details"
-import { loadReferencePrices, ReferencePriceEntry } from "../../../../../lib/reference-price"
+import { loadStorefrontReferencePrices, ReferencePriceEntry } from "../../../../../lib/reference-price"
 import { resolveRegionByCountryCode } from "../../../../../lib/resolve-region"
 import { parseRows } from "../../../../../lib/graph-schemas"
-import { VARIANT_PRICE_HISTORY_MODULE } from "../../../../../modules/variant-price-history"
-import VariantPriceHistoryService from "../../../../../modules/variant-price-history/service"
 import { StoreGetProductPromotionsParamsType } from "./validators"
 
 const ProductMatchRowSchema = z.object({
@@ -111,12 +109,9 @@ export const GET = async (
   const referencePriceByVariantId: Record<string, ReferencePriceEntry> = {}
 
   if (region) {
-    const variantPriceHistoryService = req.scope.resolve<VariantPriceHistoryService>(
-      VARIANT_PRICE_HISTORY_MODULE
-    )
     const discountStartsAt = earliestDiscountStart(matchedIds, activePromotions)
-    const referencePrices = await loadReferencePrices(
-      variantPriceHistoryService,
+    const referencePrices = await loadStorefrontReferencePrices(
+      req.scope,
       variantIds,
       region.currency_code,
       new Map(discountStartsAt ? variantIds.map((variantId) => [variantId, discountStartsAt] as const) : [])
