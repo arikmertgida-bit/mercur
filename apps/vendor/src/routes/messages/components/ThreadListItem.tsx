@@ -5,7 +5,6 @@ import { useCustomerAvatar } from "../../../hooks/useCustomerAvatar"
 import { resolveParticipantDisplayName } from "../../../lib/messenger/resolve-participant-display-name"
 import type { Conversation } from "../../../lib/messenger/types"
 import { DynamicAvatar } from "./DynamicAvatar"
-import { MEDUSA_STOREFRONT_URL } from "../../../lib/storefront"
 import { toIntlLocale } from "../../../lib/intl-locale"
 import type { ImagePosition } from "@mercurjs/dashboard-shared/image-position"
 
@@ -126,18 +125,9 @@ export function ThreadListItem({ conv, isActive, onOpen, onDelete }: ThreadListI
             <div className="flex-1 min-w-0 pr-6">
               <div className="flex items-start justify-between gap-1 min-w-0 overflow-hidden">
                 {isAdmin ? (
-                  <div className="flex flex-col items-start gap-1 flex-1 min-w-0">
-                    <DynamicAvatar
-                      src={`${MEDUSA_STOREFRONT_URL.replace(/\/$/, "")}/Logo.png`}
-                      alt="Kayı.com Logo"
-                      className="h-4"
-                      isRectangular={true}
-                      type="ADMIN"
-                    />
-                    <span className="text-sm font-medium text-ui-fg-base truncate flex-1 min-w-0">
-                      {t("messenger.supportTeam")}
-                    </span>
-                  </div>
+                  <span className="text-sm font-medium text-ui-fg-base truncate flex-1 min-w-0">
+                    {t("messenger.supportTeam")}
+                  </span>
                 ) : (
                   <span className="text-sm font-medium text-ui-fg-base truncate flex-1 min-w-0">{name}</span>
                 )}

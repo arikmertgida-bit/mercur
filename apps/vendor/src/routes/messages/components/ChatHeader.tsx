@@ -59,17 +59,13 @@ export function ChatHeader({
 
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium text-ui-fg-base truncate">{otherName}</p>
-        <p className="text-xs text-ui-fg-muted">
-          {otherParticipantType === "ADMIN" ? (
-            t("messages.management")
-          ) : (
-            <>
-              {contextLabel}
-              {" · "}
-              {participantCount} {t("messages.participant")}
-            </>
-          )}
-        </p>
+        {otherParticipantType !== "ADMIN" && (
+          <p className="text-xs text-ui-fg-muted">
+            {contextLabel}
+            {" · "}
+            {participantCount} {t("messages.participant")}
+          </p>
+        )}
       </div>
 
       {/* Product context — header right area */}
