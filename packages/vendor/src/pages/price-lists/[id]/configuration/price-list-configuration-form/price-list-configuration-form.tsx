@@ -14,6 +14,7 @@ import { Form } from "@components/common/form"
 import { RouteDrawer, useRouteModal } from "@components/modals"
 import { KeyboundForm } from "@components/utilities/keybound-form"
 import { useUpdatePriceList } from "@hooks/api/price-lists"
+import { openDiscountReferencePrompt } from "../../../../../lib/discount-reference-bridge"
 
 type PriceListConfigurationFormProps = {
   priceList: HttpTypes.AdminPriceList
@@ -83,7 +84,12 @@ export const PriceListConfigurationForm = ({
           toast.success(t("priceLists.configuration.edit.successToast"))
           handleSuccess()
         },
-        onError: (error) => toast.error(error.message),
+        onError: (error) => {
+          if (openDiscountReferencePrompt(error)) {
+            return
+          }
+          toast.error(error.message)
+        },
       }
     )
   })

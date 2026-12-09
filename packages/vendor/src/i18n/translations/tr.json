@@ -453,6 +453,10 @@
     "description": "Mağazanız yönetim tarafından geçici olarak askıya alınmıştır. Bu süre boyunca yeni ürün oluşturamazsınız. Sorularınız için destek ekibimizle iletişime geçebilirsiniz.",
     "help": "Yardım"
   },
+  "discountReference": {
+    "title": "İndirim henüz başlatılamaz",
+    "description": "Ticari Reklam ve Haksız Ticari Uygulamalar Yönetmeliği'ne göre indirimli üründe gösterilen önceki fiyat, indirimden önceki son 10 günün en düşük fiyatıdır."
+  },
   "products": {
     "domain": "Ürünler",
     "list": {

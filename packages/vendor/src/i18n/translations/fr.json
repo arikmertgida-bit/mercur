@@ -4681,6 +4681,10 @@
     "help": "Aide",
     "title": "Boutique suspendue"
   },
+  "discountReference": {
+    "title": "Cette remise ne peut pas encore commencer",
+    "description": "Selon le règlement turc sur la publicité commerciale et les pratiques commerciales déloyales, le prix antérieur affiché sur un produit en promotion est le prix le plus bas des 10 derniers jours précédant la remise."
+  },
   "a11y": {
     "fileUpload": "Téléversement de fichier",
     "mediaFileInput": "Sélection de fichier média",

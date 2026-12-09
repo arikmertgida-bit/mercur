@@ -4630,6 +4630,10 @@
     "help": "Help",
     "title": "Winkel opgeschort"
   },
+  "discountReference": {
+    "title": "Deze korting kan nog niet starten",
+    "description": "Volgens de Turkse verordening inzake handelsreclame en oneerlijke handelspraktijken is de eerdere prijs bij een afgeprijsd product de laagste prijs van de laatste 10 dagen vóór de korting."
+  },
   "a11y": {
     "fileUpload": "Bestand uploaden",
     "mediaFileInput": "Mediabestand kiezen",

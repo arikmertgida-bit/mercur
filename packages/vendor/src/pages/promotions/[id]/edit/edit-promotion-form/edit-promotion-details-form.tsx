@@ -27,6 +27,7 @@ import { KeyboundForm } from "@components/utilities/keybound-form"
 import { getCurrencySymbol } from "@lib/data/currencies"
 import { useUpdatePromotion } from "@hooks/api/promotions"
 import { LocaleCurrencyInput } from "@components/inputs/locale-currency-input"
+import { openDiscountReferencePrompt } from "../../../../../lib/discount-reference-bridge";
 
 type EditPromotionFormProps = {
   promotion: AdminPromotion;
@@ -124,7 +125,10 @@ export const EditPromotionDetailsForm = ({ promotion }: EditPromotionFormProps) 
           toast.success(t('promotions.toasts.promotionUpdateSuccess'));
           handleSuccess();
         },
-        onError: e => {
+        onError: (e) => {
+          if (openDiscountReferencePrompt(e)) {
+            return;
+          }
           toast.error(e.message);
         }
       }

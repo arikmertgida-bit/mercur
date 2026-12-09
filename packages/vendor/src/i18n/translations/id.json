@@ -4630,6 +4630,10 @@
     "help": "Bantuan",
     "title": "Toko ditangguhkan"
   },
+  "discountReference": {
+    "title": "Diskon ini belum dapat dimulai",
+    "description": "Menurut Peraturan Turki tentang Iklan Komersial dan Praktik Perdagangan Tidak Adil, harga sebelumnya yang ditampilkan pada produk diskon adalah harga terendah dalam 10 hari terakhir sebelum diskon."
+  },
   "a11y": {
     "fileUpload": "Unggah berkas",
     "mediaFileInput": "Pilih berkas media",

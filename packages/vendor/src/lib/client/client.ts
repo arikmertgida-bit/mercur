@@ -34,15 +34,23 @@ type FetchQueryBody =
   | { [key: string]: FetchQueryBody | undefined }
 
 // Error bodies come off the wire; only the message is read from them.
-const FetchErrorBodySchema = z.object({ message: z.string().optional() })
+const FetchErrorBodySchema = z.object({
+  message: z.string().optional(),
+  code: z.string().optional(),
+})
 
-/** A non-2xx response from `fetchQuery`, carrying the HTTP status. */
+/**
+ * A non-2xx response from `fetchQuery`, carrying the HTTP status and, like
+ * `ClientError`, the API's machine-readable error code when the body had one.
+ */
 export class FetchQueryError extends Error {
   status: number
+  code: string | undefined
 
-  constructor(message: string, status: number) {
+  constructor(message: string, status: number, code?: string) {
     super(message)
     this.status = status
+    this.code = code
   }
 }
 
@@ -111,7 +119,8 @@ export const fetchQuery = async (
     const parsedError = FetchErrorBodySchema.safeParse(errorData)
     throw new FetchQueryError(
       (parsedError.success && parsedError.data.message) || 'Server error',
-      response.status
+      response.status,
+      parsedError.success ? parsedError.data.code : undefined
     )
   }
 

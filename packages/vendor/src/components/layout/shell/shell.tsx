@@ -21,6 +21,7 @@ import { useSidebar } from "../../../providers/sidebar-provider"
 import { useMe } from "../../../hooks/api"
 import { ProgressBar } from "../../common/progress-bar"
 import { SellerSuspendedPromptMount } from "../../common/seller-suspended-prompt"
+import { DiscountReferencePromptMount } from "../../common/discount-reference-prompt"
 
 type ShellProps = PropsWithChildren<{
   /**
@@ -39,6 +40,7 @@ export const Shell = ({ children, rail = true }: ShellProps) => {
   return (
     <KeybindProvider shortcuts={globalShortcuts}>
       <SellerSuspendedPromptMount />
+      <DiscountReferencePromptMount />
       <div className="relative flex h-screen flex-col items-start overflow-hidden lg:flex-row">
         <NavigationBar loading={loading} />
         <div>

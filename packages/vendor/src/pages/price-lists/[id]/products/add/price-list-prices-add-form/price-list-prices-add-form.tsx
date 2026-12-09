@@ -20,6 +20,7 @@ import {
   PriceListPricesAddSchema,
 } from "./schema";
 import { validateFormFields } from "../../../../common/validate-form-fields";
+import { openDiscountReferencePrompt } from "../../../../../../lib/discount-reference-bridge"
 
 type PriceListPricesAddFormProps = {
   priceList: HttpTypes.AdminPriceList;
@@ -83,7 +84,12 @@ export const PriceListPricesAddForm = ({
             toast.success(t("priceLists.products.add.successToast"));
             handleSuccess();
           },
-          onError: (e) => toast.error(e.message),
+          onError: (e) => {
+            if (openDiscountReferencePrompt(e)) {
+              return
+            }
+            toast.error(e.message)
+          },
         },
       );
     },

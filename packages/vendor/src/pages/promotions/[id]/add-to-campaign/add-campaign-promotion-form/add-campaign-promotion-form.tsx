@@ -14,6 +14,7 @@ import { KeyboundForm } from "@components/utilities/keybound-form"
 import { useUpdatePromotion } from "@hooks/api/promotions"
 import { CreateCampaignFormFields } from "../../../../campaigns/common/components/create-campaign-form-fields"
 import { CampaignDetails } from "./campaign-details"
+import { openDiscountReferencePrompt } from "../../../../../lib/discount-reference-bridge"
 
 type EditPromotionFormProps = {
   promotion: AdminPromotion
@@ -213,6 +214,9 @@ export const AddCampaignPromotionForm = ({
           handleSuccess()
         },
         onError: (e) => {
+          if (openDiscountReferencePrompt(e)) {
+            return
+          }
           toast.error(e.message)
         },
       }

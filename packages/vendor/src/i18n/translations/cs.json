@@ -4681,6 +4681,10 @@
     "help": "Nápověda",
     "title": "Obchod pozastaven"
   },
+  "discountReference": {
+    "title": "Tuto slevu zatím nelze spustit",
+    "description": "Podle tureckého nařízení o obchodní reklamě a nekalých obchodních praktikách je předchozí cena zobrazená u zlevněného produktu nejnižší cenou za posledních 10 dní před slevou."
+  },
   "a11y": {
     "fileUpload": "Nahrání souboru",
     "mediaFileInput": "Výběr mediálního souboru",

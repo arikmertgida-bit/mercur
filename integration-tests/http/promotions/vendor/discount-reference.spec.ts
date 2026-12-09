@@ -243,6 +243,37 @@ medusaIntegrationTestRunner({
                 )
                 expect(response.data.code).toEqual(CODE)
             })
+
+            it("checks a discount taken out of its campaign in bulk, like one taken out on its own", async () => {
+                const late = await createCampaign(11)
+                const promotion = (
+                    await api.post(`/vendor/promotions`, await promotionBody([freshProductId], { campaign_id: late }), headers)
+                ).data.promotion
+
+                const single = await refusal(api.post(`/vendor/promotions/${promotion.id}`, { campaign_id: null }, headers))
+                expect(single.data.code).toEqual(CODE)
+
+                const bulk = await refusal(
+                    api.post(`/vendor/campaigns/${late}/promotions`, { remove: [promotion.id] }, headers)
+                )
+                expect(bulk.data.code).toEqual(CODE)
+
+                const after = await api.get(`/vendor/promotions/${promotion.id}?fields=campaign_id`, headers)
+                expect(after.data.promotion.campaign_id).toEqual(late)
+            })
+
+            it("lets a discount with ten tracked days leave its campaign in bulk", async () => {
+                const late = await createCampaign(11)
+                const promotion = (
+                    await api.post(`/vendor/promotions`, await promotionBody([trackedProductId], { campaign_id: late }), headers)
+                ).data.promotion
+
+                const response = await api.post(`/vendor/campaigns/${late}/promotions`, { remove: [promotion.id] }, headers)
+                expect(response.status).toEqual(200)
+
+                const after = await api.get(`/vendor/promotions/${promotion.id}?fields=campaign_id`, headers)
+                expect(after.data.promotion.campaign_id).toBeNull()
+            })
         })
     },
 })

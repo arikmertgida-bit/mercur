@@ -4681,6 +4681,10 @@
     "help": "Pagalba",
     "title": "Parduotuvė sustabdyta"
   },
+  "discountReference": {
+    "title": "Ši nuolaida dar negali prasidėti",
+    "description": "Pagal Turkijos komercinės reklamos ir nesąžiningos komercinės veiklos reglamentą, prie nukainotos prekės rodoma ankstesnė kaina yra mažiausia kaina per paskutines 10 dienų iki nuolaidos."
+  },
   "a11y": {
     "fileUpload": "Failo įkėlimas",
     "mediaFileInput": "Medijos failo pasirinkimas",

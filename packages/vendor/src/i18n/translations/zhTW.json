@@ -4630,6 +4630,10 @@
     "help": "說明",
     "title": "商店已暫停"
   },
+  "discountReference": {
+    "title": "此折扣暫時無法開始",
+    "description": "根據土耳其《商業廣告與不公平商業行為條例》，折扣商品上顯示的原價是折扣開始前最近 10 天內的最低價格。"
+  },
   "a11y": {
     "fileUpload": "檔案上傳",
     "mediaFileInput": "選擇媒體檔案",

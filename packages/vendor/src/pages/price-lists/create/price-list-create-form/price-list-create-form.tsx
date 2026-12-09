@@ -26,6 +26,7 @@ import {
   PricingProductsSchema,
 } from "./schema"
 import { validateFormFields } from "../../common/validate-form-fields"
+import { openDiscountReferencePrompt } from "../../../../lib/discount-reference-bridge"
 
 const Tab = {
   DETAIL: "detail",
@@ -113,6 +114,9 @@ export const PriceListCreateForm = ({
           handleSuccess(`../${price_list.id}`)
         },
         onError: (error) => {
+          if (openDiscountReferencePrompt(error)) {
+            return
+          }
           toast.error(error.message)
         },
       }

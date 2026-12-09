@@ -456,6 +456,10 @@
     "description": "Your store has been suspended by management. You won't be able to create new products until it's reactivated. If you have questions, our support team is here to help.",
     "help": "Help"
   },
+  "discountReference": {
+    "title": "This discount can't start yet",
+    "description": "Under Turkey's Regulation on Commercial Advertising and Unfair Commercial Practices, the previous price shown on a discounted product is the lowest price of the last 10 days before the discount."
+  },
   "products": {
     "domain": "Products",
     "bulkDelete": {

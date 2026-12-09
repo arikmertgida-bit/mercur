@@ -260,19 +260,35 @@ const checkCampaignUpdate = async (req: MedusaRequest): Promise<void> => {
   )
 }
 
-const CampaignPromotionsBodySchema = z.object({ add: z.array(z.string()).optional() })
+const CampaignPromotionsBodySchema = z.object({
+  add: z.array(z.string()).optional(),
+  remove: z.array(z.string()).optional(),
+})
 
-const checkCampaignPromotionsAdd = async (req: MedusaRequest): Promise<void> => {
+const NO_CAMPAIGN_WINDOW = { starts_at: null, ends_at: null }
+
+// Adding a promotion moves its start to the campaign's; taking it out leaves
+// it running from today with no end, exactly like `campaign_id: null` on the
+// promotion itself (checkPromotionUpdate), so both paths are checked alike.
+const checkCampaignPromotions = async (req: MedusaRequest): Promise<void> => {
   const body = CampaignPromotionsBodySchema.safeParse(req.body)
   const add = body.success ? body.data.add ?? [] : []
-  if (add.length === 0) {
+  const remove = body.success ? body.data.remove ?? [] : []
+  if (add.length === 0 && remove.length === 0) {
     return
   }
   const window = await loadCampaignWindow(resolveQuery(req.scope), req.params.id)
   if (!window) {
     return
   }
-  await assertDiscountHistory(req.scope, await campaignPromotionRequests(req, add, window))
+  const removable = remove.filter((id) => window.promotion_ids.includes(id))
+  const [added, removed] = await Promise.all([
+    add.length ? campaignPromotionRequests(req, add, window) : Promise.resolve([]),
+    removable.length
+      ? campaignPromotionRequests(req, removable, NO_CAMPAIGN_WINDOW)
+      : Promise.resolve([]),
+  ])
+  await assertDiscountHistory(req.scope, [...added, ...removed])
 }
 
 const RulesBodySchema = z.record(z.string(), z.union([z.array(z.string()), z.string()]).nullish())
@@ -389,7 +405,7 @@ export const discountReferenceMiddlewares: MiddlewareRoute[] = [
   ...forBoth("/promotions/:id", checkPromotionUpdate),
   ...forBoth("/promotions/:id/target-rules/batch", checkTargetRulesBatch),
   ...forBoth("/campaigns/:id", checkCampaignUpdate),
-  ...forBoth("/campaigns/:id/promotions", checkCampaignPromotionsAdd),
+  ...forBoth("/campaigns/:id/promotions", checkCampaignPromotions),
   ...forBoth("/price-lists", checkPriceListCreate),
   ...forBoth("/price-lists/:id", checkPriceListUpdate),
   ...forBoth("/price-lists/:id/prices/batch", checkPriceListPricesBatch),

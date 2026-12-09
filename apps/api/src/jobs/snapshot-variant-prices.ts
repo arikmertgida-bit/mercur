@@ -1,6 +1,6 @@
 import type { Query } from "@medusajs/framework"
-import { MedusaContainer } from "@medusajs/framework/types"
-import { ContainerRegistrationKeys, QueryContext } from "@medusajs/framework/utils"
+import { ICacheService, MedusaContainer } from "@medusajs/framework/types"
+import { ContainerRegistrationKeys, Modules, QueryContext } from "@medusajs/framework/utils"
 import { isSellerVisible, SellerClosureFields } from "@mercurjs/core/api/utils/sellers"
 import { z } from "zod"
 
@@ -19,9 +19,26 @@ import { snapshotVariantPricesWorkflow } from "../workflows/snapshot-variant-pri
 // hook'lamak yerine, o günün gerçekte sunulan (aktif kampanya/indirim
 // sonrası) fiyatını her varyant için tek satır olarak günlük kaydeder —
 // hangi ekrandan değiştiğine bakılmaksızın hepsini otomatik yakalar.
+//
+// Her saat başı çalışır: BullMQ kaçırılan cron'u sonradan koşmaz ve Medusa
+// v2'de uygulama düzeyinde açılış kancası yoktur. Backend 00:00 İstanbul'da
+// kapalıysa (uyku, yeniden kurulum, gece dağıtımı) o günün kaydı açıldıktan
+// sonraki ilk saat başında, günün o anki fiyatıyla alınır. Aynı gün ikinci
+// kez yazılmaz (selectVariantsWithoutSnapshot + benzersiz indeks); geçmiş
+// günler hiç doldurulmaz, çünkü o günlerin fiyatı bilinmez.
+//
+// Gün eksiksiz kaydedilince Redis'e o günün işareti konur; günün kalan saat
+// başları yalnız bu işareti okuyup çıkar, kataloğu yeniden taramaz. İş yarıda
+// kalırsa işaret konmaz ve sonraki saat kalanları tamamlar. İşaret
+// okunamazsa (Redis yok) tarama yine yapılır; aynı gün iki kez yazılamaz.
 const JOB_NAME = "snapshot-variant-prices"
-const CRON_SCHEDULE = "0 21 * * *" // 21:00 UTC = 00:00 Europe/Istanbul
+export const CRON_SCHEDULE = "0 * * * *" // 21:00 UTC = 00:00 Europe/Istanbul dahil her saat başı
 const BATCH_LIMIT = 200
+// cache-redis drops a key after 30 s when set() gets no TTL.
+export const SNAPSHOT_DONE_TTL_SECONDS = 2 * 24 * 60 * 60
+
+export const snapshotDoneCacheKey = (capturedDate: string): string =>
+  `${JOB_NAME}:done:${capturedDate}`
 
 const SnapshotEligibilityRowSchema = z.object({
   id: z.string(),
@@ -57,7 +74,7 @@ const ExistingSnapshotRowSchema = z.object({
   variant_id: z.string(),
 })
 
-type EligibleVariant = {
+export type EligibleVariant = {
   variantId: string
   sellerId: string
 }
@@ -178,6 +195,43 @@ async function loadAlreadySnapshottedVariantIds(
   return already
 }
 
+// A variant already recorded for the day is never written again: a run that
+// repeats within the same Istanbul day (catch-up after a restart, or the next
+// hourly tick) only fills the variants still missing.
+export function selectVariantsWithoutSnapshot(
+  eligibleVariants: EligibleVariant[],
+  alreadySnapshotted: Set<string>
+): EligibleVariant[] {
+  return eligibleVariants.filter(
+    (variant) => !alreadySnapshotted.has(variant.variantId)
+  )
+}
+
+// Only the price the storefront actually offers today is recorded; a variant
+// with no resolvable price gets no row (never a guessed or copied amount).
+export function buildSnapshotsForDay(
+  pending: EligibleVariant[],
+  calculatedPrices: Map<string, number>,
+  currencyCode: string,
+  capturedDate: string
+): CreateVariantPriceSnapshotInput[] {
+  return pending.flatMap((variant) => {
+    const amount = calculatedPrices.get(variant.variantId)
+    if (amount === undefined) {
+      return []
+    }
+    return [
+      {
+        variant_id: variant.variantId,
+        seller_id: variant.sellerId,
+        currency_code: currencyCode,
+        amount,
+        captured_date: capturedDate,
+      },
+    ]
+  })
+}
+
 async function snapshotRegionPrices(
   container: MedusaContainer,
   region: ResolvedRegion,
@@ -198,9 +252,7 @@ async function snapshotRegionPrices(
     capturedDate
   )
 
-  const pending = eligibleVariants.filter(
-    (variant) => !alreadySnapshotted.has(variant.variantId)
-  )
+  const pending = selectVariantsWithoutSnapshot(eligibleVariants, alreadySnapshotted)
   if (pending.length === 0) {
     logger.info(`[${JOB_NAME}] ${currency}: all ${eligibleVariants.length} variants already snapshotted for ${capturedDate}`)
     return
@@ -213,21 +265,7 @@ async function snapshotRegionPrices(
     currency
   )
 
-  const snapshots: CreateVariantPriceSnapshotInput[] = pending.flatMap((variant) => {
-    const amount = calculatedPrices.get(variant.variantId)
-    if (amount === undefined) {
-      return []
-    }
-    return [
-      {
-        variant_id: variant.variantId,
-        seller_id: variant.sellerId,
-        currency_code: currency,
-        amount,
-        captured_date: capturedDate,
-      },
-    ]
-  })
+  const snapshots = buildSnapshotsForDay(pending, calculatedPrices, currency, capturedDate)
 
   if (snapshots.length === 0) {
     logger.info(`[${JOB_NAME}] ${currency}: no priced variants to snapshot for ${capturedDate}`)
@@ -250,6 +288,22 @@ export default async function snapshotVariantPricesJob(
 ): Promise<void> {
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
   const query = container.resolve<Query>(ContainerRegistrationKeys.QUERY)
+  const cache = container.resolve<ICacheService>(Modules.CACHE)
+
+  const now = new Date()
+  const capturedDate = getIstanbulDateString(now)
+  const doneKey = snapshotDoneCacheKey(capturedDate)
+
+  let alreadyDone: boolean | null = null
+  try {
+    alreadyDone = await cache.get<boolean>(doneKey)
+  } catch (error) {
+    logger.warn(`[${JOB_NAME}] could not read the day marker, scanning anyway: ${String(error)}`)
+  }
+  if (alreadyDone) {
+    logger.info(`[${JOB_NAME}] ${capturedDate} already recorded, catalogue not scanned`)
+    return
+  }
 
   try {
     const regions = await listOneRegionPerCurrency(query)
@@ -258,17 +312,19 @@ export default async function snapshotVariantPricesJob(
       return
     }
 
-    const now = new Date()
-    const capturedDate = getIstanbulDateString(now)
-
     const eligibleVariants = await loadEligibleVariants(query, now)
     if (eligibleVariants.length === 0) {
       logger.info(`[${JOB_NAME}] no eligible variants found`)
-      return
+    } else {
+      for (const region of regions) {
+        await snapshotRegionPrices(container, region, eligibleVariants, capturedDate)
+      }
     }
 
-    for (const region of regions) {
-      await snapshotRegionPrices(container, region, eligibleVariants, capturedDate)
+    try {
+      await cache.set(doneKey, true, SNAPSHOT_DONE_TTL_SECONDS)
+    } catch (error) {
+      logger.warn(`[${JOB_NAME}] could not write the day marker: ${String(error)}`)
     }
   } catch (error) {
     logger.error(

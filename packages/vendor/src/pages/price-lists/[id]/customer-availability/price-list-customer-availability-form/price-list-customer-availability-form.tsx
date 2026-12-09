@@ -9,6 +9,7 @@ import { RouteDrawer, useRouteModal } from "@components/modals"
 import { KeyboundForm } from "@components/utilities/keybound-form"
 import { useUpdatePriceList } from "@hooks/api/price-lists"
 import { PriceListCustomerAvailabilitySelector } from "@pages/price-lists/common/components/price-list-customer-availability-selector"
+import { openDiscountReferencePrompt } from "../../../../../lib/discount-reference-bridge"
 
 type PriceListCustomerAvailabilityFormProps = {
   priceList: HttpTypes.AdminPriceList
@@ -53,7 +54,12 @@ export const PriceListCustomerAvailabilityForm = ({
           toast.success(t("priceLists.customerAvailability.edit.successToast"))
           handleSuccess()
         },
-        onError: (error) => toast.error(error.message),
+        onError: (error) => {
+          if (openDiscountReferencePrompt(error)) {
+            return
+          }
+          toast.error(error.message)
+        },
       }
     )
   })

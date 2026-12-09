@@ -16,6 +16,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
+import { openDiscountReferencePrompt } from "../../../../../../lib/discount-reference-bridge";
 
 type PriceListPricesEditFormProps = {
   priceList: HttpTypes.AdminPriceList;
@@ -73,6 +74,9 @@ export const PriceListPricesEditForm = ({
           handleSuccess();
         },
         onError: (error) => {
+          if (openDiscountReferencePrompt(error)) {
+            return;
+          }
           toast.error(error.message);
         },
       },

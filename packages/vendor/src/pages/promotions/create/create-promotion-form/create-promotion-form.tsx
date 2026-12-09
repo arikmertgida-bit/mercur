@@ -38,6 +38,7 @@ import { CreatePromotionSchema, CreatePromotionSchemaType } from './form-schema'
 import { applyTemplateDefaults } from './template-values';
 import { templates } from './templates';
 import { LocaleCurrencyInput } from "@components/inputs/locale-currency-input"
+import { openDiscountReferencePrompt } from "../../../../lib/discount-reference-bridge";
 
 const defaultValues: DefaultValues<CreatePromotionSchemaType> = {
   campaign_id: undefined,
@@ -280,7 +281,10 @@ export const CreatePromotionForm = () => {
 
             handleSuccess(`/promotions/${promotion.id}`);
           },
-          onError: e => {
+          onError: (e) => {
+            if (openDiscountReferencePrompt(e)) {
+              return;
+            }
             toast.error(e.message);
           }
         }

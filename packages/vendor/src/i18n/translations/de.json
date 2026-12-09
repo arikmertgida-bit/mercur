@@ -4630,6 +4630,10 @@
     "help": "Hilfe",
     "title": "Shop gesperrt"
   },
+  "discountReference": {
+    "title": "Dieser Rabatt kann noch nicht starten",
+    "description": "Nach der türkischen Verordnung über Werbung und unlautere Geschäftspraktiken ist der bei einem reduzierten Produkt angezeigte frühere Preis der niedrigste Preis der letzten 10 Tage vor dem Rabatt."
+  },
   "a11y": {
     "fileUpload": "Datei hochladen",
     "mediaFileInput": "Mediendatei auswählen",

@@ -4680,6 +4680,10 @@
     "help": "Ajutor",
     "title": "Magazin suspendat"
   },
+  "discountReference": {
+    "title": "Această reducere nu poate începe încă",
+    "description": "Conform Regulamentului turc privind publicitatea comercială și practicile comerciale neloiale, prețul anterior afișat la un produs redus este cel mai mic preț din ultimele 10 zile dinaintea reducerii."
+  },
   "a11y": {
     "fileUpload": "Încărcare fișier",
     "mediaFileInput": "Selectare fișier media",

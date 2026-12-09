@@ -4732,6 +4732,10 @@
     "help": "Pomoc",
     "title": "Sklep zawieszony"
   },
+  "discountReference": {
+    "title": "Ten rabat nie może się jeszcze rozpocząć",
+    "description": "Zgodnie z tureckim rozporządzeniem w sprawie reklamy handlowej i nieuczciwych praktyk handlowych poprzednia cena pokazywana przy przecenionym produkcie to najniższa cena z ostatnich 10 dni przed rabatem."
+  },
   "a11y": {
     "fileUpload": "Przesyłanie pliku",
     "mediaFileInput": "Wybór pliku multimedialnego",

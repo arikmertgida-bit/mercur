@@ -4630,6 +4630,10 @@
     "help": "Súgó",
     "title": "Áruház felfüggesztve"
   },
+  "discountReference": {
+    "title": "Ez a kedvezmény még nem indulhat el",
+    "description": "A kereskedelmi reklámról és a tisztességtelen kereskedelmi gyakorlatokról szóló török rendelet szerint a leárazott terméknél feltüntetett korábbi ár a kedvezmény előtti utolsó 10 nap legalacsonyabb ára."
+  },
   "a11y": {
     "fileUpload": "Fájlfeltöltés",
     "mediaFileInput": "Médiafájl kiválasztása",

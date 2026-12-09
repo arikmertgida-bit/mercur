@@ -24,6 +24,7 @@ import { RouteDrawer, useRouteModal } from "@components/modals"
 import { useImportPriceListPrices } from "@hooks/api/price-lists"
 import { useStore } from "@hooks/api/store"
 import { toIntlLocale } from "../../../../../i18n/languages"
+import { openDiscountReferencePrompt } from "../../../../../lib/discount-reference-bridge"
 
 import {
   buildPriceListCsvTemplate,
@@ -173,6 +174,9 @@ export const PriceListImportForm = ({
       )
       handleSuccess()
     } catch (e) {
+      if (e instanceof Error && openDiscountReferencePrompt(e)) {
+        return
+      }
       toast.error(e instanceof Error ? e.message : t("general.unknownError"))
     }
   }

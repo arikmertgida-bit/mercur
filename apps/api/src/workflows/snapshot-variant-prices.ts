@@ -8,9 +8,10 @@ export type SnapshotVariantPricesWorkflowInput = {
   snapshots: CreateVariantPriceSnapshotInput[]
 }
 
-// Daily reference-price compliance job (Ticaret Bakanlığı — Ticari Reklam ve
+// Reference-price compliance job (Ticaret Bakanlığı — Ticari Reklam ve
 // Haksız Ticari Uygulamalar Yönetmeliği, 1 Ağustos 2026 değişikliği):
-// records each variant's actually-offered price once per day so a genuine
+// records each variant's actually-offered price once per day (hourly run,
+// first run of the day wins) so a genuine
 // 10-day floor can be computed later. See ../jobs/snapshot-variant-prices.ts
 // for the eligibility/price-resolution logic that builds this input.
 export const snapshotVariantPricesWorkflow = createWorkflow(

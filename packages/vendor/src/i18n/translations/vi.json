@@ -4630,6 +4630,10 @@
     "help": "Trợ giúp",
     "title": "Cửa hàng bị tạm ngưng"
   },
+  "discountReference": {
+    "title": "Chưa thể bắt đầu khoản giảm giá này",
+    "description": "Theo Quy định của Thổ Nhĩ Kỳ về Quảng cáo thương mại và Thực hành thương mại không lành mạnh, giá trước đây hiển thị trên sản phẩm giảm giá là giá thấp nhất trong 10 ngày gần nhất trước khi giảm giá."
+  },
   "a11y": {
     "fileUpload": "Tải tệp lên",
     "mediaFileInput": "Chọn tệp phương tiện",

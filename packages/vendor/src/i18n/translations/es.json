@@ -4681,6 +4681,10 @@
     "help": "Ayuda",
     "title": "Tienda suspendida"
   },
+  "discountReference": {
+    "title": "Este descuento aún no puede comenzar",
+    "description": "Según el Reglamento turco de Publicidad Comercial y Prácticas Comerciales Desleales, el precio anterior que se muestra en un producto rebajado es el precio más bajo de los últimos 10 días antes del descuento."
+  },
   "a11y": {
     "fileUpload": "Subida de archivo",
     "mediaFileInput": "Selección de archivo multimedia",

@@ -1320,6 +1320,17 @@
         }
       }
     },
+    "discountReference": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    },
     "products": {
       "type": "object",
       "properties": {

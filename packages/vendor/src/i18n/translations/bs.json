@@ -4681,6 +4681,10 @@
     "help": "Pomoć",
     "title": "Prodavnica suspendovana"
   },
+  "discountReference": {
+    "title": "Ovaj popust još ne može početi",
+    "description": "Prema turskom Pravilniku o komercijalnom oglašavanju i nepoštenim poslovnim praksama, prethodna cijena prikazana uz sniženi proizvod je najniža cijena u posljednjih 10 dana prije popusta."
+  },
   "a11y": {
     "fileUpload": "Otpremanje datoteke",
     "mediaFileInput": "Odabir medijske datoteke",

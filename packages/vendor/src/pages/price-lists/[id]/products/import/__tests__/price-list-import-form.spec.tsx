@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { ClientError } from "@mercurjs/client"
 import type { HttpTypes } from "@mercurjs/types"
 import {
   cleanup,
@@ -10,6 +11,7 @@ import {
 import { ReactNode } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
+import { DiscountReferencePromptMount } from "../../../../../../components/common/discount-reference-prompt"
 import { PriceListImportForm } from "../price-list-import-form"
 
 type ImportPayload = {
@@ -17,12 +19,13 @@ type ImportPayload = {
   dry_run: boolean
 }
 
-const { mutateAsync, handleSuccess, toastSuccess } = vi.hoisted(() => ({
+const { mutateAsync, handleSuccess, toastSuccess, toastError } = vi.hoisted(() => ({
   mutateAsync: vi.fn<
     (payload: ImportPayload) => Promise<HttpTypes.VendorPriceListImportResponse>
   >(),
   handleSuccess: vi.fn<() => void>(),
   toastSuccess: vi.fn<(message: string) => void>(),
+  toastError: vi.fn<(message: string) => void>(),
 }))
 const uploadedFile = vi.hoisted((): { current: File | null } => ({ current: null }))
 
@@ -74,7 +77,7 @@ vi.mock("@medusajs/ui", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@medusajs/ui")>()
   return {
     ...actual,
-    toast: { success: toastSuccess, error: vi.fn() },
+    toast: { success: toastSuccess, error: toastError },
   }
 })
 
@@ -125,6 +128,7 @@ describe("PriceListImportForm", () => {
     mutateAsync.mockReset()
     handleSuccess.mockReset()
     toastSuccess.mockReset()
+    toastError.mockReset()
   })
   afterEach(cleanup)
 
@@ -214,5 +218,51 @@ describe("PriceListImportForm", () => {
     expect(toastSuccess).toHaveBeenCalledWith(
       'priceLists.products.import.successToast {"create":1,"update":0}'
     )
+  })
+
+  it("explains a refused discount in the reference-price dialog instead of a toast, and keeps the drawer open", async () => {
+    const serverMessage =
+      "Bu indirim henüz kaydedilemez.\nDeneme Ürünü: eksik gün 8, en erken başlangıç 18 Aralık 2026"
+    answer([{ row: 2, status: "update", variant_id: "variant_1", sku: "ZY-1", current_amount: 250 }])
+    render(
+      <>
+        <PriceListImportForm priceListId="plist_1" />
+        <DiscountReferencePromptMount />
+      </>
+    )
+    await upload(csvFile(["ZY-1;;;;try;;240;;"]))
+    await screen.findByTestId("price-list-import-preview")
+
+    mutateAsync.mockRejectedValueOnce(
+      new ClientError(serverMessage, "Bad Request", 400, "discount_reference_history_incomplete")
+    )
+    fireEvent.click(saveButton())
+
+    expect(
+      (await screen.findByTestId("discount-reference-prompt-message")).textContent
+    ).toBe(serverMessage)
+    expect(toastError).not.toHaveBeenCalled()
+    expect(handleSuccess).not.toHaveBeenCalled()
+  })
+
+  it("keeps the toast for any other refusal", async () => {
+    answer([{ row: 2, status: "update", variant_id: "variant_1", sku: "ZY-1", current_amount: 250 }])
+    render(
+      <>
+        <PriceListImportForm priceListId="plist_1" />
+        <DiscountReferencePromptMount />
+      </>
+    )
+    await upload(csvFile(["ZY-1;;;;try;;240;;"]))
+    await screen.findByTestId("price-list-import-preview")
+
+    mutateAsync.mockRejectedValueOnce(
+      new ClientError("Currency not supported", "Bad Request", 400, "invalid_data")
+    )
+    fireEvent.click(saveButton())
+
+    await waitFor(() => expect(toastError).toHaveBeenCalledWith("Currency not supported"))
+    expect(screen.queryByTestId("discount-reference-prompt")).toBeNull()
+    expect(handleSuccess).not.toHaveBeenCalled()
   })
 })

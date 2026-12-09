@@ -4681,6 +4681,10 @@
     "help": "Aiuto",
     "title": "Negozio sospeso"
   },
+  "discountReference": {
+    "title": "Questo sconto non può ancora iniziare",
+    "description": "Secondo il Regolamento turco sulla pubblicità commerciale e sulle pratiche commerciali sleali, il prezzo precedente mostrato su un prodotto scontato è il prezzo più basso degli ultimi 10 giorni prima dello sconto."
+  },
   "a11y": {
     "fileUpload": "Caricamento file",
     "mediaFileInput": "Selezione file multimediale",

@@ -3,6 +3,7 @@ import { toast } from "@medusajs/ui";
 import { useTranslation } from "react-i18next";
 import { useRouteModal } from "../../../../../../components/modals";
 import { isTruthy } from "../../../../../../lib/is-truthy";
+import { openDiscountReferencePrompt } from "../../../../../../lib/discount-reference-bridge";
 import {
   usePromotionAddRules,
   usePromotionRemoveRules,
@@ -115,6 +116,9 @@ export const EditRulesWrapper = ({
           });
         }
       } catch (e) {
+        if (e instanceof Error && openDiscountReferencePrompt(e)) {
+          return;
+        }
         toast.error(e instanceof Error ? e.message : String(e));
         return;
       }

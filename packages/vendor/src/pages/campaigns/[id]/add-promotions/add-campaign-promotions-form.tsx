@@ -20,6 +20,7 @@ import { usePromotionTableColumns } from "@hooks/table/columns/use-promotion-tab
 import { usePromotionTableFilters } from "@hooks/table/filters/use-promotion-table-filters"
 import { usePromotionTableQuery } from "@hooks/table/query/use-promotion-table-query"
 import { useDataTable } from "@hooks/use-data-table"
+import { openDiscountReferencePrompt } from "../../../../lib/discount-reference-bridge"
 
 // The table carries the campaign it adds promotions to in its `meta` (set below).
 const PromotionsTableMetaSchema = zod.object({
@@ -117,7 +118,12 @@ export const AddCampaignPromotionsForm = ({
           )
           handleSuccess()
         },
-        onError: (error) => toast.error(error.message),
+        onError: (error) => {
+          if (openDiscountReferencePrompt(error)) {
+            return
+          }
+          toast.error(error.message)
+        },
       }
     )
   })

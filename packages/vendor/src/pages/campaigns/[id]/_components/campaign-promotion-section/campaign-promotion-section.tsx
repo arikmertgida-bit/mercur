@@ -32,6 +32,7 @@ import { usePromotionTableColumns } from "@hooks/table/columns/use-promotion-tab
 import { usePromotionTableFilters } from "@hooks/table/filters/use-promotion-table-filters"
 import { usePromotionTableQuery } from "@hooks/table/query/use-promotion-table-query"
 import { useDataTable } from "@hooks/use-data-table"
+import { openDiscountReferencePrompt } from "../../../../../lib/discount-reference-bridge"
 
 type CampaignPromotionSectionProps = {
   campaign: AdminCampaign & { promotions?: AdminPromotion[] }
@@ -107,6 +108,9 @@ export const CampaignPromotionSection = ({
         )
       )
     } catch (error) {
+      if (error instanceof Error && openDiscountReferencePrompt(error)) {
+        return
+      }
       toast.error(
         error instanceof Error ? error.message : t("general.unknownError")
       )
@@ -212,7 +216,12 @@ const PromotionActions = ({ promotion }: { promotion: AdminPromotion }) => {
       onSuccess: () => {
         toast.success(t("campaigns.promotions.toast.removed", { count: 1 }))
       },
-      onError: (error) => toast.error(error.message),
+      onError: (error) => {
+        if (openDiscountReferencePrompt(error)) {
+          return
+        }
+        toast.error(error.message)
+      },
     })
   }
 

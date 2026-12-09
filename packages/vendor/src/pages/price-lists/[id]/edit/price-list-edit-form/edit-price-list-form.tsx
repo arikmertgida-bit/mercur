@@ -20,6 +20,7 @@ import { RouteDrawer, useRouteModal } from "@components/modals"
 import { KeyboundForm } from "@components/utilities/keybound-form"
 import { useUpdatePriceList } from "@hooks/api/price-lists"
 import { PriceListStatus, PriceListType } from "../../../common/constants"
+import { openDiscountReferencePrompt } from "../../../../../lib/discount-reference-bridge"
 
 type PriceListEditFormProps = {
   priceList: HttpTypes.AdminPriceList
@@ -65,6 +66,9 @@ export const PriceListEditForm = ({ priceList }: PriceListEditFormProps) => {
         handleSuccess()
       },
       onError: (error) => {
+        if (openDiscountReferencePrompt(error)) {
+          return
+        }
         toast.error(error.message)
       },
     })

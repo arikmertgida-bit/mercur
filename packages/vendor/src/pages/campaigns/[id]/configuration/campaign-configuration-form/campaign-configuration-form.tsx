@@ -9,6 +9,7 @@ import { Form } from "@components/common/form"
 import { RouteDrawer, useRouteModal } from "@components/modals"
 import { KeyboundForm } from "@components/utilities/keybound-form"
 import { useUpdateCampaign } from "@hooks/api/campaigns"
+import { openDiscountReferencePrompt } from "../../../../../lib/discount-reference-bridge"
 
 type CampaignConfigurationFormProps = {
   campaign: AdminCampaign
@@ -52,6 +53,9 @@ export const CampaignConfigurationForm = ({
           handleSuccess()
         },
         onError: (error) => {
+          if (openDiscountReferencePrompt(error)) {
+            return
+          }
           toast.error(error.message)
         },
       }
