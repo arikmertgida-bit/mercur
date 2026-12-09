@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react"
+import { act, cleanup, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { ThemeProvider } from "../theme-provider"
@@ -26,8 +26,14 @@ const stubSystemPreference = (dark: boolean): void => {
 }
 
 const ShowTheme = (): React.JSX.Element => {
-  const { theme } = useTheme()
-  return <span data-testid="theme">{theme}</span>
+  const { theme, setTheme } = useTheme()
+  return (
+    <>
+      <span data-testid="theme">{theme}</span>
+      <button data-testid="to-light" onClick={() => setTheme("light")}>light</button>
+      <button data-testid="to-dark" onClick={() => setTheme("dark")}>dark</button>
+    </>
+  )
 }
 
 const renderProvider = (): void => {
@@ -80,5 +86,20 @@ describe("ThemeProvider", () => {
 
     expect(screen.getByTestId("theme").textContent).toBe("system")
     expect(document.documentElement.classList.contains("light")).toBe(true)
+  })
+
+  it("switches theme at runtime from the user menu and saves the choice", () => {
+    renderProvider()
+
+    act(() => screen.getByTestId("to-light").click())
+    expect(screen.getByTestId("theme").textContent).toBe("light")
+    expect(document.documentElement.classList.contains("light")).toBe(true)
+    expect(document.documentElement.classList.contains("dark")).toBe(false)
+    expect(localStorage.getItem(THEME_KEY)).toBe("light")
+
+    act(() => screen.getByTestId("to-dark").click())
+    expect(screen.getByTestId("theme").textContent).toBe("dark")
+    expect(document.documentElement.classList.contains("dark")).toBe(true)
+    expect(localStorage.getItem(THEME_KEY)).toBe("dark")
   })
 })

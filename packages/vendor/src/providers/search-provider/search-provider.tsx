@@ -32,6 +32,8 @@ export const SearchProvider = ({ children }: PropsWithChildren) => {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
+        // Ctrl/Cmd+K is also the browser's own search shortcut.
+        e.preventDefault()
         setOpen((prev) => !prev)
       }
     }
