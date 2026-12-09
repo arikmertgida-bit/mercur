@@ -13,7 +13,7 @@ import { MediaSchema } from "../../create/constants"
 
 type Media = z.infer<typeof MediaSchema>
 
-type UploadedFile = { id?: string; url: string }
+type UploadedFile = { url: string }
 
 type UploadEntryStatus = "uploading" | "done" | "error"
 
@@ -151,8 +151,9 @@ export const ProductMediaUploadProvider = ({
           return null
         }
 
+        // No `id`: the upload's id names the stored file, not a product
+        // image, and the product update looks image ids up as existing ones.
         resolved.push({
-          id: entry.result.id,
           url: entry.result.url,
           isThumbnail: item.isThumbnail,
           clientMediaId: item.id,
