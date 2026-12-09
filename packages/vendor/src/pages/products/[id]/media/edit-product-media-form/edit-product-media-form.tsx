@@ -28,7 +28,6 @@ import { Fragment, useCallback, useState } from "react"
 import { useFieldArray, useForm } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 import { Link } from "react-router-dom"
-import { z } from "zod"
 
 import {
   RouteFocusModal,
@@ -46,15 +45,13 @@ import {
 import {
   EditProductMediaSchema,
   MAX_PRODUCT_MEDIA_COUNT,
-  MediaSchema,
 } from "../../../create/constants"
 import { EditProductMediaSchemaType } from "../../../create/types"
+import { getDefaultMedia } from "./get-default-media"
 
 type ProductMediaViewProps = {
   product: VendorHttpTypes.VendorProduct
 }
-
-type Media = z.infer<typeof MediaSchema>
 
 // Uploads happen in the background the moment a seller picks an image (see
 // `ProductMediaUploadProvider`), so the provider has to sit above the whole
@@ -87,7 +84,7 @@ const EditProductMediaFormContent = ({ product }: ProductMediaViewProps) => {
 
   const form = useForm<EditProductMediaSchemaType>({
     defaultValues: {
-      media: getDefaultValues(product.images, product.thumbnail),
+      media: getDefaultMedia(product.images, product.thumbnail),
     },
     resolver: zodResolver(EditProductMediaSchema),
   })
@@ -348,37 +345,11 @@ const EditProductMediaFormContent = ({ product }: ProductMediaViewProps) => {
   )
 }
 
-// Every entry carries an id in practice (existing images, the generated
-// thumbnail id, and `FileUpload`'s client id for new files); the field array
-// key is the fallback the schema's optional `id` still requires.
+// Existing images and new files (`FileUpload`'s client id) carry an id; a
+// thumbnail that is not one of the product's images has none and falls back
+// to the field array key.
 const getSelectionKey = (media: { id?: string; field_id: string }): string =>
   media.id ?? media.field_id
-
-const getDefaultValues = (
-  images: { id: string; url: string }[] | null | undefined,
-  thumbnail: string | null | undefined
-) => {
-  const media: Media[] =
-    images?.map((image) => ({
-      id: image.id,
-      url: image.url,
-      isThumbnail: image.url === thumbnail,
-      file: null,
-    })) || []
-
-  if (thumbnail && !media.some((mediaItem) => mediaItem.url === thumbnail)) {
-    const id = Math.random().toString(36).substring(7)
-
-    media.unshift({
-      id: id,
-      url: thumbnail,
-      isThumbnail: true,
-      file: null,
-    })
-  }
-
-  return media
-}
 
 interface MediaView {
   id?: string

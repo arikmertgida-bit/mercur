@@ -36,7 +36,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useFieldArray, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { z } from "zod";
 
 import {
   RouteFocusModal,
@@ -48,15 +47,13 @@ import { sdk } from "../../../../../lib/client";
 import { UploadMediaFormItem } from "../../../common/components/upload-media-form-item";
 import {
   EditProductMediaSchema,
-  MediaSchema,
 } from "../../../product-create/constants";
 import { EditProductMediaSchemaType } from "../../../product-create/types";
+import { getDefaultMedia } from "./get-default-media";
 
 type ProductMediaViewProps = {
   product: HttpTypes.AdminProduct;
 };
-
-type Media = z.infer<typeof MediaSchema>;
 
 export const EditProductMediaForm = ({ product }: ProductMediaViewProps) => {
   const [selection, setSelection] = useState<Record<string, true>>({});
@@ -65,7 +62,7 @@ export const EditProductMediaForm = ({ product }: ProductMediaViewProps) => {
 
   const form = useForm<EditProductMediaSchemaType>({
     defaultValues: {
-      media: getDefaultValues(product.images, product.thumbnail),
+      media: getDefaultMedia(product.images, product.thumbnail),
     },
     resolver: zodResolver(EditProductMediaSchema),
   });
@@ -285,7 +282,7 @@ export const EditProductMediaForm = ({ product }: ProductMediaViewProps) => {
                           checked={!!selection[getSelectionKey(m)]}
                           key={m.field_id}
                           media={m}
-                          data-testid={`product-edit-media-form-media-item-${m.id}`}
+                          data-testid={`product-edit-media-form-media-item-${getSelectionKey(m)}`}
                         />
                       );
                     })}
@@ -380,32 +377,6 @@ export const EditProductMediaForm = ({ product }: ProductMediaViewProps) => {
 
 const getSelectionKey = (media: { id?: string; field_id: string }): string =>
   media.id ?? media.field_id;
-
-const getDefaultValues = (
-  images: HttpTypes.AdminProduct["images"] | null | undefined,
-  thumbnail: string | null | undefined,
-) => {
-  const media: Media[] =
-    images?.map((image) => ({
-      id: image.id,
-      url: image.url,
-      isThumbnail: image.url === thumbnail,
-      file: null,
-    })) || [];
-
-  if (thumbnail && !media.some((mediaItem) => mediaItem.url === thumbnail)) {
-    const id = Math.random().toString(36).substring(7);
-
-    media.unshift({
-      id: id,
-      url: thumbnail,
-      isThumbnail: true,
-      file: null,
-    });
-  }
-
-  return media;
-};
 
 interface MediaView {
   id?: string;
