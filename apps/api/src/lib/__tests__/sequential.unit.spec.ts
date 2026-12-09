@@ -103,4 +103,18 @@ describe("walkKeysetPages", () => {
     )
     expect(cursors).toEqual([null])
   })
+
+  it("starts after a given id, so a walk interrupted earlier can resume where it stopped", async () => {
+    const cursors: (string | null)[] = []
+    await walkKeysetPages(
+      2,
+      async (afterId) => {
+        cursors.push(afterId)
+        return ROWS.filter((row) => afterId === null || row.id > afterId).slice(0, 2)
+      },
+      async () => STEP.continue,
+      "c"
+    )
+    expect(cursors).toEqual(["c", "e"])
+  })
 })

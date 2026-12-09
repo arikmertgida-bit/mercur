@@ -44,12 +44,14 @@ export async function walkPages<TItem>(
 // table (an offset makes the database read and drop every earlier row first).
 // fetchPage must filter id > afterId and order by id ascending. A loop, not
 // recursion: a suspended recursive call would keep every earlier page alive.
+// `startAfter` resumes a walk that stopped at that id in an earlier run.
 export async function walkKeysetPages<TItem extends { id: string }>(
   pageSize: number,
   fetchPage: (afterId: string | null) => Promise<TItem[]>,
-  onPage: (items: TItem[]) => Promise<StepOutcome>
+  onPage: (items: TItem[]) => Promise<StepOutcome>,
+  startAfter: string | null = null
 ): Promise<void> {
-  let afterId: string | null = null
+  let afterId: string | null = startAfter
   for (;;) {
     const items = await fetchPage(afterId)
     const last = items[items.length - 1]

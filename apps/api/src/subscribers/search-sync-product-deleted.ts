@@ -1,8 +1,10 @@
 import { SubscriberArgs, SubscriberConfig } from '@medusajs/framework'
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils'
 
+import { markProductsPending } from '../lib/image-embedding/pending'
 import { removeProductImageEmbeddings } from '../lib/image-embedding/sync'
 import { removeProducts } from '../lib/search/sync'
+import { PENDING_REASON } from '../modules/image-embedding/constants'
 
 export default async function searchSyncProductDeletedHandler({
   event,
@@ -25,6 +27,15 @@ export default async function searchSyncProductDeletedHandler({
     const err = error instanceof Error ? error : new Error(String(error))
     logger.error(`Image embedding removal failed for product ${event.data.id}:`, err)
     failures.push(err)
+    // The image-embedding-sync job drops the rows of a product that is gone.
+    try {
+      await markProductsPending(container, [event.data.id], PENDING_REASON.removeFailed)
+    } catch (queueError) {
+      logger.error(
+        `Could not queue product ${event.data.id} for the image-embedding-sync job:`,
+        queueError instanceof Error ? queueError : new Error(String(queueError))
+      )
+    }
   }
 
   const [firstFailure] = failures

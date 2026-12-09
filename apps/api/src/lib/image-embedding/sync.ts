@@ -53,6 +53,9 @@ const STORED_FIELDS = ['id', 'image_id', 'product_id', 'url', 'model_version', '
 
 export type EmbeddingSyncResult = {
   changedProductIds: string[]
+  // Published products with images still to embed after this call (budget,
+  // outage or an image file that could not be read).
+  incompleteProductIds: string[]
   embedded: number
   skipped: number
   deleted: number
@@ -167,6 +170,13 @@ async function resolveModelVersion(
   }
 }
 
+export type EmbeddingSyncOptions = {
+  imageBudget?: number
+  // Model version the caller already asked the service for, so one job run
+  // asks once instead of once per page.
+  modelVersion?: string
+}
+
 // Brings image_embedding in line with the given products' current images:
 // embeds new/changed images of published products (in display order, at most
 // `imageBudget` model calls) and deletes rows of images that are gone,
@@ -175,11 +185,12 @@ async function resolveModelVersion(
 export async function syncProductImageEmbeddings(
   container: MedusaContainer,
   productIds: string[],
-  options: { imageBudget?: number } = {}
+  options: EmbeddingSyncOptions = {}
 ): Promise<EmbeddingSyncResult> {
   const ids = Array.from(new Set(productIds))
   const result: EmbeddingSyncResult = {
     changedProductIds: [],
+    incompleteProductIds: [],
     embedded: 0,
     skipped: 0,
     deleted: 0,
@@ -214,9 +225,11 @@ export async function syncProductImageEmbeddings(
   // is asked whenever a published product is involved.
   const hasPublished = products.some((product) => product.status === ProductStatus.PUBLISHED)
   const client = getVisualSearchClient()
-  const { modelVersion, unavailable } = hasPublished
-    ? await resolveModelVersion(client)
-    : { modelVersion: null, unavailable: null }
+  const { modelVersion, unavailable } = options.modelVersion
+    ? { modelVersion: options.modelVersion, unavailable: null }
+    : hasPublished
+      ? await resolveModelVersion(client)
+      : { modelVersion: null, unavailable: null }
   result.unavailable = unavailable
 
   const pending: Array<{ productId: string; image: ProductImageRow }> = []
@@ -233,6 +246,11 @@ export async function syncProductImageEmbeddings(
   }
 
   const writes: ImageEmbeddingWrite[] = []
+  const incomplete = new Set<string>()
+  const leaveRest = (index: number): void => {
+    result.remaining = pending.length - index
+    pending.slice(index).forEach(({ productId }) => incomplete.add(productId))
+  }
   if (modelVersion && pending.length) {
     const deps = {
       client,
@@ -244,14 +262,17 @@ export async function syncProductImageEmbeddings(
     await runSerially(() =>
       forEachInSequence(pending, async ({ productId, image }, index): Promise<StepOutcome> => {
         if (index >= budget) {
-          result.remaining = pending.length - index
+          leaveRest(index)
           return STEP.stop
         }
         const outcome = await embedOne(deps, productId, image, modelVersion)
         if (outcome.kind === 'unavailable') {
           result.unavailable = outcome.error
-          result.remaining = pending.length - index
+          leaveRest(index)
           return STEP.stop
+        }
+        if (outcome.kind === 'retry_later') {
+          incomplete.add(productId)
         }
         if (outcome.kind === 'write') {
           writes.push(outcome.write)
@@ -266,7 +287,7 @@ export async function syncProductImageEmbeddings(
       })
     )
   } else {
-    result.remaining = pending.length
+    leaveRest(0)
   }
 
   if (writes.length || deleteIds.length) {
@@ -277,6 +298,7 @@ export async function syncProductImageEmbeddings(
 
   result.deleted = deleteIds.length
   result.changedProductIds = [...changed]
+  result.incompleteProductIds = [...incomplete]
   return result
 }
 

@@ -225,4 +225,52 @@ describe("syncProductImageEmbeddings", () => {
     expect(result).toMatchObject({ embedded: 0, skipped: 0 })
     expect(workflowRuns).toHaveLength(0)
   })
+
+  it("uses the model version it is given instead of asking the service again", async () => {
+    const { container } = setup(
+      [{ id: "prod_1", status: "published", images: [{ id: "img_a", url: url("a.jpg"), rank: 0 }] }],
+      [],
+      { "a.jpg": JPEG }
+    )
+
+    const result = await syncProductImageEmbeddings(container, ["prod_1"], { modelVersion: MODEL })
+
+    expect(modelVersion).not.toHaveBeenCalled()
+    expect(result).toMatchObject({ embedded: 1, incompleteProductIds: [] })
+  })
+
+  it("names the products whose images were left for later (budget, outage or unreadable file)", async () => {
+    const { container } = setup(
+      [
+        { id: "prod_lost", status: "published", images: [{ id: "img_lost", url: url("lost.jpg"), rank: 0 }] },
+        { id: "prod_done", status: "published", images: [{ id: "img_ok", url: url("ok.jpg"), rank: 0 }] },
+        { id: "prod_later", status: "published", images: [{ id: "img_later", url: url("later.jpg"), rank: 0 }] },
+        { id: "prod_draft", status: "draft", images: [{ id: "img_d", url: url("d.jpg"), rank: 0 }] },
+      ],
+      [],
+      { "ok.jpg": JPEG, "later.jpg": JPEG, "d.jpg": JPEG }
+    )
+
+    const result = await syncProductImageEmbeddings(
+      container,
+      ["prod_lost", "prod_done", "prod_later", "prod_draft"],
+      { imageBudget: 2 }
+    )
+
+    expect(result.embedded).toBe(1)
+    expect([...result.incompleteProductIds].sort()).toEqual(["prod_later", "prod_lost"])
+  })
+
+  it("names every product with images to embed as unfinished while the service is down", async () => {
+    modelVersion.mockRejectedValue(new VisualSearchUnavailableError("unreachable"))
+    const { container } = setup(
+      [{ id: "prod_1", status: "published", images: [{ id: "img_a", url: url("a.jpg"), rank: 0 }] }],
+      [],
+      { "a.jpg": JPEG }
+    )
+
+    const result = await syncProductImageEmbeddings(container, ["prod_1"])
+
+    expect(result.incompleteProductIds).toEqual(["prod_1"])
+  })
 })
