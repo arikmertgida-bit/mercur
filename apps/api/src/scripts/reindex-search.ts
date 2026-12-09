@@ -9,6 +9,7 @@ import {
   loadRegions,
 } from "../lib/search/reindex"
 import { searchProductFields } from "../lib/search/build-docs"
+import { STEP, StepOutcome, walkKeysetPages } from "../lib/sequential"
 
 /**
  * One-time full backfill for the Meilisearch product index. Needed whenever
@@ -25,7 +26,7 @@ import { searchProductFields } from "../lib/search/build-docs"
  * Run:
  *   bun --cwd apps/api run medusa exec ./src/scripts/reindex-search.ts
  */
-const BATCH_SIZE = 500
+export const BATCH_SIZE = 500
 
 export default async function reindexSearch({ container }: ExecArgs) {
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
@@ -36,32 +37,29 @@ export default async function reindexSearch({ container }: ExecArgs) {
     loadDefaultSalesChannelId(container),
   ])
 
-  let skip = 0
   let total = 0
 
-  while (true) {
-    const { data: products } = await query.graph({
-      entity: "product",
-      fields: searchProductFields,
-      filters: { status: ProductStatus.PUBLISHED },
-      pagination: { skip, take: BATCH_SIZE },
-    })
-
-    if (!products.length) {
-      break
+  await walkKeysetPages(
+    BATCH_SIZE,
+    async (afterId) => {
+      const { data: products } = await query.graph({
+        entity: "product",
+        fields: searchProductFields,
+        filters:
+          afterId === null
+            ? { status: ProductStatus.PUBLISHED }
+            : { status: ProductStatus.PUBLISHED, id: { $gt: afterId } },
+        pagination: { take: BATCH_SIZE, order: { id: "ASC" } },
+      })
+      return products
+    },
+    async (products): Promise<StepOutcome> => {
+      await indexProductPage(container, products, regions, defaultSalesChannelId)
+      total += products.length
+      logger.info(`[reindex-search] indexed ${String(total)} product(s) so far`)
+      return STEP.continue
     }
-
-    await indexProductPage(
-      container,
-      products,
-      regions,
-      defaultSalesChannelId
-    )
-
-    total += products.length
-    skip += BATCH_SIZE
-    logger.info(`[reindex-search] indexed ${String(total)} product(s) so far`)
-  }
+  )
 
   logger.info(`[reindex-search] done — ${String(total)} product(s) reindexed`)
 }

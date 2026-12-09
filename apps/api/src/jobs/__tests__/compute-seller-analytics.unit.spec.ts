@@ -1,5 +1,9 @@
+import type { Query } from "@medusajs/framework"
+
 import {
   MAX_BACKFILL_DAYS,
+  SELLER_BATCH_LIMIT,
+  loadActiveSellerCurrencies,
   addDaysToDateString,
   resolveDatesToProcess,
 } from "../compute-seller-analytics"
@@ -54,5 +58,41 @@ describe("resolveDatesToProcess", () => {
     expect(dates).toHaveLength(MAX_BACKFILL_DAYS)
     expect(dates[dates.length - 1]).toBe(today)
     expect(dates[0]).toBe(addDaysToDateString(today, -(MAX_BACKFILL_DAYS - 1)))
+  })
+})
+
+type SellerGraphArgs = {
+  filters?: { id?: { $gt: string } }
+  pagination?: { skip?: number; take?: number; order?: Record<string, string> }
+}
+
+describe("loadActiveSellerCurrencies", () => {
+  it("pages sellers by id in a fixed order, so no seller is skipped or read twice between pages", async () => {
+    const sellers = Array.from({ length: SELLER_BATCH_LIMIT + 1 }, (_, index) => ({
+      id: `sel_${String(index).padStart(4, "0")}`,
+      status: "open",
+      currency_code: "try",
+    }))
+    const calls: SellerGraphArgs[] = []
+    const graph = jest.fn(async (args: SellerGraphArgs) => {
+      calls.push(args)
+      const afterId = args.filters?.id?.$gt ?? null
+      return {
+        data: sellers
+          .filter((seller) => afterId === null || seller.id > afterId)
+          .slice(args.pagination?.skip ?? 0)
+          .slice(0, args.pagination?.take ?? sellers.length),
+      }
+    })
+
+    const currencies = await loadActiveSellerCurrencies({ graph } as unknown as Query)
+
+    expect(currencies.size).toBe(sellers.length)
+    expect(calls).toHaveLength(2)
+    calls.forEach((call) => {
+      expect(call.pagination?.skip ?? 0).toBe(0)
+      expect(call.pagination?.order).toEqual({ id: "ASC" })
+    })
+    expect(calls[1].filters?.id).toEqual({ $gt: sellers[SELLER_BATCH_LIMIT - 1].id })
   })
 })

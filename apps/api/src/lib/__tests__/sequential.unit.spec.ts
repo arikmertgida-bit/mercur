@@ -1,4 +1,4 @@
-import { forEachInSequence, STEP, walkPages } from "../sequential"
+import { forEachInSequence, STEP, walkKeysetPages, walkPages } from "../sequential"
 
 describe("forEachInSequence", () => {
   it("starts each call only after the previous one resolved and stops on STEP.stop", async () => {
@@ -54,5 +54,53 @@ describe("walkPages", () => {
       async () => STEP.stop
     )
     expect(offsets).toEqual([0])
+  })
+})
+
+describe("walkKeysetPages", () => {
+  const ROWS = ["a", "b", "c", "d", "e"].map((id) => ({ id }))
+
+  it("asks for each page after the last id of the previous page, so a deep page costs the same as the first", async () => {
+    const cursors: (string | null)[] = []
+    const seen: string[] = []
+    await walkKeysetPages(
+      2,
+      async (afterId) => {
+        cursors.push(afterId)
+        return ROWS.filter((row) => afterId === null || row.id > afterId).slice(0, 2)
+      },
+      async (rows) => {
+        seen.push(...rows.map((row) => row.id))
+        return STEP.continue
+      }
+    )
+    expect(cursors).toEqual([null, "b", "d"])
+    expect(seen).toEqual(["a", "b", "c", "d", "e"])
+  })
+
+  it("does not ask again after an empty or full-then-empty page", async () => {
+    const cursors: (string | null)[] = []
+    await walkKeysetPages(
+      5,
+      async (afterId) => {
+        cursors.push(afterId)
+        return afterId === null ? ROWS : []
+      },
+      async () => STEP.continue
+    )
+    expect(cursors).toEqual([null, "e"])
+  })
+
+  it("stops when the page handler says so", async () => {
+    const cursors: (string | null)[] = []
+    await walkKeysetPages(
+      1,
+      async (afterId) => {
+        cursors.push(afterId)
+        return [ROWS[0]]
+      },
+      async () => STEP.stop
+    )
+    expect(cursors).toEqual([null])
   })
 })

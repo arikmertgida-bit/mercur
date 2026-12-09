@@ -5,6 +5,7 @@ import { isSellerVisible, SellerClosureFields } from "@mercurjs/core/api/utils/s
 import { z } from "zod"
 
 import { parseRows } from "../lib/graph-schemas"
+import { STEP, StepOutcome, walkKeysetPages } from "../lib/sequential"
 import { getIstanbulDateString } from "../lib/reference-price"
 import { listOneRegionPerCurrency, ResolvedRegion } from "../lib/resolve-region"
 import { VARIANT_PRICE_HISTORY_MODULE } from "../modules/variant-price-history"
@@ -34,6 +35,7 @@ import { snapshotVariantPricesWorkflow } from "../workflows/snapshot-variant-pri
 const JOB_NAME = "snapshot-variant-prices"
 export const CRON_SCHEDULE = "0 * * * *" // 21:00 UTC = 00:00 Europe/Istanbul dahil her saat başı
 const BATCH_LIMIT = 200
+export const SNAPSHOT_PAGE_SIZE = BATCH_LIMIT
 // cache-redis drops a key after 30 s when set() gets no TTL.
 export const SNAPSHOT_DONE_TTL_SECONDS = 2 * 24 * 60 * 60
 
@@ -87,55 +89,55 @@ function chunk<T>(items: T[], size: number): T[][] {
   return chunks
 }
 
-async function loadEligibleVariants(
+type SnapshotEligibilityRow = z.infer<typeof SnapshotEligibilityRowSchema>
+
+// Keyset page (id > afterId, by id): an offset would make every later page of a
+// large catalogue slower than the one before it.
+export async function loadPublishedProductPage(
   query: Query,
+  afterId: string | null
+): Promise<SnapshotEligibilityRow[]> {
+  const { data: rows } = await query.graph({
+    entity: "product",
+    fields: [
+      "id",
+      "variants.id",
+      "sellers.id",
+      "sellers.status",
+      "sellers.closed_from",
+      "sellers.closed_to",
+    ],
+    filters: afterId === null
+      ? { status: "published" }
+      : { status: "published", id: { $gt: afterId } },
+    pagination: { take: SNAPSHOT_PAGE_SIZE, order: { id: "ASC" } },
+  })
+
+  return parseRows(SnapshotEligibilityRowSchema, rows)
+}
+
+export function selectEligibleVariants(
+  products: SnapshotEligibilityRow[],
   now: Date
-): Promise<EligibleVariant[]> {
-  const eligible: EligibleVariant[] = []
-  let skip = 0
-
-  for (;;) {
-    const { data: rows } = await query.graph({
-      entity: "product",
-      fields: [
-        "id",
-        "variants.id",
-        "sellers.id",
-        "sellers.status",
-        "sellers.closed_from",
-        "sellers.closed_to",
-      ],
-      filters: { status: "published" },
-      pagination: { skip, take: BATCH_LIMIT },
-    })
-
-    const products = parseRows(SnapshotEligibilityRowSchema, rows)
-
-    for (const product of products) {
-      const seller = (product.sellers ?? [])[0]
-      if (!seller) {
-        continue
-      }
-      const sellerClosure: SellerClosureFields = {
-        status: seller.status,
-        closed_from: seller.closed_from ?? null,
-        closed_to: seller.closed_to ?? null,
-      }
-      if (!isSellerVisible(sellerClosure, now)) {
-        continue
-      }
-      for (const variant of product.variants ?? []) {
-        eligible.push({ variantId: variant.id, sellerId: seller.id })
-      }
+): EligibleVariant[] {
+  return products.flatMap((product) => {
+    const seller = (product.sellers ?? [])[0]
+    if (!seller) {
+      return []
     }
-
-    if (rows.length < BATCH_LIMIT) {
-      break
+    const sellerClosure: SellerClosureFields = {
+      status: seller.status,
+      closed_from: seller.closed_from ?? null,
+      closed_to: seller.closed_to ?? null,
     }
-    skip += BATCH_LIMIT
-  }
-
-  return eligible
+    if (!isSellerVisible(sellerClosure, now)) {
+      return []
+    }
+    return (product.variants ?? []).map((variant) => ({
+      variantId: variant.id,
+      sellerId: seller.id,
+    }))
+  })
 }
 
 async function loadCalculatedPrices(
@@ -232,13 +234,18 @@ export function buildSnapshotsForDay(
   })
 }
 
-async function snapshotRegionPrices(
+type RegionDayTotals = {
+  eligible: number
+  existing: number
+  recorded: number
+}
+
+async function snapshotRegionPage(
   container: MedusaContainer,
   region: ResolvedRegion,
   eligibleVariants: EligibleVariant[],
   capturedDate: string
-): Promise<void> {
-  const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
+): Promise<RegionDayTotals> {
   const query = container.resolve<Query>(ContainerRegistrationKeys.QUERY)
   const variantPriceHistoryService = container.resolve<VariantPriceHistoryService>(
     VARIANT_PRICE_HISTORY_MODULE
@@ -253,9 +260,13 @@ async function snapshotRegionPrices(
   )
 
   const pending = selectVariantsWithoutSnapshot(eligibleVariants, alreadySnapshotted)
+  const totals: RegionDayTotals = {
+    eligible: eligibleVariants.length,
+    existing: eligibleVariants.length - pending.length,
+    recorded: 0,
+  }
   if (pending.length === 0) {
-    logger.info(`[${JOB_NAME}] ${currency}: all ${eligibleVariants.length} variants already snapshotted for ${capturedDate}`)
-    return
+    return totals
   }
 
   const calculatedPrices = await loadCalculatedPrices(
@@ -267,19 +278,32 @@ async function snapshotRegionPrices(
 
   const snapshots = buildSnapshotsForDay(pending, calculatedPrices, currency, capturedDate)
 
-  if (snapshots.length === 0) {
-    logger.info(`[${JOB_NAME}] ${currency}: no priced variants to snapshot for ${capturedDate}`)
-    return
-  }
-
   for (const snapshotChunk of chunk(snapshots, BATCH_LIMIT)) {
     await snapshotVariantPricesWorkflow(container).run({
       input: { snapshots: snapshotChunk },
     })
   }
 
+  totals.recorded = snapshots.length
+  return totals
+}
+
+function logRegionDay(
+  logger: { info: (message: string) => void },
+  currency: string,
+  totals: RegionDayTotals,
+  capturedDate: string
+): void {
+  if (totals.recorded === 0 && totals.existing === totals.eligible) {
+    logger.info(`[${JOB_NAME}] ${currency}: all ${totals.eligible} variants already snapshotted for ${capturedDate}`)
+    return
+  }
+  if (totals.recorded === 0) {
+    logger.info(`[${JOB_NAME}] ${currency}: no priced variants to snapshot for ${capturedDate}`)
+    return
+  }
   logger.info(
-    `[${JOB_NAME}] ${currency}: recorded ${snapshots.length} price snapshots for ${capturedDate} (${eligibleVariants.length - pending.length} already existed)`
+    `[${JOB_NAME}] ${currency}: recorded ${totals.recorded} price snapshots for ${capturedDate} (${totals.existing} already existed)`
   )
 }
 
@@ -312,13 +336,38 @@ export default async function snapshotVariantPricesJob(
       return
     }
 
-    const eligibleVariants = await loadEligibleVariants(query, now)
-    if (eligibleVariants.length === 0) {
+    const totalsByCurrency = new Map<string, RegionDayTotals>(
+      regions.map((region) => [region.currency_code, { eligible: 0, existing: 0, recorded: 0 }])
+    )
+
+    await walkKeysetPages(
+      SNAPSHOT_PAGE_SIZE,
+      (afterId) => loadPublishedProductPage(query, afterId),
+      async (products): Promise<StepOutcome> => {
+        const eligibleVariants = selectEligibleVariants(products, now)
+        if (eligibleVariants.length === 0) {
+          return STEP.continue
+        }
+        for (const region of regions) {
+          const page = await snapshotRegionPage(container, region, eligibleVariants, capturedDate)
+          const totals = totalsByCurrency.get(region.currency_code)
+          if (totals) {
+            totals.eligible += page.eligible
+            totals.existing += page.existing
+            totals.recorded += page.recorded
+          }
+        }
+        return STEP.continue
+      }
+    )
+
+    const anyEligible = [...totalsByCurrency.values()].some((totals) => totals.eligible > 0)
+    if (!anyEligible) {
       logger.info(`[${JOB_NAME}] no eligible variants found`)
     } else {
-      for (const region of regions) {
-        await snapshotRegionPrices(container, region, eligibleVariants, capturedDate)
-      }
+      totalsByCurrency.forEach((totals, currency) =>
+        logRegionDay(logger, currency, totals, capturedDate)
+      )
     }
 
     try {

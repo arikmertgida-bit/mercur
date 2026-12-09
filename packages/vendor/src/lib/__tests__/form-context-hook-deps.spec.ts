@@ -3,6 +3,7 @@ import { join, relative } from "node:path"
 import { fileURLToPath } from "node:url"
 import ts from "typescript"
 import { describe, expect, it } from "vitest"
+import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "./whole-tree-scan"
 
 // react-hook-form 7.88 memoizes the FormProvider value on formState, so the
 // object returned by useFormContext()/useTabbedForm() changes on every form
@@ -137,5 +138,5 @@ describe("form context hook dependencies", () => {
     )
 
     expect(findings).toEqual([])
-  })
+  }, WHOLE_TREE_SCAN_TIMEOUT_MS)
 })

@@ -19,6 +19,7 @@ import {
   resolveThumbnail,
 } from "../lib/low-stock"
 import { getIstanbulDateString } from "../lib/reference-price"
+import { STEP, StepOutcome, walkKeysetPages } from "../lib/sequential"
 import { SELLER_ANALYTICS_MODULE } from "../modules/seller-analytics"
 import type SellerAnalyticsModuleService from "../modules/seller-analytics/service"
 import { computeSellerAnalyticsWorkflow } from "../workflows/compute-seller-analytics"
@@ -58,7 +59,7 @@ import { UpsertSellerDailyStatInput } from "../workflows/steps/upsert-seller-dai
  */
 const JOB_NAME = "compute-seller-analytics"
 const CRON_SCHEDULE = "0 */12 * * *" // 00:00 and 12:00 UTC
-const SELLER_BATCH_LIMIT = 100
+export const SELLER_BATCH_LIMIT = 100
 const ID_BATCH_LIMIT = 200
 export const MAX_BACKFILL_DAYS = 30
 const LOW_STOCK_MAX_ITEMS_PER_SELLER = 10
@@ -153,28 +154,30 @@ export function resolveDatesToProcess(lastComputedDate: string | null, today: st
 // currency (Seller.currency_code, always set — see packages/core's seller
 // model). This is the authoritative currency for a seller's earnings
 // display, independent of which currency any single order happened to use.
-async function loadActiveSellerCurrencies(query: Query): Promise<Map<string, string>> {
+export async function loadActiveSellerCurrencies(query: Query): Promise<Map<string, string>> {
   const currencyBySeller = new Map<string, string>()
-  let skip = 0
 
-  for (;;) {
-    const { data: rows } = await query.graph({
-      entity: "seller",
-      fields: ["id", "status", "currency_code"],
-      filters: { status: { $ne: TERMINATED_SELLER_STATUS } },
-      pagination: { skip, take: SELLER_BATCH_LIMIT },
-    })
-
-    const sellers = parseRows(SellerStatusRowSchema, rows)
-    for (const seller of sellers) {
-      currencyBySeller.set(seller.id, seller.currency_code)
+  await walkKeysetPages(
+    SELLER_BATCH_LIMIT,
+    async (afterId) => {
+      const { data: rows } = await query.graph({
+        entity: "seller",
+        fields: ["id", "status", "currency_code"],
+        filters:
+          afterId === null
+            ? { status: { $ne: TERMINATED_SELLER_STATUS } }
+            : { status: { $ne: TERMINATED_SELLER_STATUS }, id: { $gt: afterId } },
+        pagination: { take: SELLER_BATCH_LIMIT, order: { id: "ASC" } },
+      })
+      return parseRows(SellerStatusRowSchema, rows)
+    },
+    async (sellers): Promise<StepOutcome> => {
+      for (const seller of sellers) {
+        currencyBySeller.set(seller.id, seller.currency_code)
+      }
+      return STEP.continue
     }
-
-    if (rows.length < SELLER_BATCH_LIMIT) {
-      break
-    }
-    skip += SELLER_BATCH_LIMIT
-  }
+  )
 
   return currencyBySeller
 }

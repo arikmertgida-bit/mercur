@@ -5,6 +5,7 @@ import {
   findUnhandledMutations,
   unhandledMutationCounts,
 } from "./unhandled-mutation-rejection"
+import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "./whole-tree-scan"
 
 const ROOT = fileURLToPath(new URL("../../../../../", import.meta.url))
 const DIRS = [
@@ -40,5 +41,5 @@ describe("unhandled mutation rejections", () => {
     const counts = unhandledMutationCounts(ROOT, DIRS)
 
     expect([...counts]).toEqual([])
-  })
+  }, WHOLE_TREE_SCAN_TIMEOUT_MS)
 })

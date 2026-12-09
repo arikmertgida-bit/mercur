@@ -8,6 +8,7 @@ import snapshotVariantPricesJob, {
   CRON_SCHEDULE,
   EligibleVariant,
   SNAPSHOT_DONE_TTL_SECONDS,
+  SNAPSHOT_PAGE_SIZE,
   buildSnapshotsForDay,
   selectVariantsWithoutSnapshot,
   snapshotDoneCacheKey,
@@ -185,5 +186,102 @@ describe("snapshot-variant-prices daily marker", () => {
 
   it("keys the marker by Istanbul day, so tomorrow is never mistaken for done", () => {
     expect(snapshotDoneCacheKey("2026-12-08")).not.toBe(snapshotDoneCacheKey("2026-12-09"))
+  })
+})
+
+type ProductGraphArgs = {
+  entity: string
+  filters?: { id?: string | string[] | { $gt: string }; status?: string }
+  pagination?: { skip?: number; take?: number; order?: Record<string, string> }
+}
+
+const productRow = (index: number) => ({
+  id: `prod_${String(index).padStart(4, "0")}`,
+  variants: [{ id: `variant_${String(index).padStart(4, "0")}` }],
+  sellers: [{ id: "seller_1", status: "open", closed_from: null, closed_to: null }],
+})
+
+describe("snapshot-variant-prices catalogue walk", () => {
+  const events: string[] = []
+  const run = jest.fn(async () => {
+    events.push("write")
+    return { result: [] }
+  })
+  const catalogue = Array.from({ length: SNAPSHOT_PAGE_SIZE + 1 }, (_, index) => productRow(index))
+
+  const buildWalkContainer = () => {
+    const productCalls: ProductGraphArgs[] = []
+    const graph = jest.fn(async (args: ProductGraphArgs) => {
+      if (args.entity === "region") {
+        return { data: [{ id: "reg_1", currency_code: "try" }] }
+      }
+      if (args.entity === "product") {
+        productCalls.push(args)
+        events.push("read products")
+        const idFilter = args.filters?.id
+        const afterId = idFilter && typeof idFilter === "object" && "$gt" in idFilter ? idFilter.$gt : null
+        const take = args.pagination?.take ?? catalogue.length
+        return {
+          data: catalogue.filter((row) => afterId === null || row.id > afterId).slice(0, take),
+        }
+      }
+      if (args.entity === "product_variant") {
+        const ids = Array.isArray(args.filters?.id) ? args.filters.id : []
+        return { data: ids.map((id) => ({ id, calculated_price: { calculated_amount: 100 } })) }
+      }
+      return { data: [] }
+    })
+    const cache = { get: jest.fn(async () => null), set: jest.fn(async () => undefined) }
+    const history = { listVariantPriceSnapshots: jest.fn(async () => []) }
+    const logger = { info: jest.fn(), warn: jest.fn(), error: jest.fn() }
+    const services: Record<string, unknown> = {
+      [ContainerRegistrationKeys.LOGGER]: logger,
+      [ContainerRegistrationKeys.QUERY]: { graph },
+      [Modules.CACHE]: cache,
+      [VARIANT_PRICE_HISTORY_MODULE]: history,
+    }
+    const container = { resolve: (key: string) => services[key] } as unknown as MedusaContainer
+    return { container, productCalls, cache, logger }
+  }
+
+  beforeEach(() => {
+    events.length = 0
+    run.mockClear()
+    jest.mocked(snapshotVariantPricesWorkflow).mockReturnValue({ run } as never)
+  })
+
+  it("pages the catalogue by id (after the last id, ordered by id) instead of an offset that slows down on every page", async () => {
+    const { container, productCalls } = buildWalkContainer()
+
+    await snapshotVariantPricesJob(container)
+
+    expect(productCalls).toHaveLength(2)
+    productCalls.forEach((call) => {
+      expect(call.pagination?.skip ?? 0).toBe(0)
+      expect(call.pagination?.order).toEqual({ id: "ASC" })
+      expect(call.pagination?.take).toBe(SNAPSHOT_PAGE_SIZE)
+      expect(call.filters?.status).toBe("published")
+    })
+    expect(productCalls[0].filters?.id).toBeUndefined()
+    expect(productCalls[1].filters?.id).toEqual({ $gt: catalogue[SNAPSHOT_PAGE_SIZE - 1].id })
+  })
+
+  it("records each page before reading the next, so a run holds one page in memory and not the whole catalogue", async () => {
+    const { container } = buildWalkContainer()
+
+    await snapshotVariantPricesJob(container)
+
+    expect(events).toEqual(["read products", "write", "read products", "write"])
+  })
+
+  it("marks the day once, after the last page, and logs one total per currency", async () => {
+    const { container, cache, logger } = buildWalkContainer()
+
+    await snapshotVariantPricesJob(container)
+
+    expect(cache.set).toHaveBeenCalledTimes(1)
+    expect(logger.info).toHaveBeenCalledWith(
+      expect.stringContaining(`recorded ${catalogue.length} price snapshots`)
+    )
   })
 })

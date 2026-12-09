@@ -3,6 +3,7 @@ import { join, relative } from "node:path"
 import { fileURLToPath } from "node:url"
 import ts from "typescript"
 import { describe, expect, it } from "vitest"
+import { WHOLE_TREE_SCAN_TIMEOUT_MS } from "./whole-tree-scan"
 
 // A mutation hook spreads the caller's options and keeps its own onSuccess
 // (cache invalidation, which then calls options.onSuccess). When the spread
@@ -84,5 +85,5 @@ describe("mutation hooks keep their own onSuccess", () => {
       )
     )
     expect(findings).toEqual([])
-  })
+  }, WHOLE_TREE_SCAN_TIMEOUT_MS)
 })

@@ -20,19 +20,45 @@ export async function forEachInSequence<TValue>(
   return forEachInSequence(values, run, index + 1)
 }
 
-// Walks offset pages one at a time until a short page or STEP.stop.
+// Walks offset pages one at a time until a short page or STEP.stop. Only for
+// sources that cannot filter by id (a Meilisearch document listing); database
+// tables use walkKeysetPages.
 export async function walkPages<TItem>(
   pageSize: number,
   fetchPage: (offset: number) => Promise<TItem[]>,
-  onPage: (items: TItem[]) => Promise<StepOutcome>,
-  offset = 0
+  onPage: (items: TItem[]) => Promise<StepOutcome>
 ): Promise<void> {
-  const items = await fetchPage(offset)
-  if (!items.length) {
-    return
+  for (let offset = 0; ; offset += pageSize) {
+    const items = await fetchPage(offset)
+    if (!items.length) {
+      return
+    }
+    if ((await onPage(items)) === STEP.stop || items.length < pageSize) {
+      return
+    }
   }
-  if ((await onPage(items)) === STEP.stop || items.length < pageSize) {
-    return
+}
+
+// Walks id-ordered pages one at a time: each page is asked for "after the last
+// id seen" instead of an offset, so page n costs what page 1 costs on a large
+// table (an offset makes the database read and drop every earlier row first).
+// fetchPage must filter id > afterId and order by id ascending. A loop, not
+// recursion: a suspended recursive call would keep every earlier page alive.
+export async function walkKeysetPages<TItem extends { id: string }>(
+  pageSize: number,
+  fetchPage: (afterId: string | null) => Promise<TItem[]>,
+  onPage: (items: TItem[]) => Promise<StepOutcome>
+): Promise<void> {
+  let afterId: string | null = null
+  for (;;) {
+    const items = await fetchPage(afterId)
+    const last = items[items.length - 1]
+    if (!last) {
+      return
+    }
+    if ((await onPage(items)) === STEP.stop || items.length < pageSize) {
+      return
+    }
+    afterId = last.id
   }
-  return walkPages(pageSize, fetchPage, onPage, offset + pageSize)
 }

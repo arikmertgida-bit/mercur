@@ -5,7 +5,7 @@ import { ProductStatus } from '@mercurjs/types'
 import { z } from 'zod'
 
 import { parseRows } from '../lib/graph-schemas'
-import { forEachInSequence, STEP, StepOutcome, walkPages } from '../lib/sequential'
+import { forEachInSequence, STEP, StepOutcome, walkKeysetPages } from '../lib/sequential'
 import { syncProductImageEmbeddings } from '../lib/image-embedding/sync'
 import { reindexProductsById } from '../lib/search/sync'
 import { IMAGE_EMBEDDING_MODULE } from '../modules/image-embedding'
@@ -20,12 +20,12 @@ import ImageEmbeddingService from '../modules/image-embedding/service'
 // capped; the next run continues where the catalog still needs work.
 const JOB_NAME = 'image-embedding-sync'
 const CRON_SCHEDULE = '*/10 * * * *'
-const PRODUCT_PAGE = 100
+export const PRODUCT_PAGE = 100
 const ROW_PAGE = 1000
 export const IMAGES_PER_RUN = 300
 
 const IdRowSchema = z.object({ id: z.string() })
-const ProductIdRowSchema = z.object({ product_id: z.string() })
+const EmbeddingRowSchema = z.object({ id: z.string(), product_id: z.string() })
 
 type RunSummary = {
   embedded: number
@@ -51,18 +51,22 @@ async function embedPublishedProducts(
   const query = container.resolve<Query>(ContainerRegistrationKeys.QUERY)
   let budget = IMAGES_PER_RUN
 
-  await walkPages(
+  await walkKeysetPages(
     PRODUCT_PAGE,
-    async (skip) => {
+    async (afterId) => {
       const { data } = await query.graph({
         entity: 'product',
         fields: ['id'],
-        filters: { status: ProductStatus.PUBLISHED },
-        pagination: { skip, take: PRODUCT_PAGE, order: { id: 'ASC' } },
+        filters:
+          afterId === null
+            ? { status: ProductStatus.PUBLISHED }
+            : { status: ProductStatus.PUBLISHED, id: { $gt: afterId } },
+        pagination: { take: PRODUCT_PAGE, order: { id: 'ASC' } },
       })
-      return parseRows(IdRowSchema, data).map((row) => row.id)
+      return parseRows(IdRowSchema, data)
     },
-    async (ids): Promise<StepOutcome> => {
+    async (rows): Promise<StepOutcome> => {
+      const ids = rows.map((row) => row.id)
       ids.forEach((id) => seen.add(id))
       const result = await syncProductImageEmbeddings(container, ids, { imageBudget: budget })
       summary.embedded += result.embedded
@@ -94,12 +98,16 @@ async function sweepOtherProducts(
 ): Promise<void> {
   const service = container.resolve<ImageEmbeddingService>(IMAGE_EMBEDDING_MODULE)
   const others = new Set<string>()
-  await walkPages(
+  await walkKeysetPages(
     ROW_PAGE,
-    async (skip) =>
+    async (afterId) =>
       parseRows(
-        ProductIdRowSchema,
-        await service.listImageEmbeddings({}, { select: ['product_id'], skip, take: ROW_PAGE, order: { id: 'ASC' } })
+        EmbeddingRowSchema,
+        await service.listImageEmbeddings(afterId === null ? {} : { id: { $gt: afterId } }, {
+          select: ['id', 'product_id'],
+          take: ROW_PAGE,
+          order: { id: 'ASC' },
+        })
       ),
     async (rows): Promise<StepOutcome> => {
       rows.filter((row) => !seen.has(row.product_id)).forEach((row) => others.add(row.product_id))
