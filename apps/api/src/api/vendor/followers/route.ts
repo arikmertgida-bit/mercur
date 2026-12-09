@@ -1,7 +1,6 @@
-import { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework"
+import { MedusaResponse } from "@medusajs/framework"
 import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/utils"
 import type { Query } from "@medusajs/framework"
-import type {} from "@mercurjs/core/types/seller-context"
 
 import sellerFollowLink from "../../../links/seller-follow-link"
 import {
@@ -12,6 +11,7 @@ import {
   type ImagePosition,
 } from "../../../lib/graph-schemas"
 import { resolveOrderCountsByCustomer, resolveReviewStatsByCustomer } from "./helpers"
+import type { SellerContextRequest } from "../../../types/seller-context"
 
 export type VendorFollowerListItem = {
   customer_id: string
@@ -34,7 +34,7 @@ export type VendorFollowersListResponse = {
 }
 
 export const GET = async (
-  req: AuthenticatedMedusaRequest,
+  req: SellerContextRequest,
   res: MedusaResponse<VendorFollowersListResponse>
 ) => {
   if (!req.seller_context?.seller_id) {

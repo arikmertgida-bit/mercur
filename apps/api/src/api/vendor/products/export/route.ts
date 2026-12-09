@@ -1,14 +1,13 @@
 import {
-  AuthenticatedMedusaRequest,
   MedusaResponse,
 } from "@medusajs/framework/http"
 import { MedusaError } from "@medusajs/framework/utils"
-import type {} from "@mercurjs/core/types/seller-context"
 import { exportSellerProductsWorkflow } from "../../../../workflows/product-import-export/workflows/export-seller-products"
 import { fetchSellerByAuthActorId } from "../helpers"
+import type { SellerContextRequest } from "../../../../types/seller-context"
 
 export const POST = async (
-  req: AuthenticatedMedusaRequest,
+  req: SellerContextRequest,
   res: MedusaResponse<{ url: string }>
 ) => {
   if (!req.seller_context?.seller_id) {

@@ -17,7 +17,7 @@ import {
 } from "@mercurjs/types"
 import { StripeConnectOptions } from "@types"
 import { getSmallestUnit } from "@utils"
-import Stripe from "stripe"
+import { Stripe } from "stripe"
 
 const DEFAULT_ACCOUNT_VALIDATION = {
     detailsSubmitted: true,

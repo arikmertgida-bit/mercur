@@ -1,6 +1,6 @@
 import { Switch } from "@medusajs/ui"
 import { useEffect, useRef, useState } from "react"
-import CurrencyInput, { CurrencyInputProps } from "react-currency-input-field"
+import { CurrencyInput, type CurrencyInputProps } from "react-currency-input-field"
 import { Controller, ControllerRenderProps } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 import { useCombinedRefs } from "../../../hooks/use-combined-refs"

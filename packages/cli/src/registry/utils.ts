@@ -240,13 +240,8 @@ function determineFileType(
 }
 
 // Additional utility functions for local file support
-export function isUrl(path: string) {
-  try {
-    new URL(path);
-    return true;
-  } catch {
-    return false;
-  }
+export function isUrl(path: string): boolean {
+  return URL.canParse(path);
 }
 
 export function isLocalFile(path: string) {

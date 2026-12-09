@@ -1,5 +1,4 @@
 import {
-  AuthenticatedMedusaRequest,
   MedusaNextFunction,
   MedusaResponse,
   MiddlewareRoute,
@@ -10,12 +9,12 @@ import {
 } from "@medusajs/framework";
 import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/utils";
 import type { Query } from "@medusajs/framework";
-import type {} from "@mercurjs/core/types/seller-context";
 
 import productReview from "../../../links/product-review";
 import sellerReview from "../../../links/seller-review";
 import { vendorReviewQueryConfig } from "./query-config";
 import { VendorGetReviewsParams, VendorUpdateReview } from "./validators";
+import type { SellerContextRequest } from "../../../types/seller-context";
 
 /**
  * A review is visible to a seller either because it was written directly
@@ -62,7 +61,7 @@ export async function resolveVisibleReviewIds(
 }
 
 const applySellerReviewIdFilter = async (
-  req: AuthenticatedMedusaRequest,
+  req: SellerContextRequest,
   _res: MedusaResponse,
   next: MedusaNextFunction
 ) => {

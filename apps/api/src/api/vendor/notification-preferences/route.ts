@@ -1,7 +1,6 @@
-import { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
+import { MedusaResponse } from "@medusajs/framework/http"
 import { MedusaError } from "@medusajs/framework/utils"
 import { z } from "zod"
-import type {} from "@mercurjs/core/types/seller-context"
 
 import { getCatchMessage } from "../../../lib/errors"
 import { moduleKayiLogger } from "../../../lib/logger"
@@ -9,6 +8,7 @@ import {
   MessengerActorType,
   signMessengerToken,
 } from "../../../lib/messenger-token"
+import type { SellerContextRequest } from "../../../types/seller-context"
 
 
 const MESSENGER_URL =
@@ -38,7 +38,7 @@ function mintMessengerToken(sellerId: string): string {
   return signMessengerToken(sellerId, MessengerActorType.SELLER, "1m")
 }
 
-function requireSellerId(req: AuthenticatedMedusaRequest): string {
+function requireSellerId(req: SellerContextRequest): string {
   const sellerId = req.seller_context?.seller_id
   if (!sellerId) {
     throw new MedusaError(
@@ -50,7 +50,7 @@ function requireSellerId(req: AuthenticatedMedusaRequest): string {
 }
 
 export const GET = async (
-  req: AuthenticatedMedusaRequest,
+  req: SellerContextRequest,
   res: MedusaResponse
 ): Promise<void> => {
   const sellerId = requireSellerId(req)
@@ -96,7 +96,7 @@ export const GET = async (
  * that half of the contract is ours end-to-end and unaffected.
  */
 export const POST = async (
-  req: AuthenticatedMedusaRequest,
+  req: SellerContextRequest,
   res: MedusaResponse
 ): Promise<void> => {
   const sellerId = requireSellerId(req)

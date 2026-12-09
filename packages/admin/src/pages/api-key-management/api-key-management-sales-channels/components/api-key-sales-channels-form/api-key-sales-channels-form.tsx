@@ -40,9 +40,11 @@ const AddSalesChannelsToApiKeySchema = zod.object({
 const PAGE_SIZE = 50
 const PREFIX = "sc_add"
 
+const NO_PRESELECTED_IDS: string[] = []
+
 export const ApiKeySalesChannelsForm = ({
   apiKey,
-  preSelected = [],
+  preSelected = NO_PRESELECTED_IDS,
 }: ApiKeySalesChannelFormProps) => {
   const { t } = useTranslation()
   const { handleSuccess } = useRouteModal()

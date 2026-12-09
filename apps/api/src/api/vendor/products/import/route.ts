@@ -1,15 +1,14 @@
 import "multer"
 import {
-  AuthenticatedMedusaRequest,
   MedusaResponse,
 } from "@medusajs/framework/http"
 import { MedusaError } from "@medusajs/framework/utils"
-import type {} from "@mercurjs/core/types/seller-context"
 import { importSellerProductsWorkflow } from "../../../../workflows/product-import-export/workflows/import-seller-products"
 import { fetchSellerByAuthActorId } from "../helpers"
 import { looksLikeTextCsv } from "../../../../lib/file-validation"
+import type { SellerContextRequest } from "../../../../types/seller-context"
 
-type ImportProductsRequest = AuthenticatedMedusaRequest & {
+type ImportProductsRequest = SellerContextRequest & {
   file?: Express.Multer.File
 }
 

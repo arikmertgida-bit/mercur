@@ -29,10 +29,12 @@ type AddExchangeOutboundItemsTableProps = {
   selectedItems?: string[]
 }
 
+const NO_SELECTED_ITEMS: string[] = []
+
 export const AddExchangeOutboundItemsTable = ({
   order,
   onSelectionChange,
-  selectedItems = [],
+  selectedItems = NO_SELECTED_ITEMS,
 }: AddExchangeOutboundItemsTableProps) => {
   const { t } = useTranslation()
 

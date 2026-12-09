@@ -1,6 +1,6 @@
 import { HttpTypes } from "@medusajs/types"
 import { Heading, Text, Tooltip, clx } from "@medusajs/ui"
-import ReactCountryFlag from "react-country-flag"
+import { ReactCountryFlag } from "react-country-flag"
 
 import {
   ExclamationCircle,

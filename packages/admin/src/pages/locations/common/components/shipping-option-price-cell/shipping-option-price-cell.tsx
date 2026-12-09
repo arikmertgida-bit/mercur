@@ -2,7 +2,7 @@ import { ArrowsPointingOut, CircleSliders } from "@medusajs/icons"
 import type { JsonValue } from "@mercurjs/types"
 import { clx } from "@medusajs/ui"
 import { useCallback, useEffect, useRef, useState } from "react"
-import CurrencyInput, { CurrencyInputProps } from "react-currency-input-field"
+import { CurrencyInput, type CurrencyInputProps } from "react-currency-input-field"
 import {
   Control,
   Controller,

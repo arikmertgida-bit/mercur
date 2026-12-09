@@ -1,10 +1,10 @@
-import { AuthenticatedMedusaRequest, MedusaResponse } from '@medusajs/framework'
+import { MedusaResponse } from '@medusajs/framework'
 import { ContainerRegistrationKeys, MedusaError } from '@medusajs/framework/utils'
 import type { Query } from '@medusajs/framework'
-import type {} from '@mercurjs/core/types/seller-context'
 
 import { enrichReplies, ReviewReplyDTO } from '../../../../../lib/review-reply-helpers'
 import { validateSellerReview } from '../../helpers'
+import type { SellerContextRequest } from '../../../../../types/seller-context'
 
 /**
  * GET /vendor/reviews/:id/replies
@@ -15,7 +15,7 @@ import { validateSellerReview } from '../../helpers'
  * is always false here (a seller cannot like a thread message).
  */
 export const GET = async (
-  req: AuthenticatedMedusaRequest,
+  req: SellerContextRequest,
   res: MedusaResponse<{ replies: ReviewReplyDTO[] }>
 ) => {
   const { id } = req.params

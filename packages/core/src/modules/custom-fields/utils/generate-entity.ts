@@ -19,7 +19,9 @@ type CustomFieldProperty = EntitySchemaProperty<CustomFieldValue, CustomFieldRow
 function getClass(className: string, ...properties: string[]) {
     const cls = {
         [className]: class {
-            constructor(...values) {
+            [column: string]: CustomFieldValue
+
+            constructor(...values: CustomFieldValue[]) {
                 properties.forEach((name, idx) => {
                     this[name] = values[idx]
                 })

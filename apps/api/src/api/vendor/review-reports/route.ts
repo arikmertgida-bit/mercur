@@ -1,12 +1,12 @@
 import { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework";
 import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/utils";
-import type {} from "@mercurjs/core/types/seller-context";
 
 import { ReviewReportRowSchema, parseRows } from "../../../lib/graph-schemas";
 import { REVIEW_REPORT_MODULE } from "../../../modules/review-reports";
 import ReviewReportService from "../../../modules/review-reports/service";
 import { validateSellerReview } from "../reviews/helpers";
 import { VendorCreateReviewReportType } from "./validators";
+import type { SellerContextRequest, SellerScoped } from "../../../types/seller-context";
 
 export type VendorReviewReportRow = {
   id: string;
@@ -31,7 +31,7 @@ export type VendorReviewReportResponse = {
 };
 
 export const GET = async (
-  req: AuthenticatedMedusaRequest,
+  req: SellerContextRequest,
   res: MedusaResponse<VendorReviewReportListResponse>
 ): Promise<void> => {
   const sellerId = req.seller_context?.seller_id;
@@ -60,7 +60,7 @@ export const GET = async (
 };
 
 export const POST = async (
-  req: AuthenticatedMedusaRequest<VendorCreateReviewReportType>,
+  req: AuthenticatedMedusaRequest<VendorCreateReviewReportType> & SellerScoped,
   res: MedusaResponse<VendorReviewReportResponse>
 ): Promise<void> => {
   const sellerId = req.seller_context?.seller_id;

@@ -1,11 +1,11 @@
-import { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
+import { MedusaResponse } from "@medusajs/framework/http"
 import { MedusaError } from "@medusajs/framework/utils"
-import type {} from "@mercurjs/core/types/seller-context"
 
 import {
   MessengerActorType,
   signMessengerToken,
 } from "../../../../lib/messenger-token"
+import type { SellerContextRequest } from "../../../../types/seller-context"
 
 /**
  * GET /vendor/auth/messenger-token
@@ -21,7 +21,7 @@ import {
 type MessengerTokenResponse = { token: string }
 
 export async function GET(
-  req: AuthenticatedMedusaRequest,
+  req: SellerContextRequest,
   res: MedusaResponse<MessengerTokenResponse>
 ): Promise<void> {
   const sellerId = req.seller_context?.seller_id

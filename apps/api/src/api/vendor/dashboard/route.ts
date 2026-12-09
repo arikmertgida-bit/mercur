@@ -1,8 +1,7 @@
-import { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
+import { MedusaResponse } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/utils"
 import type { Query } from "@medusajs/framework"
 import { MercurModules } from "@mercurjs/types"
-import type {} from "@mercurjs/core/types/seller-context"
 
 import { SELLER_ANALYTICS_MODULE } from "../../../modules/seller-analytics"
 import type SellerAnalyticsModuleService from "../../../modules/seller-analytics/service"
@@ -13,6 +12,7 @@ import {
   resolveLiveTodayEarnings,
   VendorLiveOrderCounts,
 } from "./helpers"
+import type { SellerContextRequest } from "../../../types/seller-context"
 
 const TREND_DAYS = 14
 
@@ -56,7 +56,7 @@ export type VendorDashboardResponse = {
  * so this endpoint stays fast at any seller-catalog size.
  */
 export const GET = async (
-  req: AuthenticatedMedusaRequest,
+  req: SellerContextRequest,
   res: MedusaResponse<VendorDashboardResponse>
 ) => {
   if (!req.seller_context?.seller_id) {

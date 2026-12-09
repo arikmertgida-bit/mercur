@@ -1,7 +1,7 @@
 import { isIP } from 'node:net'
 
 import type { MedusaRequest } from '@medusajs/framework/http'
-import rateLimit, { ipKeyGenerator } from 'express-rate-limit'
+import { ipKeyGenerator, rateLimit } from 'express-rate-limit'
 
 import { IMAGE_SEARCH_ERROR } from './visual-search/image-search'
 

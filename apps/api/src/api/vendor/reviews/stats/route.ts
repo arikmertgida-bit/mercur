@@ -1,10 +1,10 @@
-import { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework";
+import { MedusaResponse } from "@medusajs/framework";
 import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/utils";
 import type { Query } from "@medusajs/framework";
-import type {} from "@mercurjs/core/types/seller-context";
 
 import { computeAwaitingReplyMap, fetchReviewReplyActivity } from "../../../../lib/review-reply-helpers";
 import { resolveVisibleReviewIds } from "../middlewares";
+import type { SellerContextRequest } from "../../../../types/seller-context";
 
 export type VendorReviewStatsResponse = {
   average_rating: number | null;
@@ -24,7 +24,7 @@ export type VendorReviewStatsResponse = {
 };
 
 export const GET = async (
-  req: AuthenticatedMedusaRequest,
+  req: SellerContextRequest,
   res: MedusaResponse<VendorReviewStatsResponse>
 ): Promise<void> => {
   const sellerId = req.seller_context?.seller_id;

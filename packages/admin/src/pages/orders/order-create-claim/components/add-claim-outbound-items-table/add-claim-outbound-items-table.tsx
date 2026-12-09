@@ -28,10 +28,12 @@ type AddClaimOutboundItemsTableProps = {
   selectedItems?: string[]
 }
 
+const NO_SELECTED_ITEMS: string[] = []
+
 export const AddClaimOutboundItemsTable = ({
   order,
   onSelectionChange,
-  selectedItems = [],
+  selectedItems = NO_SELECTED_ITEMS,
 }: AddClaimOutboundItemsTableProps) => {
   const { t } = useTranslation()
 

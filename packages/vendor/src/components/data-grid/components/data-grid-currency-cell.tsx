@@ -1,4 +1,4 @@
-import CurrencyInput, { CurrencyInputProps } from "react-currency-input-field"
+import { CurrencyInput, type CurrencyInputProps } from "react-currency-input-field"
 import type { JsonValue } from "@mercurjs/types"
 import { Controller, ControllerRenderProps } from "react-hook-form"
 

@@ -14,11 +14,13 @@ export type NoResultsProps = {
   icon?: React.ReactNode
 }
 
+const NO_RESULTS_ICON = <MagnifyingGlass />
+
 export const NoResults = ({
   title,
   message,
   className,
-  icon = <MagnifyingGlass />,
+  icon = NO_RESULTS_ICON,
 }: NoResultsProps) => {
   const { t } = useTranslation()
 
@@ -99,13 +101,15 @@ const TransparentIconLeftButton = ({ action }: ActionProps) =>
     </ActionLink>
   )
 
+const NO_RECORDS_ICON = <ExclamationCircle className="text-ui-fg-subtle" />
+
 export const NoRecords = ({
   title,
   message,
   action,
   className,
   buttonVariant = "default",
-  icon = <ExclamationCircle className="text-ui-fg-subtle" />,
+  icon = NO_RECORDS_ICON,
 }: NoRecordsProps) => {
   const { t } = useTranslation()
 

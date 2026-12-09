@@ -101,7 +101,7 @@ export function SortableTree<T extends TreeItem>({
   getChildren,
   setChildren,
   enableDrag = true,
-  items = [],
+  items,
   indentationWidth = 40,
   onChange,
   renderValue,

@@ -1,7 +1,6 @@
 import { AuthenticatedMedusaRequest, MedusaResponse } from '@medusajs/framework'
 import { ContainerRegistrationKeys, MedusaError } from '@medusajs/framework/utils'
 import type { Query } from '@medusajs/framework'
-import type {} from '@mercurjs/core/types/seller-context'
 import { assertSellerImageUrls } from '@mercurjs/core/api/utils/seller-upload'
 
 import { SellerSummarySchema, parseFirstRow } from '../../../../lib/graph-schemas'
@@ -17,9 +16,10 @@ import ReviewSocialModuleService from '../../../../modules/review-social/service
 import { updateReviewWorkflow } from '../../../../workflows/review/workflows'
 import { mapReviewCustomer, validateSellerReview } from '../helpers'
 import { VendorUpdateReviewType } from '../validators'
+import type { SellerContextRequest, SellerScoped } from '../../../../types/seller-context'
 
 export const GET = async (
-  req: AuthenticatedMedusaRequest,
+  req: SellerContextRequest,
   res: MedusaResponse<VendorReviewDetailResponse>
 ) => {
   const { id } = req.params
@@ -67,7 +67,7 @@ export const GET = async (
 }
 
 export const POST = async (
-  req: AuthenticatedMedusaRequest<VendorUpdateReviewType>,
+  req: AuthenticatedMedusaRequest<VendorUpdateReviewType> & SellerScoped,
   res: MedusaResponse<VendorReviewResponse>
 ) => {
   const { id } = req.params

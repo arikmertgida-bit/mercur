@@ -37,9 +37,11 @@ const EditCategoryProductsSchema = z.object({
 const PAGE_SIZE = 50
 const PREFIX = "p"
 
+const NO_CATEGORY_PRODUCTS: Pick<AdminProductListItem, "id">[] = []
+
 export const EditCategoryProductsForm = ({
   categoryId,
-  products = [],
+  products = NO_CATEGORY_PRODUCTS,
 }: EditCategoryProductsFormProps) => {
   const { t } = useTranslation()
   const { handleSuccess } = useRouteModal()

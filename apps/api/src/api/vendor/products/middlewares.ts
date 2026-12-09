@@ -1,12 +1,10 @@
 import { MiddlewareRoute } from "@medusajs/medusa"
 import {
-  AuthenticatedMedusaRequest,
   MedusaNextFunction,
   MedusaResponse,
 } from "@medusajs/framework/http"
 import { MedusaError } from "@medusajs/framework/utils"
 import { SellerStatus } from "@mercurjs/types"
-import type {} from "@mercurjs/core/types/seller-context"
 import {
   SELLER_PENDING_APPROVAL_CODE,
   SELLER_SUSPENDED_CODE,
@@ -14,6 +12,7 @@ import {
 } from "@mercurjs/core/api/utils/vendor-error-codes"
 
 import { csvUpload } from "../../../lib/file-validation"
+import type { SellerContextRequest } from "../../../types/seller-context"
 
 export const productImportExportMiddlewares: MiddlewareRoute[] = [
   {
@@ -52,7 +51,7 @@ const INACTIVE_SELLER_ERRORS: Record<
  * terminated store is told what actually happened instead of "suspended".
  */
 const requireActiveSellerMiddleware = (
-  req: AuthenticatedMedusaRequest,
+  req: SellerContextRequest,
   res: MedusaResponse,
   next: MedusaNextFunction
 ): void => {
