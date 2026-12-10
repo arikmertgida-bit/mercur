@@ -4461,9 +4461,6 @@
   "configuration": {
     "domain": "Productcataloguslinstellingen"
   },
-  "algolia": {
-    "domain": "Algolia-zoekmachine"
-  },
   "commission": {
     "domain": "Commissie-instellingen"
   },

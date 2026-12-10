@@ -4461,9 +4461,6 @@
   "configuration": {
     "domain": "Produktkatalog-Einstellungen"
   },
-  "algolia": {
-    "domain": "Algolia-Suchmaschine"
-  },
   "commission": {
     "domain": "Provisionseinstellungen"
   },

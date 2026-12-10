@@ -4461,9 +4461,6 @@
   "configuration": {
     "domain": "Pengaturan katalog produk"
   },
-  "algolia": {
-    "domain": "Mesin pencari Algolia"
-  },
   "commission": {
     "domain": "Pengaturan komisi"
   },

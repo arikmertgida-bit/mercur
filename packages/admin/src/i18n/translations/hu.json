@@ -4461,9 +4461,6 @@
   "configuration": {
     "domain": "Termékkatalógus beállításai"
   },
-  "algolia": {
-    "domain": "Algolia keresőmotor"
-  },
   "commission": {
     "domain": "Jutalékbeállítások"
   },

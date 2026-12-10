@@ -18,7 +18,7 @@ Here is what replaced what between 1.x and 2.x:
 |-----|-----|
 | `@mercurjs/b2c-core` (monolithic) | `@mercurjs/core`, all core modules built in |
 | `@mercurjs/commission` (separate) | Built into core |
-| `@mercurjs/algolia`, reviews, requests | Registry blocks (`mercurjs add ...`) |
+| reviews, requests | Registry blocks (`mercurjs add ...`) |
 | `@medusajs/admin-vite-plugin` | `@mercurjs/dashboard-sdk` (virtual modules) |
 | `@medusajs/js-sdk` (manual hooks) | `@mercurjs/client` (generated typed client) |
 | Custom admin and vendor pages | `@mercurjs/admin` and `@mercurjs/vendor`, complete panels out of the box |
@@ -44,7 +44,6 @@ Replace 1.x packages with their 2.x equivalents:
 |-------------|----------------|
 | `@mercurjs/b2c-core` | `@mercurjs/core` |
 | `@mercurjs/commission` | Built into core |
-| `@mercurjs/algolia` | Block: `mercurjs add algolia` |
 | `@mercurjs/resend` | No 2.x equivalent, port manually |
 | `@mercurjs/payment-stripe-connect` | No 2.x equivalent, port manually |
 | `@mercurjs/stripe-tax-provider` | No 2.x equivalent, port manually |
@@ -53,7 +52,7 @@ Replace 1.x packages with their 2.x equivalents:
 
 Several features that were separate packages in 1.x are now installed as registry blocks. Install these instead of porting their 1.x package code:
 
-`reviews`, `requests`, `wishlist`, `team-management`, `algolia`, `vendor-notifications`, `vendor-chat`, `product-import-export`.
+`reviews`, `requests`, `wishlist`, `team-management`, `vendor-notifications`, `product-import-export`.
 
 The `seller`, `payout`, and `commission` modules are built into core, so there is nothing to port for those.
 

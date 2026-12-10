@@ -4461,9 +4461,6 @@
   "configuration": {
     "domain": "商品カタログ設定"
   },
-  "algolia": {
-    "domain": "Algolia検索エンジン"
-  },
   "commission": {
     "domain": "手数料設定"
   },

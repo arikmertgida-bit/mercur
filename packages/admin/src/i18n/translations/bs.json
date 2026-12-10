@@ -4513,9 +4513,6 @@
   "configuration": {
     "domain": "Postavke kataloga proizvoda"
   },
-  "algolia": {
-    "domain": "Algolia pretraživač"
-  },
   "commission": {
     "domain": "Postavke provizije"
   },

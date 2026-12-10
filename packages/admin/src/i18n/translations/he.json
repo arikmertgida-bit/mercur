@@ -4513,9 +4513,6 @@
   "configuration": {
     "domain": "הגדרות קטלוג מוצרים"
   },
-  "algolia": {
-    "domain": "מנוע חיפוש Algolia"
-  },
   "commission": {
     "domain": "הגדרות עמלה"
   },

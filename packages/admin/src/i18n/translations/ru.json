@@ -4565,9 +4565,6 @@
   "configuration": {
     "domain": "Настройки каталога товаров"
   },
-  "algolia": {
-    "domain": "Поисковая система Algolia"
-  },
   "commission": {
     "domain": "Настройки комиссии"
   },

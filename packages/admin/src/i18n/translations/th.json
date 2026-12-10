@@ -4461,9 +4461,6 @@
   "configuration": {
     "domain": "การตั้งค่าแคตตาล็อกสินค้า"
   },
-  "algolia": {
-    "domain": "เครื่องมือค้นหา Algolia"
-  },
   "commission": {
     "domain": "การตั้งค่าค่าคอมมิชชัน"
   },

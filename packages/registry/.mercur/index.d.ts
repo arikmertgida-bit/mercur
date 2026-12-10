@@ -514,7 +514,6 @@ export type Routes = {
                 subscribe: typeof import("@medusajs/medusa/api/admin/workflows-executions/[workflow_id]/subscribe/route");
             };
         };
-        algolia: typeof import("../src/algolia/api/admin/algolia/route");
         requests: {
             $type: typeof import("../src/requests/api/admin/requests/[type]/route") & {
                 $id: typeof import("../src/requests/api/admin/requests/[type]/[id]/route") & {
@@ -649,7 +648,6 @@ export type Routes = {
         };
         products: typeof import("@mercurjs/core/api/store/products/route") & {
             $id: typeof import("@mercurjs/core/api/store/products/[id]/route");
-            search: typeof import("../src/algolia/api/store/products/search/route");
         };
         regions: typeof import("@medusajs/medusa/api/store/regions/route") & {
             $id: typeof import("@medusajs/medusa/api/store/regions/[id]/route");
@@ -980,7 +978,6 @@ export type Routes = {
             productTypes: typeof import("../src/requests/api/vendor/requests/product-types/route");
             productTags: typeof import("../src/requests/api/vendor/requests/product-tags/route");
         };
-        talkjs: typeof import("../src/vendor-chat/api/vendor/talkjs/route");
         messages: typeof import("../src/messaging/api/vendor/messages/route") & {
             $id: typeof import("../src/messaging/api/vendor/messages/[id]/route") & {
                 read: typeof import("../src/messaging/api/vendor/messages/[id]/read/route");

@@ -4513,9 +4513,6 @@
   "configuration": {
     "domain": "Prekių katalogo nustatymai"
   },
-  "algolia": {
-    "domain": "Algolia paieškos sistema"
-  },
   "commission": {
     "domain": "Komisinio mokesčio nustatymai"
   },

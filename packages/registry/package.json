@@ -30,9 +30,7 @@
     "@hookform/resolvers": "5.4.0",
     "jsonwebtoken": "9.0.3",
     "react-jwt": "2.1.1",
-    "algoliasearch": "^5.40.0",
     "meilisearch": "^0.59.0",
-    "@talkjs/react": "^0.1.11",
     "ioredis": "^5.4.1"
   },
   "devDependencies": {

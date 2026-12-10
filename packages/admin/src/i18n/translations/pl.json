@@ -4565,9 +4565,6 @@
   "configuration": {
     "domain": "Ustawienia katalogu produktów"
   },
-  "algolia": {
-    "domain": "Wyszukiwarka Algolia"
-  },
   "commission": {
     "domain": "Ustawienia prowizji"
   },

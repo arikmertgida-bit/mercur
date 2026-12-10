@@ -4461,9 +4461,6 @@
   "configuration": {
     "domain": "Бүтээгдэхүүний каталогийн тохиргоо"
   },
-  "algolia": {
-    "domain": "Algolia хайлтын систем"
-  },
   "commission": {
     "domain": "Шимтгэлийн тохиргоо"
   },

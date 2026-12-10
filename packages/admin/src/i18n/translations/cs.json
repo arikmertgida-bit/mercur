@@ -4513,9 +4513,6 @@
   "configuration": {
     "domain": "Nastavení katalogu produktů"
   },
-  "algolia": {
-    "domain": "Vyhledávač Algolia"
-  },
   "commission": {
     "domain": "Nastavení provizí"
   },

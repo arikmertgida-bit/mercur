@@ -12465,14 +12465,6 @@
         }
       }
     },
-    "algolia": {
-      "type": "object",
-      "properties": {
-        "domain": {
-          "type": "string"
-        }
-      }
-    },
     "commission": {
       "type": "object",
       "properties": {

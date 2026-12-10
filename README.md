@@ -61,7 +61,7 @@ Here's what you need to run Mercur.
 - Redis
 - Bun _(recommended)_
 
-> If you want to enable any of the available integrations (e.g. Stripe Connect payouts, Resend email, Algolia/Meilisearch search), you may want to obtain additional credentials for each one and add them to your `.env` file.
+> If you want to enable any of the available integrations (e.g. Stripe Connect payouts, Resend email, Meilisearch search), you may want to obtain additional credentials for each one and add them to your `.env` file.
 
 ### Setup
 

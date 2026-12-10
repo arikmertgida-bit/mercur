@@ -4769,8 +4769,8 @@ round trip verified against real Docker backend+admin (list, delete,
 idempotent-repeat-delete 404, unauthenticated 401, UI bundle inclusion
 confirmed).
 
-**5. Docs fixes** — `docs/PRODUCT.md`: corrected the stale "Algolia and
-Meilisearch admin UI for re-indexing" claim (no such UI exists — only
+**5. Docs fixes** — `docs/PRODUCT.md`: corrected the stale "search admin UI
+for re-indexing" claim (no such UI exists — only
 orphaned i18n keys in `packages/admin`; corrected to describe the real
 Meilisearch-only, event-driven architecture); added a new "Offers" section
 documenting the real, previously-undocumented `packages/admin/src/pages/offers`

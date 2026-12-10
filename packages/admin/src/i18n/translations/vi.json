@@ -4461,9 +4461,6 @@
   "configuration": {
     "domain": "Cài đặt danh mục sản phẩm"
   },
-  "algolia": {
-    "domain": "Công cụ tìm kiếm Algolia"
-  },
   "commission": {
     "domain": "Cài đặt hoa hồng"
   },

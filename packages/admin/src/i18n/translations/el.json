@@ -4461,9 +4461,6 @@
   "configuration": {
     "domain": "Ρυθμίσεις καταλόγου προϊόντων"
   },
-  "algolia": {
-    "domain": "Μηχανή αναζήτησης Algolia"
-  },
   "commission": {
     "domain": "Ρυθμίσεις προμήθειας"
   },

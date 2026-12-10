@@ -4461,9 +4461,6 @@
   "configuration": {
     "domain": "Ürün Kataloğu Ayarları"
   },
-  "algolia": {
-    "domain": "Algolia Arama Motoru"
-  },
   "commission": {
     "domain": "Komisyon Ayarları"
   },

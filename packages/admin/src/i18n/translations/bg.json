@@ -4461,9 +4461,6 @@
   "configuration": {
     "domain": "Настройки на каталога с продукти"
   },
-  "algolia": {
-    "domain": "Търсачка Algolia"
-  },
   "commission": {
     "domain": "Настройки на комисионата"
   },

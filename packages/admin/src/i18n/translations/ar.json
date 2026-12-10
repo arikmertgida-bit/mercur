@@ -4669,9 +4669,6 @@
   "configuration": {
     "domain": "إعدادات كتالوج المنتجات"
   },
-  "algolia": {
-    "domain": "محرك بحث Algolia"
-  },
   "commission": {
     "domain": "إعدادات العمولة"
   },

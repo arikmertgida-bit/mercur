@@ -4461,9 +4461,6 @@
   "configuration": {
     "domain": "تنظیمات کاتالوگ محصول"
   },
-  "algolia": {
-    "domain": "موتور جستجوی Algolia"
-  },
   "commission": {
     "domain": "تنظیمات کمیسیون"
   },

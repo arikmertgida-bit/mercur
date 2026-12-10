@@ -4513,9 +4513,6 @@
   "configuration": {
     "domain": "Configurações do catálogo de produtos"
   },
-  "algolia": {
-    "domain": "Mecanismo de busca Algolia"
-  },
   "commission": {
     "domain": "Configurações de comissão"
   },

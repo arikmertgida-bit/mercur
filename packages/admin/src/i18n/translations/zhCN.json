@@ -4461,9 +4461,6 @@
   "configuration": {
     "domain": "商品目录设置"
   },
-  "algolia": {
-    "domain": "Algolia 搜索引擎"
-  },
   "commission": {
     "domain": "佣金设置"
   },

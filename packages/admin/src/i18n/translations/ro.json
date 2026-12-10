@@ -4513,9 +4513,6 @@
   "configuration": {
     "domain": "Setări catalog de produse"
   },
-  "algolia": {
-    "domain": "Motor de căutare Algolia"
-  },
   "commission": {
     "domain": "Setări comision"
   },

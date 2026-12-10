@@ -4461,9 +4461,6 @@
   "configuration": {
     "domain": "Поставки на каталогот на производи"
   },
-  "algolia": {
-    "domain": "Пребарувач Algolia"
-  },
   "commission": {
     "domain": "Поставки за провизија"
   },
