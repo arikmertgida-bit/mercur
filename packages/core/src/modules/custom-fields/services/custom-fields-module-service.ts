@@ -10,6 +10,8 @@ import { MedusaModule } from "@medusajs/framework/modules-sdk";
 import type { Knex } from "@medusajs/framework/mikro-orm/knex";
 import { z } from "zod";
 
+import { forEachInSequence, STEP, StepOutcome } from "../../../utils/sequential";
+
 // The overloads below share one implementation signature that can't tell the
 // filters and the config apart, so both are read back through their schema.
 const ListFiltersSchema = z.record(
@@ -197,11 +199,13 @@ export default class CustomFieldsModuleService {
             if (toInsert.length) {
                 await trx(tableName).insert(toInsert);
             }
-            for (const { id, fields } of toUpdate) {
+            // One transaction connection: its statements run one after another.
+            await forEachInSequence(toUpdate, async ({ id, fields }): Promise<StepOutcome> => {
                 await trx(tableName)
                     .where("id", id)
                     .update({ ...fields, updated_at: new Date() });
-            }
+                return STEP.continue;
+            });
         });
 
         return items;

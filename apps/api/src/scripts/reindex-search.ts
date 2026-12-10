@@ -9,7 +9,7 @@ import {
   loadRegions,
 } from "../lib/search/reindex"
 import { searchProductFields } from "../lib/search/build-docs"
-import { STEP, StepOutcome, walkKeysetPages } from "../lib/sequential"
+import { STEP, StepOutcome, walkKeysetPages } from "@mercurjs/core/utils/sequential"
 
 /**
  * One-time full backfill for the Meilisearch product index. Needed whenever

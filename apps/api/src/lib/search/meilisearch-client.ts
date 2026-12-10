@@ -18,7 +18,7 @@ import {
   SIZE_ATTRIBUTE_HANDLES,
 } from './meilisearch-types'
 import { mapSort, RANKING_RULES } from './ranking'
-import { STEP, StepOutcome, walkPages } from '../sequential'
+import { STEP, StepOutcome, walkPages } from '@mercurjs/core/utils/sequential'
 import { EMBEDDING_DIMENSIONS, IMAGE_EMBEDDER } from '../visual-search/constants'
 import {
   IndexableSearchDoc,
@@ -99,6 +99,31 @@ export type ImageSearchHit = { id: string; score: number }
 
 const TASK_TIMEOUT_MS = 120_000
 const EMBEDDER_BACKFILL_PAGE = 1000
+const COVERAGE_PAGE = 1000
+
+// Documents that currently show a promotion, a running campaign or an
+// upcoming one. EXISTS first: IS NOT EMPTY also matches a missing field.
+const COVERED_DOCS_FILTER = ['promotion_types', 'campaign_ids', 'upcoming_campaign_ids']
+  .map((field) => `(${field} EXISTS AND ${field} IS NOT EMPTY)`)
+  .join(' OR ')
+
+const CoveredDocSchema = z.object({
+  id: z.string(),
+  seller_id: z.string().nullish(),
+  promotion_types: z.array(z.string()).nullish(),
+  campaign_ids: z.array(z.string()).nullish(),
+  upcoming_campaign_ids: z.array(z.string()).nullish(),
+})
+
+// What the index shows for one product right now — the promotion sync job
+// compares this, not a remembered earlier run, with what is live.
+export type IndexedPromotionCoverage = {
+  id: string
+  sellerId: string | null
+  kinds: string[]
+  campaigns: string[]
+  upcoming: string[]
+}
 
 export function assertTaskSucceeded(task: Pick<Task, 'status' | 'error' | 'uid'>, action: string): void {
   if (task.status !== 'succeeded') {
@@ -277,6 +302,36 @@ class MeilisearchProductIndex {
         .waitTask({ timeout: TASK_TIMEOUT_MS }),
       `index ${enriched.length} product document(s)`
     )
+  }
+
+  async listPromotionCoverage(): Promise<IndexedPromotionCoverage[]> {
+    await this.ensureSettings()
+    const covered: IndexedPromotionCoverage[] = []
+    await walkPages(
+      COVERAGE_PAGE,
+      async (offset) =>
+        (
+          await this.productIndex_.getDocuments({
+            filter: COVERED_DOCS_FILTER,
+            fields: ['id', 'seller_id', 'promotion_types', 'campaign_ids', 'upcoming_campaign_ids'],
+            limit: COVERAGE_PAGE,
+            offset,
+          })
+        ).results,
+      async (docs): Promise<StepOutcome> => {
+        for (const doc of z.array(CoveredDocSchema).parse(docs)) {
+          covered.push({
+            id: doc.id,
+            sellerId: doc.seller_id ?? null,
+            kinds: doc.promotion_types ?? [],
+            campaigns: doc.campaign_ids ?? [],
+            upcoming: doc.upcoming_campaign_ids ?? [],
+          })
+        }
+        return STEP.continue
+      }
+    )
+    return covered
   }
 
   async remove(ids: string[]): Promise<void> {
@@ -562,6 +617,10 @@ function getProductIndex(): Promise<MeilisearchProductIndex> {
 
 export async function indexDocs(docs: IndexableSearchDoc[]): Promise<void> {
   return (await getProductIndex()).index(docs)
+}
+
+export async function listIndexedPromotionCoverage(): Promise<IndexedPromotionCoverage[]> {
+  return (await getProductIndex()).listPromotionCoverage()
 }
 
 export async function removeDocs(ids: string[]): Promise<void> {

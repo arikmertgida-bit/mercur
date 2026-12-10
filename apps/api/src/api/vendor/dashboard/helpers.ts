@@ -1,4 +1,5 @@
 import type { Query } from "@medusajs/framework"
+import { mapWithConcurrency } from "@mercurjs/core/utils/sequential"
 import { CommissionLineDTO } from "@mercurjs/types"
 
 import {
@@ -23,6 +24,9 @@ export type VendorLiveTodayEarnings = {
 }
 
 const ID_BATCH_LIMIT = 200
+// Batched reads of one dashboard request that may overlap; bounded so a
+// seller with a long order history doesn't take the whole connection pool.
+const READ_CONCURRENCY = 4
 
 // @mercurjs/core only publishes the commission module's index barrel, not
 // its concrete service class — mirrors the same narrow read contract
@@ -136,15 +140,19 @@ export async function resolveLiveTodayEarnings(
 
   const startOfTodayIso = `${getIstanbulDateString(now)}T00:00:00+03:00`
 
-  const todaysOrders: OrderAnalyticsRow[] = []
-  for (const orderIdChunk of chunk(orderIds, ID_BATCH_LIMIT)) {
-    const { data: rows } = await query.graph({
-      entity: "order",
-      fields: ["id", "currency_code", "summary.accounting_total", "created_at", "items.id"],
-      filters: { id: orderIdChunk, created_at: { $gte: startOfTodayIso } },
-    })
-    todaysOrders.push(...parseRows(OrderAnalyticsRowSchema, rows))
-  }
+  const orderBatches = await mapWithConcurrency(
+    chunk(orderIds, ID_BATCH_LIMIT),
+    READ_CONCURRENCY,
+    async (orderIdChunk): Promise<OrderAnalyticsRow[]> => {
+      const { data: rows } = await query.graph({
+        entity: "order",
+        fields: ["id", "currency_code", "summary.accounting_total", "created_at", "items.id"],
+        filters: { id: orderIdChunk, created_at: { $gte: startOfTodayIso } },
+      })
+      return parseRows(OrderAnalyticsRowSchema, rows)
+    }
+  )
+  const todaysOrders = orderBatches.flat()
 
   if (todaysOrders.length === 0) {
     return { orders_count: 0, gross_revenue: 0, net_earnings: 0 }
@@ -158,12 +166,13 @@ export async function resolveLiveTodayEarnings(
   }
 
   const commissionByOrderId = new Map<string, number>()
-  const itemIds = Array.from(itemIdToOrderId.keys())
-  for (const itemIdChunk of chunk(itemIds, ID_BATCH_LIMIT)) {
-    if (itemIdChunk.length === 0) {
-      continue
-    }
-    const lines = await commissionService.listCommissionLines({ item_id: itemIdChunk })
+  const lineBatches = await mapWithConcurrency(
+    chunk(Array.from(itemIdToOrderId.keys()), ID_BATCH_LIMIT),
+    READ_CONCURRENCY,
+    (itemIdChunk): Promise<CommissionLineDTO[]> =>
+      commissionService.listCommissionLines({ item_id: itemIdChunk })
+  )
+  for (const lines of lineBatches) {
     for (const line of lines) {
       if (!line.item_id) {
         continue

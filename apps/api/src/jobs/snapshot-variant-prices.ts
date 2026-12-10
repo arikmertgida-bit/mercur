@@ -5,7 +5,7 @@ import { isSellerVisible, SellerClosureFields } from "@mercurjs/core/api/utils/s
 import { z } from "zod"
 
 import { parseRows } from "../lib/graph-schemas"
-import { STEP, StepOutcome, walkKeysetPages } from "../lib/sequential"
+import { forEachInSequence, STEP, StepOutcome, walkKeysetPages } from "@mercurjs/core/utils/sequential"
 import { getIstanbulDateString } from "../lib/reference-price"
 import { listOneRegionPerCurrency, ResolvedRegion } from "../lib/resolve-region"
 import { VARIANT_PRICE_HISTORY_MODULE } from "../modules/variant-price-history"
@@ -148,7 +148,7 @@ async function loadCalculatedPrices(
 ): Promise<Map<string, number>> {
   const prices = new Map<string, number>()
 
-  for (const variantIdChunk of chunk(variantIds, BATCH_LIMIT)) {
+  await forEachInSequence(chunk(variantIds, BATCH_LIMIT), async (variantIdChunk): Promise<StepOutcome> => {
     const { data: rows } = await query.graph({
       entity: "product_variant",
       fields: ["id", "calculated_price.*"],
@@ -170,7 +170,8 @@ async function loadCalculatedPrices(
         prices.set(row.id, amount)
       }
     }
-  }
+    return STEP.continue
+  })
 
   return prices
 }
@@ -183,7 +184,7 @@ async function loadAlreadySnapshottedVariantIds(
 ): Promise<Set<string>> {
   const already = new Set<string>()
 
-  for (const variantIdChunk of chunk(variantIds, BATCH_LIMIT)) {
+  await forEachInSequence(chunk(variantIds, BATCH_LIMIT), async (variantIdChunk): Promise<StepOutcome> => {
     const rows = await service.listVariantPriceSnapshots({
       variant_id: variantIdChunk,
       currency_code: currencyCode,
@@ -192,7 +193,8 @@ async function loadAlreadySnapshottedVariantIds(
     for (const row of parseRows(ExistingSnapshotRowSchema, rows)) {
       already.add(row.variant_id)
     }
-  }
+    return STEP.continue
+  })
 
   return already
 }
@@ -278,11 +280,12 @@ async function snapshotRegionPage(
 
   const snapshots = buildSnapshotsForDay(pending, calculatedPrices, currency, capturedDate)
 
-  for (const snapshotChunk of chunk(snapshots, BATCH_LIMIT)) {
+  await forEachInSequence(chunk(snapshots, BATCH_LIMIT), async (snapshotChunk): Promise<StepOutcome> => {
     await snapshotVariantPricesWorkflow(container).run({
       input: { snapshots: snapshotChunk },
     })
-  }
+    return STEP.continue
+  })
 
   totals.recorded = snapshots.length
   return totals
@@ -348,7 +351,7 @@ export default async function snapshotVariantPricesJob(
         if (eligibleVariants.length === 0) {
           return STEP.continue
         }
-        for (const region of regions) {
+        await forEachInSequence(regions, async (region): Promise<StepOutcome> => {
           const page = await snapshotRegionPage(container, region, eligibleVariants, capturedDate)
           const totals = totalsByCurrency.get(region.currency_code)
           if (totals) {
@@ -356,7 +359,8 @@ export default async function snapshotVariantPricesJob(
             totals.existing += page.existing
             totals.recorded += page.recorded
           }
-        }
+          return STEP.continue
+        })
         return STEP.continue
       }
     )

@@ -17,6 +17,7 @@ import {
   ruleQueryConfigurations,
   validateRuleType,
 } from "../../utils"
+import { mapWithConcurrency } from "../../../../../utils/sequential"
 import { VendorGetPromotionRuleTypeParamsType } from "../../validators"
 import { getSellerId } from "../../../../utils/seller-context"
 import {
@@ -25,6 +26,14 @@ import {
 } from "../../../../utils/promotion-rules"
 
 type PromotionRule = HttpTypes.VendorPromotionRuleDetail
+
+const RULE_LABEL_READ_CONCURRENCY = 4
+
+type RuleLabelRead = {
+  attribute: RuleAttributeDefinition
+  queryConfig: (typeof ruleQueryConfigurations)[string]
+  rows: Record<string, string>[]
+}
 
 const getOperatorLabel = (operator?: string): string | undefined =>
   Object.values(operatorsMap).find((entry) => entry.value === operator)?.label
@@ -115,32 +124,51 @@ export const GET = async (
     }
   }
 
-  for (const promotionRule of [...promotionRules, ...transformedRules]) {
-    const currentRuleAttribute = ruleAttributes.find(
-      (attr) => attr.value === promotionRule.attribute
-    )
+  // The label reads are independent of each other: they overlap (bounded)
+  // and are applied below in the rules' own order.
+  const rulesToLabel = [...promotionRules, ...transformedRules]
+  const labelReads = await mapWithConcurrency(
+    rulesToLabel,
+    RULE_LABEL_READ_CONCURRENCY,
+    async (promotionRule): Promise<RuleLabelRead | null> => {
+      const attribute = ruleAttributes.find(
+        (attr) => attr.value === promotionRule.attribute
+      )
+      const queryConfig = attribute
+        ? ruleQueryConfigurations[attribute.id]
+        : undefined
 
-    if (!currentRuleAttribute) {
-      continue
+      if (!attribute || !queryConfig) {
+        return null
+      }
+
+      const ruleValues = Array.isArray(promotionRule.values)
+        ? promotionRule.values
+        : undefined
+
+      const { data: rows } = await query.graph({
+        entity: queryConfig.entryPoint,
+        filters: {
+          [queryConfig.valueAttr]: ruleValues?.map((v) => v.value),
+        },
+        fields: [queryConfig.labelAttr, queryConfig.valueAttr],
+      })
+
+      return { attribute, queryConfig, rows }
+    }
+  )
+
+  rulesToLabel.forEach((promotionRule, index) => {
+    const read = labelReads[index]
+
+    if (!read) {
+      return
     }
 
-    const queryConfig = ruleQueryConfigurations[currentRuleAttribute.id]
-
-    if (!queryConfig) {
-      continue
-    }
-
+    const { attribute: currentRuleAttribute, queryConfig, rows } = read
     const ruleValues = Array.isArray(promotionRule.values)
       ? promotionRule.values
       : undefined
-
-    const { data: rows } = await query.graph({
-      entity: queryConfig.entryPoint,
-      filters: {
-        [queryConfig.valueAttr]: ruleValues?.map((v) => v.value),
-      },
-      fields: [queryConfig.labelAttr, queryConfig.valueAttr],
-    })
 
     const valueLabelMap = new Map<string, string>(
       rows.map((row: Record<string, string>) => [
@@ -165,7 +193,7 @@ export const GET = async (
           getOperatorLabel(promotionRule.operator) || promotionRule.operator,
       })
     }
-  }
+  })
 
   res.json({
     rules: transformedRules,

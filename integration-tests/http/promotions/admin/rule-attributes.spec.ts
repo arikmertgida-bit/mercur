@@ -127,6 +127,60 @@ medusaIntegrationTestRunner({
         expect(scopedValues).toContain(firstProduct.id)
         expect(scopedValues).not.toContain(secondProduct.id)
       })
+
+      it("labels every value of every rule of a promotion", async () => {
+        const groupIds = await Promise.all(
+          ["Rule Label Group A", "Rule Label Group B"].map(
+            async (name) =>
+              (await api.post(`/admin/customer-groups`, { name }, adminHeaders)).data.customer_group.id
+          )
+        )
+        const promotion = (
+          await api.post(
+            `/admin/promotions`,
+            {
+              code: "RULELABELS",
+              type: "standard",
+              status: "draft",
+              application_method: {
+                type: "percentage",
+                target_type: "order",
+                allocation: "across",
+                value: 10,
+              },
+              rules: [
+                { attribute: "customer.groups.id", operator: "in", values: groupIds },
+                { attribute: "shipping_address.country_code", operator: "in", values: ["tr", "de"] },
+              ],
+            },
+            adminHeaders
+          )
+        ).data.promotion
+
+        const response = await api.get(`/admin/promotions/${promotion.id}/rules`, adminHeaders)
+
+        expect(response.status).toEqual(200)
+        const byAttribute = (attribute: string) =>
+          response.data.rules.find((rule: { attribute: string }) => rule.attribute === attribute)
+        expect(byAttribute("customer.groups.id")).toEqual(
+          expect.objectContaining({
+            attribute_label: "Customer Group",
+            operator_label: expect.any(String),
+            values: expect.arrayContaining([
+              { value: groupIds[0], label: "Rule Label Group A" },
+              { value: groupIds[1], label: "Rule Label Group B" },
+            ]),
+          })
+        )
+        expect(byAttribute("customer.groups.id").values).toHaveLength(2)
+        expect(byAttribute("shipping_address.country_code").values).toEqual(
+          expect.arrayContaining([
+            { value: "tr", label: expect.stringMatching(/^T/) },
+            { value: "de", label: "Germany" },
+          ])
+        )
+        expect(byAttribute("shipping_address.country_code").values).toHaveLength(2)
+      })
     })
   },
 })

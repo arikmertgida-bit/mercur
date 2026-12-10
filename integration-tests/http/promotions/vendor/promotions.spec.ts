@@ -1226,6 +1226,55 @@ medusaIntegrationTestRunner({
                     expect(response.data.rules).toBeDefined()
                 })
 
+                it("labels every value of every rule", async () => {
+                    const groupIds = await Promise.all(
+                        ["Rule Label Group A", "Rule Label Group B"].map(
+                            async (name) =>
+                                (await api.post(`/vendor/customer-groups`, { name }, seller1Headers)).data
+                                    .customer_group.id
+                        )
+                    )
+                    const createResponse = await api.post(
+                        `/vendor/promotions`,
+                        {
+                            type: "standard",
+                            application_method: {
+                                type: "percentage",
+                                target_type: "order",
+                                value: 10,
+                            },
+                            rules: [
+                                { attribute: "customer.groups.id", operator: "in", values: groupIds },
+                                { attribute: "shipping_address.country_code", operator: "in", values: ["tr", "de"] },
+                            ],
+                        },
+                        seller1Headers
+                    )
+
+                    const response = await api.get(
+                        `/vendor/promotions/${createResponse.data.promotion.id}/rules`,
+                        seller1Headers
+                    )
+
+                    expect(response.status).toEqual(200)
+                    const byAttribute = (attribute: string) =>
+                        response.data.rules.find((rule: { attribute: string }) => rule.attribute === attribute)
+                    expect(byAttribute("customer.groups.id").values).toHaveLength(2)
+                    expect(byAttribute("customer.groups.id").values).toEqual(
+                        expect.arrayContaining([
+                            { value: groupIds[0], label: "Rule Label Group A" },
+                            { value: groupIds[1], label: "Rule Label Group B" },
+                        ])
+                    )
+                    expect(byAttribute("shipping_address.country_code").values).toHaveLength(2)
+                    expect(byAttribute("shipping_address.country_code").values).toEqual(
+                        expect.arrayContaining([
+                            { value: "tr", label: expect.stringMatching(/^T/) },
+                            { value: "de", label: "Germany" },
+                        ])
+                    )
+                })
+
                 it("should return empty rules array for promotion without rules", async () => {
                     const createResponse = await api.post(
                         `/vendor/promotions`,

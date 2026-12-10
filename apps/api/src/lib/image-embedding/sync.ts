@@ -5,7 +5,7 @@ import { ProductStatus } from '@mercurjs/types'
 import { z } from 'zod'
 
 import { parseRows } from '../graph-schemas'
-import { forEachInSequence, STEP, StepOutcome } from '../sequential'
+import { forEachInSequence, STEP, StepOutcome } from '@mercurjs/core/utils/sequential'
 import {
   getVisualSearchClient,
   VisualSearchClient,

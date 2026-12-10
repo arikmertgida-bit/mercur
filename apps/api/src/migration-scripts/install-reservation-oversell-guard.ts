@@ -1,5 +1,6 @@
 import type { ExecArgs } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
+import { forEachInSequence, STEP, StepOutcome } from "@mercurjs/core/utils/sequential"
 
 /**
  * Database-level second defense against inventory oversell, independent of
@@ -61,8 +62,10 @@ export default async function installReservationOversellGuard({
   const pgConnection = container.resolve(ContainerRegistrationKeys.PG_CONNECTION)
 
   await pgConnection.transaction(async (trx) => {
-    for (const statement of GUARD_STATEMENTS) {
+    // One connection, and the function must exist before its trigger.
+    await forEachInSequence(GUARD_STATEMENTS, async (statement): Promise<StepOutcome> => {
       await trx.raw(statement)
-    }
+      return STEP.continue
+    })
   })
 }

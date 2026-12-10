@@ -2,6 +2,8 @@ import { BigNumberInput, PaymentDTO } from "@medusajs/framework/types"
 import { Modules } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 
+import { forEachInSequence, STEP, StepOutcome } from "../../../utils/sequential"
+
 /**
  * The captures to record.
  */
@@ -36,11 +38,14 @@ export const recordPaymentCapturesStep = createStep(
     const paymentModule = container.resolve(Modules.PAYMENT)
     const payments: PaymentDTO[] = []
 
-    for (const capture of input ?? []) {
+    // One capture at a time: captures of one payment collection update the
+    // same captured totals.
+    await forEachInSequence(input ?? [], async (capture): Promise<StepOutcome> => {
       payments.push(
         await paymentModule.capturePayment({ ...capture, is_captured: true })
       )
-    }
+      return STEP.continue
+    })
 
     return new StepResponse(payments)
   }

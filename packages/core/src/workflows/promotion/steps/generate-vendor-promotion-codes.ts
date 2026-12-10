@@ -2,6 +2,8 @@ import { IPromotionModuleService } from "@medusajs/framework/types"
 import { Modules } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 
+import { forEachInSequence, STEP, StepOutcome } from "../../../utils/sequential"
+
 import {
   generateUniquePromotionCode,
   isPromotionCodeAvailable,
@@ -49,7 +51,10 @@ export const generateVendorPromotionCodesStep = createStep(
     const reservedInBatch = new Set<string>()
     const codes: string[] = []
 
-    for (let i = 0; i < input.count; i++) {
+    // One code at a time: each draw must see the codes already taken by
+    // this batch.
+    const positions = Array.from({ length: input.count }, (_, i) => i)
+    await forEachInSequence(positions, async (i): Promise<StepOutcome> => {
       if (
         i === 0 &&
         input.preferredCode &&
@@ -57,7 +62,7 @@ export const generateVendorPromotionCodesStep = createStep(
       ) {
         reservedInBatch.add(input.preferredCode)
         codes.push(input.preferredCode)
-        continue
+        return STEP.continue
       }
 
       const code = await generateUniquePromotionCode(
@@ -67,7 +72,8 @@ export const generateVendorPromotionCodesStep = createStep(
       )
       reservedInBatch.add(code)
       codes.push(code)
-    }
+      return STEP.continue
+    })
 
     return new StepResponse({ codes })
   }

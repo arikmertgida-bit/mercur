@@ -1,6 +1,8 @@
 import { ExecArgs } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 
+import { forEachInSequence, STEP, StepOutcome } from "../utils/sequential"
+
 const INDEXES_TO_DROP = [
   "IDX_fulfillment_set_name_unique",
   "IDX_shipping_profile_name_unique",
@@ -18,8 +20,9 @@ export default async function dropFulfillmentGlobalUniqueIndexes({
   const knex = container.resolve(ContainerRegistrationKeys.PG_CONNECTION)
 
   await knex.transaction(async (trx) => {
-    for (const indexName of INDEXES_TO_DROP) {
+    await forEachInSequence(INDEXES_TO_DROP, async (indexName): Promise<StepOutcome> => {
       await trx.raw(`DROP INDEX IF EXISTS "${indexName}"`)
-    }
+      return STEP.continue
+    })
   })
 }

@@ -12,7 +12,7 @@ import { createSellerUser } from "../../../helpers/create-seller-user"
 import { createVendorProduct } from "../../../helpers/create-product"
 import { generatePublishableKey, generateStoreHeaders } from "../../../helpers/create-admin-user"
 import { reindexProductsById } from "../../../../apps/api/src/lib/search/sync"
-import { forEachInSequence, STEP, StepOutcome } from "../../../../apps/api/src/lib/sequential"
+import { forEachInSequence, STEP, StepOutcome } from "@mercurjs/core/utils/sequential"
 
 // Runs against a real, test-only Meilisearch (never the live kayi_meilisearch):
 // `docker start kayi_test_meili` (127.0.0.1:57700, see s39-tools\9e2b2b) or the

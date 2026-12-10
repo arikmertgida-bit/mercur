@@ -3,6 +3,8 @@ import crypto from "node:crypto"
 import { IPromotionModuleService } from "@medusajs/framework/types"
 import { MedusaError } from "@medusajs/framework/utils"
 
+import { forEachInSequence, STEP, StepOutcome } from "../../../utils/sequential"
+
 const MAX_GENERATION_ATTEMPTS = 8
 const CODE_SUFFIX_BYTES = 4
 
@@ -22,11 +24,14 @@ export const generateUniquePromotionCode = async (
   prefix: string,
   reservedInBatch: Set<string> = new Set()
 ): Promise<string> => {
-  for (let attempt = 0; attempt < MAX_GENERATION_ATTEMPTS; attempt++) {
+  const drawn: { code?: string } = {}
+  const attempts = Array.from({ length: MAX_GENERATION_ATTEMPTS }, (_, attempt) => attempt)
+
+  await forEachInSequence(attempts, async (): Promise<StepOutcome> => {
     const candidate = `${prefix}-${generateCandidateSuffix()}`
 
     if (reservedInBatch.has(candidate)) {
-      continue
+      return STEP.continue
     }
 
     const existing = await promotionModule.listPromotions(
@@ -35,8 +40,14 @@ export const generateUniquePromotionCode = async (
     )
 
     if (existing.length === 0) {
-      return candidate
+      drawn.code = candidate
+      return STEP.stop
     }
+    return STEP.continue
+  })
+
+  if (drawn.code !== undefined) {
+    return drawn.code
   }
 
   throw new MedusaError(

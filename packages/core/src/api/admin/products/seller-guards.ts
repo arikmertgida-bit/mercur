@@ -8,6 +8,7 @@ import {
   assertShippingProfileOfSeller,
   getProductSellerId,
 } from "../../../workflows/product/utils/seller-ownership"
+import { forEachInSequence, STEP, StepOutcome } from "../../../utils/sequential"
 
 type ShippingProfileUpdate = { shipping_profile_id?: string | null }
 
@@ -49,9 +50,11 @@ export const ensureBatchShippingProfilesOfSeller = async (
   next: MedusaNextFunction
 ) => {
   try {
-    for (const update of req.validatedBody.update ?? []) {
+    // In order, so the reported error is always the first bad update's.
+    await forEachInSequence(req.validatedBody.update ?? [], async (update): Promise<StepOutcome> => {
       await assertProductShippingProfile(req, update.id, update)
-    }
+      return STEP.continue
+    })
   } catch (error) {
     return next(error)
   }

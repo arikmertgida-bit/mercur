@@ -3,6 +3,7 @@ import {
   CalculatedPriceWithTax,
   wrapProductVariantsWithCalculatedPrice,
 } from '@mercurjs/core/api/utils/product-pricing'
+import { forEachInSequence, STEP, StepOutcome } from '@mercurjs/core/utils/sequential'
 
 import {
   IndexedProductPromotion,
@@ -287,7 +288,9 @@ export const buildProductDocs = async (
   }
 
   const pricesByProduct = new Map<string, Record<string, SearchDocPrice>>()
-  for (const region of regions) {
+  // One region at a time: the price helper writes each region's prices onto
+  // the same product objects that are read right after it.
+  await forEachInSequence(regions, async (region): Promise<StepOutcome> => {
     await wrapProductVariantsWithCalculatedPrice(fakeReq(container, region), products)
     for (const product of products) {
       const price = cheapestVariantPrice(product)
@@ -298,7 +301,8 @@ export const buildProductDocs = async (
       map[region.id] = price
       pricesByProduct.set(product.id, map)
     }
-  }
+    return STEP.continue
+  })
 
   // Stored vectors only — a stock, campaign or seller reindex replaces the
   // whole document and must carry them over without running the model.

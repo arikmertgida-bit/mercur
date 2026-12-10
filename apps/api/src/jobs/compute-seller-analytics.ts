@@ -19,7 +19,7 @@ import {
   resolveThumbnail,
 } from "../lib/low-stock"
 import { getIstanbulDateString } from "../lib/reference-price"
-import { STEP, StepOutcome, walkKeysetPages } from "../lib/sequential"
+import { forEachInSequence, STEP, StepOutcome, walkKeysetPages } from "@mercurjs/core/utils/sequential"
 import { SELLER_ANALYTICS_MODULE } from "../modules/seller-analytics"
 import type SellerAnalyticsModuleService from "../modules/seller-analytics/service"
 import { computeSellerAnalyticsWorkflow } from "../workflows/compute-seller-analytics"
@@ -188,7 +188,7 @@ async function loadOrderIdsBySeller(
 ): Promise<Map<string, string[]>> {
   const orderIdsBySeller = new Map<string, string[]>()
 
-  for (const sellerIdChunk of chunk(sellerIds, ID_BATCH_LIMIT)) {
+  await forEachInSequence(chunk(sellerIds, ID_BATCH_LIMIT), async (sellerIdChunk): Promise<StepOutcome> => {
     const { data: rows } = await query.graph({
       entity: "order_seller",
       fields: ["order_id", "seller_id"],
@@ -200,7 +200,8 @@ async function loadOrderIdsBySeller(
       list.push(link.order_id)
       orderIdsBySeller.set(link.seller_id, list)
     }
-  }
+    return STEP.continue
+  })
 
   return orderIdsBySeller
 }
@@ -212,7 +213,7 @@ async function loadOrdersSince(
 ): Promise<OrderAnalyticsRow[]> {
   const orders: OrderAnalyticsRow[] = []
 
-  for (const orderIdChunk of chunk(orderIds, ID_BATCH_LIMIT)) {
+  await forEachInSequence(chunk(orderIds, ID_BATCH_LIMIT), async (orderIdChunk): Promise<StepOutcome> => {
     const { data: rows } = await query.graph({
       entity: "order",
       fields: ["id", "currency_code", "summary.accounting_total", "created_at", "items.id"],
@@ -220,7 +221,8 @@ async function loadOrdersSince(
     })
 
     orders.push(...parseRows(OrderAnalyticsRowSchema, rows))
-  }
+    return STEP.continue
+  })
 
   return orders
 }
@@ -232,10 +234,7 @@ async function loadCommissionAmountByOrderId(
   const amountByOrderId = new Map<string, number>()
   const itemIds = Array.from(ordersByItemId.keys())
 
-  for (const itemIdChunk of chunk(itemIds, ID_BATCH_LIMIT)) {
-    if (itemIdChunk.length === 0) {
-      continue
-    }
+  await forEachInSequence(chunk(itemIds, ID_BATCH_LIMIT), async (itemIdChunk): Promise<StepOutcome> => {
     const lines = await commissionService.listCommissionLines({
       item_id: itemIdChunk,
     })
@@ -251,7 +250,8 @@ async function loadCommissionAmountByOrderId(
       const amount = Number(line.amount) || 0
       amountByOrderId.set(orderId, (amountByOrderId.get(orderId) ?? 0) + amount)
     }
-  }
+    return STEP.continue
+  })
 
   return amountByOrderId
 }
@@ -408,7 +408,7 @@ export default async function computeSellerAnalyticsJob(
       ])
     )
 
-    for (const sellerIdBatch of chunk(sellerIds, SELLER_BATCH_LIMIT)) {
+    await forEachInSequence(chunk(sellerIds, SELLER_BATCH_LIMIT), async (sellerIdBatch): Promise<StepOutcome> => {
       const orderIdsBySeller = await loadOrderIdsBySeller(query, sellerIdBatch)
       const allOrderIds = Array.from(orderIdsBySeller.values()).flat()
 
@@ -503,7 +503,7 @@ export default async function computeSellerAnalyticsJob(
         available_quantity: number
         computed_at: Date
       }[] = []
-      for (const sellerId of sellerIdBatch) {
+      await forEachInSequence(sellerIdBatch, async (sellerId): Promise<StepOutcome> => {
         const lowStock = await loadLowStockForSeller(query, sellerId)
         for (const candidate of lowStock) {
           lowStockItems.push({
@@ -516,7 +516,8 @@ export default async function computeSellerAnalyticsJob(
             computed_at: now,
           })
         }
-      }
+        return STEP.continue
+      })
 
       await computeSellerAnalyticsWorkflow(container).run({
         input: {
@@ -524,11 +525,12 @@ export default async function computeSellerAnalyticsJob(
           lowStock: { sellerIds: sellerIdBatch, items: lowStockItems },
         },
       })
-    }
+      return STEP.continue
+    })
 
     const platformTotals = await loadPlatformTotals(query)
 
-    for (const date of datesToProcess) {
+    await forEachInSequence(datesToProcess, async (date): Promise<StepOutcome> => {
       const dateTotals = getPlatformTotals(platformTotalsByDate, date)
       await computeSellerAnalyticsWorkflow(container).run({
         input: {
@@ -547,7 +549,8 @@ export default async function computeSellerAnalyticsJob(
           },
         },
       })
-    }
+      return STEP.continue
+    })
 
     const todayTotals = getPlatformTotals(platformTotalsByDate, today)
     logger.info(
