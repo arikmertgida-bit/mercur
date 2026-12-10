@@ -1,5 +1,6 @@
 import { MedusaContainer } from "@medusajs/framework/types"
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
+import { forEachInSequence, STEP } from "@mercurjs/core/utils/sequential"
 import {
   IPermissionResolver,
   PERMISSIONS_MODULE,
@@ -136,10 +137,10 @@ medusaIntegrationTestRunner({
         expect(denied.status).toEqual(403)
         expect(denied.data.code).toEqual("MISSING_PERMISSION")
 
-        for (const permissions of [
-          { store: "edit" },
-          { products: "edit" },
-        ] as PermissionMap[]) {
+        const grants: PermissionMap[] = [{ store: "edit" }, { products: "edit" }]
+        // The resolver is shared: each grant is swapped in only after the
+        // previous request finished.
+        await forEachInSequence(grants, async (permissions) => {
           useResolver(permissions)
 
           const allowed = await api
@@ -147,7 +148,8 @@ medusaIntegrationTestRunner({
             .catch((error) => error.response)
 
           expect(allowed.status).not.toEqual(403)
-        }
+          return STEP.continue
+        })
       })
     })
   },

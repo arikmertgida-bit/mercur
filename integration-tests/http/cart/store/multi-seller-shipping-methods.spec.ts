@@ -12,6 +12,7 @@ import {
 } from "../../../helpers/create-admin-user"
 import { createCustomerUser } from "../../../helpers/create-customer-user"
 import { seedSellerProductWithShipping } from "../../../helpers/split-order-checkout"
+import { addLineItems } from "../../../helpers/cart-steps"
 
 jest.setTimeout(120000)
 
@@ -111,13 +112,7 @@ medusaIntegrationTestRunner({
                     )
                 ).data.cart
 
-                for (const variantId of [sellerA.variantId, sellerB.variantId]) {
-                    await api.post(
-                        `/store/carts/${cart.id}/line-items`,
-                        { variant_id: variantId, quantity: 1 },
-                        storeHeaders
-                    )
-                }
+                await addLineItems(api, cart.id, [sellerA.variantId, sellerB.variantId], storeHeaders)
 
                 expect(
                     await addShippingMethod(cart.id, sellerA.shippingOptionId)

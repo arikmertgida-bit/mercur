@@ -20,6 +20,7 @@ import {
 import { createVendorProduct } from "../../../helpers/create-product"
 import { approveSeller } from "../../../helpers/split-order-checkout"
 import { seedProductPriceHistory } from "../../../helpers/price-history"
+import { addLineItems, addShippingMethods, firstOptionIdPerSeller } from "../../../helpers/cart-steps"
 
 jest.setTimeout(180000)
 
@@ -100,13 +101,7 @@ medusaIntegrationTestRunner({
                         storeHeaders
                     )
                 ).data.cart
-                for (const variantId of options.variantIds ?? [product.variants[0].id]) {
-                    await api.post(
-                        `/store/carts/${cart.id}/line-items`,
-                        { variant_id: variantId, quantity: 1 },
-                        storeHeaders
-                    )
-                }
+                await addLineItems(api, cart.id, options.variantIds ?? [product.variants[0].id], storeHeaders)
                 const promoCodes = options.promoCodes ?? [PROMO_CODE]
                 if (promoCodes.length) {
                     await api.post(
@@ -131,15 +126,7 @@ medusaIntegrationTestRunner({
                 const shippingOptions = (
                     await api.get(`/store/shipping-options?cart_id=${cart.id}`, storeHeaders)
                 ).data.shipping_options as Record<string, { id: string }[]>
-                for (const options of Object.values(shippingOptions)) {
-                    if (options.length > 0) {
-                        await api.post(
-                            `/store/carts/${cart.id}/shipping-methods`,
-                            { option_id: options[0].id },
-                            storeHeaders
-                        )
-                    }
-                }
+                await addShippingMethods(api, cart.id, firstOptionIdPerSeller(shippingOptions), storeHeaders)
                 await createPaymentSession(cart.id)
                 return getCart(cart.id)
             }

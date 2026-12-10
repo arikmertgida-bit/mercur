@@ -1,6 +1,7 @@
 import { mkdirSync, rmSync } from "fs"
 import { resolve } from "path"
 import type { Locator, Page } from "@playwright/test"
+import { forEachInSequence, STEP } from "@mercurjs/core/utils/sequential"
 import { LoginPage } from "../journeys/pages/login.page"
 import type { GuideDefinition, GuideStep, Target } from "./define-guide"
 import { GUIDE_IMAGE_ROOT, guideImageUrlDir } from "./paths"
@@ -97,9 +98,12 @@ export async function runStep(
   if (step.waitFor) {
     await resolveLocator(page, step.waitFor).waitFor({ state: "visible" })
   }
-  for (const entry of step.fill ?? []) {
+  // Fields are filled in the order the guide lists them (a field may only
+  // appear once the previous one is filled).
+  await forEachInSequence(step.fill ?? [], async (entry) => {
     await resolveLocator(page, entry.target).fill(entry.value)
-  }
+    return STEP.continue
+  })
   if (step.select) {
     await resolveLocator(page, step.select.target).selectOption(
       step.select.option
@@ -140,9 +144,10 @@ export async function runStep(
       })
     }
   } finally {
-    for (const cleanup of cleanups) {
+    await forEachInSequence(cleanups, async (cleanup) => {
       await cleanup()
-    }
+      return STEP.continue
+    })
   }
 
   return {

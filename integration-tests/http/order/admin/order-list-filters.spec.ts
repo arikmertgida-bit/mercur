@@ -24,6 +24,11 @@ import {
     generatePublishableKey,
     generateStoreHeaders,
 } from "../../../helpers/create-admin-user"
+import { addLineItems, addShippingMethods, allOptionIds } from "../../../helpers/cart-steps"
+import { eventually } from "../../../helpers/eventually"
+import { mapWithConcurrency } from "@mercurjs/core/utils/sequential"
+
+const PARALLEL_READS = 4
 
 jest.setTimeout(120000)
 
@@ -234,19 +239,12 @@ medusaIntegrationTestRunner({
                     `/store/shipping-options?cart_id=${cart.id}`,
                     storeHeaders
                 )
-                const allOptions = Object.values(
-                    shippingOptionsResp.data.shipping_options as Record<
-                        string,
-                        { id: string }[]
-                    >
-                ).flat()
-                for (const opt of allOptions) {
-                    await api.post(
-                        `/store/carts/${cart.id}/shipping-methods`,
-                        { option_id: opt.id },
-                        storeHeaders
-                    )
-                }
+                await addShippingMethods(
+                    api,
+                    cart.id,
+                    allOptionIds(shippingOptionsResp.data.shipping_options),
+                    storeHeaders
+                )
 
                 const paymentCollection = (
                     await api.post(
@@ -294,13 +292,7 @@ medusaIntegrationTestRunner({
                     )
                 ).data.cart
 
-                for (const variantId of variantIds) {
-                    await api.post(
-                        `/store/carts/${cart.id}/line-items`,
-                        { variant_id: variantId, quantity: 1 },
-                        storeHeaders
-                    )
-                }
+                await addLineItems(api, cart.id, variantIds, storeHeaders)
 
                 await api.post(
                     `/store/carts/${cart.id}`,
@@ -330,19 +322,12 @@ medusaIntegrationTestRunner({
                     `/store/shipping-options?cart_id=${cart.id}`,
                     storeHeaders
                 )
-                const allOptions = Object.values(
-                    shippingOptionsResp.data.shipping_options as Record<
-                        string,
-                        { id: string }[]
-                    >
-                ).flat()
-                for (const opt of allOptions) {
-                    await api.post(
-                        `/store/carts/${cart.id}/shipping-methods`,
-                        { option_id: opt.id },
-                        storeHeaders
-                    )
-                }
+                await addShippingMethods(
+                    api,
+                    cart.id,
+                    allOptionIds(shippingOptionsResp.data.shipping_options),
+                    storeHeaders
+                )
 
                 const paymentCollection = (
                     await api.post(
@@ -569,20 +554,6 @@ medusaIntegrationTestRunner({
                     return response.data.order_groups.map((g: any) => g.id)
                 }
 
-                const eventually = async (assertion: () => Promise<void>) => {
-                    const deadline = Date.now() + 15000
-                    for (;;) {
-                        try {
-                            return await assertion()
-                        } catch (error) {
-                            if (Date.now() > deadline) {
-                                throw error
-                            }
-                            await new Promise((r) => setTimeout(r, 250))
-                        }
-                    }
-                }
-
                 const paymentStatusOf = async (orderGroupId: string) => {
                     const response = await api.get(
                         `/admin/order-groups/${orderGroupId}?fields=+orders.payment_status`,
@@ -660,13 +631,22 @@ medusaIntegrationTestRunner({
                     )
                     const { display_id } = await detail(orderGroupId)
 
-                    for (const q of [`${display_id}`, `#G${display_id}`, `g${display_id}`]) {
-                        const response = await api.get(
-                            `/admin/order-groups?q=${encodeURIComponent(q)}`,
-                            adminHeaders
-                        )
-                        expect(response.status).toEqual(200)
-                        const ids = response.data.order_groups.map((g: any) => g.id)
+                    const responses = await mapWithConcurrency(
+                        [`${display_id}`, `#G${display_id}`, `g${display_id}`],
+                        PARALLEL_READS,
+                        async (q): Promise<{ status: number; ids: string[] }> => {
+                            const response = await api.get(
+                                `/admin/order-groups?q=${encodeURIComponent(q)}`,
+                                adminHeaders
+                            )
+                            return {
+                                status: response.status,
+                                ids: response.data.order_groups.map((g: any) => g.id),
+                            }
+                        }
+                    )
+                    for (const { status, ids } of responses) {
+                        expect(status).toEqual(200)
                         expect(ids).toContain(orderGroupId)
                     }
                 })

@@ -18,6 +18,7 @@ import { createShippingProfile } from "../../../helpers/create-shipping-profile"
 import { createCustomerUser } from "../../../helpers/create-customer-user"
 import { generatePublishableKey, generateStoreHeaders } from "../../../helpers/create-admin-user"
 import { createVendorProduct } from "../../../helpers/create-product"
+import { addShippingMethods, firstOptionIdPerSeller } from "../../../helpers/cart-steps"
 
 jest.setTimeout(120000)
 
@@ -338,17 +339,7 @@ medusaIntegrationTestRunner({
                     const sellerShippingOptions = shippingOptionsResponse.data.shipping_options as Record<string, { id: string }[]>
 
                     // 6. Add shipping methods for each seller
-                    for (const [, options] of Object.entries(sellerShippingOptions)) {
-                        if (options.length > 0) {
-                            await api.post(
-                                `/store/carts/${cart.id}/shipping-methods`,
-                                {
-                                    option_id: options[0].id,
-                                },
-                                storeHeaders
-                            )
-                        }
-                    }
+                    await addShippingMethods(api, cart.id, firstOptionIdPerSeller(sellerShippingOptions), storeHeaders)
 
                     // Refresh cart
                     const refreshedCartResponse = await api.get(
@@ -452,17 +443,7 @@ medusaIntegrationTestRunner({
                     const sellerShippingOptions = shippingOptionsResponse.data.shipping_options as Record<string, { id: string }[]>
 
                     // 4. Add shipping method
-                    for (const [, options] of Object.entries(sellerShippingOptions)) {
-                        if (options.length > 0) {
-                            await api.post(
-                                `/store/carts/${cart.id}/shipping-methods`,
-                                {
-                                    option_id: options[0].id,
-                                },
-                                storeHeaders
-                            )
-                        }
-                    }
+                    await addShippingMethods(api, cart.id, firstOptionIdPerSeller(sellerShippingOptions), storeHeaders)
 
                     // 5. Create payment collection
                     const paymentCollectionResponse = await api.post(
@@ -544,17 +525,7 @@ medusaIntegrationTestRunner({
 
                     const sellerShippingOptions = shippingOptionsResponse.data.shipping_options as Record<string, any[]>
 
-                    for (const [, options] of Object.entries(sellerShippingOptions)) {
-                        if (options.length > 0) {
-                            await api.post(
-                                `/store/carts/${cart.id}/shipping-methods`,
-                                {
-                                    option_id: options[0].id,
-                                },
-                                storeHeaders
-                            )
-                        }
-                    }
+                    await addShippingMethods(api, cart.id, firstOptionIdPerSeller(sellerShippingOptions), storeHeaders)
 
                     const paymentCollectionResponse = await api.post(
                         `/store/payment-collections`,
@@ -643,17 +614,7 @@ medusaIntegrationTestRunner({
 
                     const sellerShippingOptions = shippingOptionsResponse.data.shipping_options as Record<string, { id: string }[]>
 
-                    for (const [, options] of Object.entries(sellerShippingOptions)) {
-                        if (options.length > 0) {
-                            await api.post(
-                                `/store/carts/${cart.id}/shipping-methods`,
-                                {
-                                    option_id: options[0].id,
-                                },
-                                storeHeaders
-                            )
-                        }
-                    }
+                    await addShippingMethods(api, cart.id, firstOptionIdPerSeller(sellerShippingOptions), storeHeaders)
 
                     // Create payment and complete
                     const paymentCollectionResponse = await api.post(

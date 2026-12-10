@@ -2,6 +2,7 @@ import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import { IAuthModuleService, MedusaContainer } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import { MercurModules } from "@mercurjs/types"
+import { forEachInSequence, STEP } from "@mercurjs/core/utils/sequential"
 import jwt from "jsonwebtoken"
 import { createSellerUser } from "../../../helpers/create-seller-user"
 import { ensureVendorShippingProfile } from "../../../helpers/create-product"
@@ -89,11 +90,14 @@ medusaIntegrationTestRunner({
         expect(decodeURIComponent(own)).toContain(`seller-${seller1.seller.id}--`)
 
         const path = `/vendor/sellers/${seller1.seller.id}`
-        for (const logo of [EXTERNAL, foreign]) {
+        // Both attempts write the same seller: one at a time, so a logo that
+        // is wrongly accepted cannot change what the next one is checked against.
+        await forEachInSequence([EXTERNAL, foreign], async (logo) => {
           const denied = await failure(api.post(path, { logo }, seller1.headers))
           expect(denied.status).toBe(400)
           expect(denied.data.code).toBe("seller_image_not_owned")
-        }
+          return STEP.continue
+        })
 
         const saved = await api.post(path, { logo: own, banner: null }, seller1.headers)
         expect(saved.status).toBe(200)

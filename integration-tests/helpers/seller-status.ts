@@ -1,13 +1,11 @@
 import { MedusaContainer } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
+import { pollUntil } from "@mercurjs/core/utils/sequential"
 import { updateSellersWorkflow } from "@mercurjs/core/workflows"
 import { SellerStatus } from "@mercurjs/types"
 
 const AUTO_APPROVE_POLL_INTERVAL_MS = 25
 const AUTO_APPROVE_POLL_TIMEOUT_MS = 5000
-
-const sleep = (ms: number): Promise<void> =>
-    new Promise((resolve) => setTimeout(resolve, ms))
 
 const waitForSellerStatus = async (
     container: MedusaContainer,
@@ -16,23 +14,20 @@ const waitForSellerStatus = async (
     timeoutMs: number
 ): Promise<boolean> => {
     const query = container.resolve(ContainerRegistrationKeys.QUERY)
-    const deadline = Date.now() + timeoutMs
 
-    while (Date.now() < deadline) {
-        const { data: sellers } = await query.graph({
-            entity: "seller",
-            fields: ["id", "status"],
-            filters: { id: sellerId },
-        })
+    const reached = await pollUntil(
+        async () => {
+            const { data: sellers } = await query.graph({
+                entity: "seller",
+                fields: ["id", "status"],
+                filters: { id: sellerId },
+            })
+            return sellers[0]?.status === status ? true : undefined
+        },
+        { timeoutMs, intervalMs: AUTO_APPROVE_POLL_INTERVAL_MS }
+    )
 
-        if (sellers[0]?.status === status) {
-            return true
-        }
-
-        await sleep(AUTO_APPROVE_POLL_INTERVAL_MS)
-    }
-
-    return false
+    return reached ?? false
 }
 
 /**

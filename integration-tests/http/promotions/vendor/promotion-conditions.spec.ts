@@ -1,5 +1,6 @@
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import { MedusaContainer } from "@medusajs/framework/types"
+import { forEachInSequence, STEP } from "@mercurjs/core/utils/sequential"
 import { createSellerUser } from "../../../helpers/create-seller-user"
 
 jest.setTimeout(60000)
@@ -67,7 +68,9 @@ medusaIntegrationTestRunner({
           "items.product.tags.id",
         ]
 
-        for (const attribute of attributes) {
+        // Each promotion takes a freshly reserved code: reservations and
+        // creations run one after another.
+        await forEachInSequence(attributes, async (attribute) => {
           const response = await api.post(
             `/vendor/promotions`,
             {
@@ -92,7 +95,8 @@ medusaIntegrationTestRunner({
           const rules =
             response.data.promotion.application_method.target_rules
           expect(rules.some((r: any) => r.attribute === attribute)).toBe(true)
-        }
+          return STEP.continue
+        })
       })
 
       it("accepts the 'ne' (not in) operator on a target rule", async () => {

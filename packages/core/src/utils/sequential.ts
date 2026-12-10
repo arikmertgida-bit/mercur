@@ -131,3 +131,32 @@ export function mapWithConcurrency<TValue, TResult>(
   const workers = Array.from({ length: Math.min(limit, values.length) }, worker)
   return Promise.all(workers).then(() => results)
 }
+
+export interface PollOptions {
+  timeoutMs: number
+  intervalMs: number
+}
+
+const pause = (ms: number): Promise<void> =>
+  ms > 0 ? new Promise<void>((resolve) => setTimeout(resolve, ms)) : Promise.resolve()
+
+// Calls `attempt` until it resolves to a value other than undefined, waiting
+// `intervalMs` between attempts, and resolves to that value. Once `timeoutMs`
+// has passed it resolves undefined; the first attempt always runs. A rejected
+// attempt ends the polling and rejects the result. For waiting on work that
+// lands asynchronously (a server coming up, an event subscriber's write).
+export function pollUntil<TResult>(
+  attempt: () => Promise<TResult | undefined>,
+  options: PollOptions
+): Promise<TResult | undefined> {
+  const deadline = Date.now() + options.timeoutMs
+  let result: TResult | undefined
+  return repeatInSequence(0, async (attempts) => {
+    result = await attempt()
+    if (result !== undefined || Date.now() >= deadline) {
+      return DONE
+    }
+    await pause(options.intervalMs)
+    return proceedWith(attempts + 1)
+  }).then(() => result)
+}

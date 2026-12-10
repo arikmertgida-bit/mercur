@@ -6,8 +6,11 @@ import {
 } from "../../../helpers/create-admin-user"
 import { createSellerUser } from "../../../helpers/create-seller-user"
 import { ensureSellerPendingApproval } from "../../../helpers/seller-status"
+import { mapWithConcurrency } from "@mercurjs/core/utils/sequential"
 
 jest.setTimeout(50000)
+
+const PARALLEL_READS = 4
 
 medusaIntegrationTestRunner({
   testSuite: ({ getContainer, api, dbConnection }) => {
@@ -1497,13 +1500,20 @@ medusaIntegrationTestRunner({
           )
           expect(created.data.member_invite.token).toBeUndefined()
 
-          for (const query of ["", "?fields=+token", "?fields=token,email"]) {
-            const list = await api.get(
-              `/admin/sellers/${sellerA.id}/members/invites${query}`,
-              adminHeaders
-            )
-            expect(list.data.member_invites.length).toBeGreaterThan(0)
-            for (const invite of list.data.member_invites) {
+          const lists = await mapWithConcurrency(
+            ["", "?fields=+token", "?fields=token,email"],
+            PARALLEL_READS,
+            async (query): Promise<{ token?: string }[]> => {
+              const list = await api.get(
+                `/admin/sellers/${sellerA.id}/members/invites${query}`,
+                adminHeaders
+              )
+              return list.data.member_invites
+            }
+          )
+          for (const invites of lists) {
+            expect(invites.length).toBeGreaterThan(0)
+            for (const invite of invites) {
               expect(invite.token).toBeUndefined()
             }
           }

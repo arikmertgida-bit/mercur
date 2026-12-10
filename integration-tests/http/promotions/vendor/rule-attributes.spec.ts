@@ -1,11 +1,14 @@
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import { IProductModuleService, MedusaContainer } from "@medusajs/framework/types"
 import { Modules } from "@medusajs/framework/utils"
+import { mapWithConcurrency } from "@mercurjs/core/utils/sequential"
 import { createSellerUser } from "../../../helpers/create-seller-user"
 import { syncTestCustomFields } from "../../../helpers/custom-fields"
 import { createVendorProduct } from "../../../helpers/create-product"
 
 jest.setTimeout(60000)
+
+const PARALLEL_READS = 4
 
 medusaIntegrationTestRunner({
   testSuite: ({ getContainer, api }) => {
@@ -217,14 +220,21 @@ medusaIntegrationTestRunner({
       })
 
       it("returns global rule value options for non seller-scoped attributes", async () => {
-        for (const attribute of ["region", "currency_code", "sales_channel"]) {
-          const response = await api.get(
-            `/vendor/promotions/rule-value-options/rules/${attribute}?limit=10&offset=0&application_method_target_type=items`,
-            headers
-          )
+        const responses = await mapWithConcurrency(
+          ["region", "currency_code", "sales_channel"],
+          PARALLEL_READS,
+          async (attribute): Promise<{ status: number; valuesIsArray: boolean }> => {
+            const response = await api.get(
+              `/vendor/promotions/rule-value-options/rules/${attribute}?limit=10&offset=0&application_method_target_type=items`,
+              headers
+            )
+            return { status: response.status, valuesIsArray: Array.isArray(response.data.values) }
+          }
+        )
 
-          expect(response.status).toEqual(200)
-          expect(Array.isArray(response.data.values)).toBe(true)
+        for (const { status, valuesIsArray } of responses) {
+          expect(status).toEqual(200)
+          expect(valuesIsArray).toBe(true)
         }
       })
 

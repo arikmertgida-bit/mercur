@@ -16,6 +16,7 @@ import { createCustomerUser } from "../../../helpers/create-customer-user"
 import { createVendorProduct } from "../../../helpers/create-product"
 import { seedProductPriceHistory } from "../../../helpers/price-history"
 import { seedSellerProductWithShipping } from "../../../helpers/split-order-checkout"
+import { addLineItems, addShippingMethods } from "../../../helpers/cart-steps"
 
 jest.setTimeout(120000)
 
@@ -173,13 +174,12 @@ medusaIntegrationTestRunner({
           },
           buyerHeaders
         )
-        for (const optionId of [sellerA.shippingOptionId, sellerB.shippingOptionId]) {
-          await api.post(
-            `/store/carts/${cart.id}/shipping-methods`,
-            { option_id: optionId },
-            buyerHeaders
-          )
-        }
+        await addShippingMethods(
+          api,
+          cart.id,
+          [sellerA.shippingOptionId, sellerB.shippingOptionId],
+          buyerHeaders
+        )
 
         const complete = async () => {
           const paymentCollection = (
@@ -217,15 +217,7 @@ medusaIntegrationTestRunner({
         cartId: string,
         variantIds: string[],
         headers = storeHeaders
-      ) => {
-        for (const variantId of variantIds) {
-          await api.post(
-            `/store/carts/${cartId}/line-items`,
-            { variant_id: variantId, quantity: 1 },
-            headers
-          )
-        }
-      }
+      ) => addLineItems(api, cartId, variantIds, headers)
 
       const applyCode = (cartId: string, code: string) =>
         api.post(

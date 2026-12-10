@@ -2,6 +2,7 @@ import { MedusaContainer } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { MercurModules, SellerStatus } from "@mercurjs/types"
 
+import { addLineItems, addShippingMethods, allOptionIds } from "./cart-steps"
 import { createVendorProduct } from "./create-product"
 import { createSellerUser } from "./create-seller-user"
 import { createShippingProfile } from "./create-shipping-profile"
@@ -183,13 +184,7 @@ export const completeSplitOrderGroupCheckout = async (
         )
     ).data.cart
 
-    for (const variantId of opts.variantIds) {
-        await api.post(
-            `/store/carts/${cart.id}/line-items`,
-            { variant_id: variantId, quantity: 1 },
-            storeHeaders
-        )
-    }
+    await addLineItems(api, cart.id, opts.variantIds, storeHeaders)
 
     const address = {
         first_name: "Buyer",
@@ -214,16 +209,12 @@ export const completeSplitOrderGroupCheckout = async (
         `/store/shipping-options?cart_id=${cart.id}`,
         storeHeaders
     )
-    const allOptions = Object.values(
-        shippingOptionsResp.data.shipping_options as Record<string, any[]>
-    ).flat()
-    for (const opt of allOptions) {
-        await api.post(
-            `/store/carts/${cart.id}/shipping-methods`,
-            { option_id: opt.id },
-            storeHeaders
-        )
-    }
+    await addShippingMethods(
+        api,
+        cart.id,
+        allOptionIds(shippingOptionsResp.data.shipping_options),
+        storeHeaders
+    )
 
     const paymentCollection = (
         await api.post(

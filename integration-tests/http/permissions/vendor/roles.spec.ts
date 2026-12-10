@@ -1,6 +1,7 @@
 import { MedusaContainer } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
+import { forEachInSequence, mapWithConcurrency, STEP } from "@mercurjs/core/utils/sequential"
 import { addSellerMemberWorkflow } from "@mercurjs/core/workflows"
 import { SellerRole } from "@mercurjs/types"
 import jwt from "jsonwebtoken"
@@ -9,6 +10,8 @@ import { adminHeaders, createAdminUser } from "../../../helpers/create-admin-use
 import { createSellerUser } from "../../../helpers/create-seller-user"
 
 jest.setTimeout(120000)
+
+const PARALLEL_READS = 4
 
 type Headers = { headers: Record<string, string> }
 type Check = [method: "get" | "post", url: string, allowed: boolean]
@@ -56,13 +59,16 @@ medusaIntegrationTestRunner({
       const expectChecks = async (checks: Check[]) => {
         const headers = memberHeaders()
         const wrong: string[] = []
-        for (const check of checks) {
+        // One request at a time: a POST that is let through may write, and a
+        // later check must not race it.
+        await forEachInSequence(checks, async (check) => {
           const status = await statusOf(check, headers)
           const [method, url, allowed] = check
           if (allowed ? status === 403 : status !== 403) {
             wrong.push(`${method.toUpperCase()} ${url} -> ${status} (allowed=${allowed})`)
           }
-        }
+          return STEP.continue
+        })
         expect(wrong).toEqual([])
       }
 
@@ -93,17 +99,21 @@ medusaIntegrationTestRunner({
       })
 
       it("keeps the owner fully privileged", async () => {
-        for (const url of [
+        const urls = [
           "/vendor/payouts",
           `/vendor/sellers/${owner.seller.id}/members`,
           "/vendor/reviews",
           "/vendor/followers",
           "/vendor/dashboard",
           "/vendor/inventory-items",
-        ]) {
+        ]
+        const statuses = await mapWithConcurrency(urls, PARALLEL_READS, async (url) => {
           const response = await api.get(url, owner.headers).catch((error) => error.response)
-          expect([url, response.status]).not.toEqual([url, 403])
-        }
+          return response.status
+        })
+        urls.forEach((url, index) => {
+          expect([url, statuses[index]]).not.toEqual([url, 403])
+        })
       })
 
       it("support: orders, customers, reviews, followers; no payouts, products edit, team, dashboard", async () => {

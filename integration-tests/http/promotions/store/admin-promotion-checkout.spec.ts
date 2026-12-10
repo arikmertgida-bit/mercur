@@ -16,6 +16,7 @@ import {
   generateStoreHeaders,
 } from "../../../helpers/create-admin-user"
 import { createVendorProduct } from "../../../helpers/create-product"
+import { addShippingMethods, firstOptionIdPerSeller } from "../../../helpers/cart-steps"
 
 jest.setTimeout(120000)
 
@@ -246,15 +247,7 @@ medusaIntegrationTestRunner({
           )
         ).data.shipping_options as Record<string, any[]>
 
-        for (const [, options] of Object.entries(shippingOptions)) {
-          if (options.length > 0) {
-            await api.post(
-              `/store/carts/${cart.id}/shipping-methods`,
-              { option_id: options[0].id },
-              storeHeaders
-            )
-          }
-        }
+        await addShippingMethods(api, cart.id, firstOptionIdPerSeller(shippingOptions), storeHeaders)
 
         const paymentCollection = (
           await api.post(

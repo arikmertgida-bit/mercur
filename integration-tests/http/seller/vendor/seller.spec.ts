@@ -8,6 +8,7 @@ import { createSellerUser } from "../../../helpers/create-seller-user"
 import { SellerRole } from "@mercurjs/types"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { createProductsWorkflow } from "@mercurjs/core/workflows"
+import { forEachInSequence, STEP } from "@mercurjs/core/utils/sequential"
 
 jest.setTimeout(50000)
 
@@ -131,12 +132,15 @@ medusaIntegrationTestRunner({
           const { headers } = await createUnregisteredToken()
           const invalidBody = { name: "Flood Store" }
 
-          for (let attempt = 0; attempt < 10; attempt += 1) {
+          // The limiter counts attempts in arrival order: all ten land before
+          // the eleventh, one after another.
+          await forEachInSequence(Array.from({ length: 10 }, (_, attempt) => attempt), async () => {
             const response = await api
               .post(`/vendor/sellers`, invalidBody, headers)
               .catch((e) => e.response)
             expect(response.status).toEqual(400)
-          }
+            return STEP.continue
+          })
 
           const blocked = await api
             .post(`/vendor/sellers`, invalidBody, headers)

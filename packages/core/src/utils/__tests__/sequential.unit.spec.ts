@@ -4,6 +4,7 @@ import vm from "node:vm"
 import {
   forEachInSequence,
   mapWithConcurrency,
+  pollUntil,
   STEP,
   StepOutcome,
   walkKeysetPages,
@@ -462,5 +463,80 @@ describe("mapWithConcurrency", () => {
     await expect(mapWithConcurrency([], 3, async () => 1)).resolves.toEqual([])
     await expect(mapWithConcurrency([1], 0, async () => 1)).rejects.toThrow(RangeError)
     await expect(mapWithConcurrency([1], 1.5, async () => 1)).rejects.toThrow(RangeError)
+  })
+})
+
+describe("pollUntil", () => {
+  it("retries until the attempt resolves to a value, waiting between attempts", async () => {
+    const startedAt: number[] = []
+    const result = await pollUntil(
+      async () => {
+        startedAt.push(Date.now())
+        return startedAt.length === 3 ? "ready" : undefined
+      },
+      { timeoutMs: 5000, intervalMs: 20 }
+    )
+    expect(result).toBe("ready")
+    expect(startedAt).toHaveLength(3)
+    expect(startedAt[1] - startedAt[0]).toBeGreaterThanOrEqual(15)
+    expect(startedAt[2] - startedAt[1]).toBeGreaterThanOrEqual(15)
+  })
+
+  it("resolves undefined once the time is up, after at least one attempt", async () => {
+    let attempts = 0
+    const startedAt = Date.now()
+    const result = await pollUntil(
+      async () => {
+        attempts += 1
+        return undefined
+      },
+      { timeoutMs: 60, intervalMs: 10 }
+    )
+    expect(result).toBeUndefined()
+    expect(attempts).toBeGreaterThan(1)
+    expect(Date.now() - startedAt).toBeGreaterThanOrEqual(60)
+    expect(Date.now() - startedAt).toBeLessThan(1000)
+
+    let once = 0
+    await pollUntil(
+      async () => {
+        once += 1
+        return undefined
+      },
+      { timeoutMs: 0, intervalMs: 10 }
+    )
+    expect(once).toBe(1)
+  })
+
+  it("keeps falsy results other than undefined", async () => {
+    await expect(pollUntil(async () => false, { timeoutMs: 100, intervalMs: 10 })).resolves.toBe(false)
+    await expect(pollUntil(async () => 0, { timeoutMs: 100, intervalMs: 10 })).resolves.toBe(0)
+  })
+
+  it("carries a rejection of the attempt to the caller and stops", async () => {
+    const failure = new Error("down")
+    let attempts = 0
+    await expect(
+      pollUntil(
+        async () => {
+          attempts += 1
+          throw failure
+        },
+        { timeoutMs: 1000, intervalMs: 10 }
+      )
+    ).rejects.toBe(failure)
+    expect(attempts).toBe(1)
+  })
+
+  it("polls 20,000 times without growing the stack", async () => {
+    let attempts = 0
+    const result = await pollUntil(
+      async () => {
+        attempts += 1
+        return attempts === 20000 ? attempts : undefined
+      },
+      { timeoutMs: 60000, intervalMs: 0 }
+    )
+    expect(result).toBe(20000)
   })
 })

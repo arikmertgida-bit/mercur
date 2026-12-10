@@ -1,4 +1,5 @@
 import { spawn } from "child_process"
+import { pollUntil } from "@mercurjs/core/utils/sequential"
 
 export interface DashboardHandle {
   url: string
@@ -14,19 +15,21 @@ interface StartDashboardOptions {
 }
 
 async function waitForServer(url: string, timeoutMs: number): Promise<void> {
-  const deadline = Date.now() + timeoutMs
-  while (Date.now() < deadline) {
-    try {
-      const res = await fetch(url)
-      if (res.ok) {
-        return
+  const ready = await pollUntil(
+    async () => {
+      try {
+        const res = await fetch(url)
+        return res.ok ? true : undefined
+      } catch {
+        // not up yet
+        return undefined
       }
-    } catch {
-      // not up yet
-    }
-    await new Promise((r) => setTimeout(r, 500))
+    },
+    { timeoutMs, intervalMs: 500 }
+  )
+  if (!ready) {
+    throw new Error(`Dashboard did not become ready at ${url} within ${timeoutMs}ms`)
   }
-  throw new Error(`Dashboard did not become ready at ${url} within ${timeoutMs}ms`)
 }
 
 // Each dashboard runs as its own Vite child process from a host sub-package.

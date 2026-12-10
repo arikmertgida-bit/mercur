@@ -1,6 +1,7 @@
 import { spawn, execFileSync } from "child_process"
 import { existsSync } from "fs"
 import { resolve } from "path"
+import { pollUntil } from "@mercurjs/core/utils/sequential"
 import { E2E_ROOT } from "./paths"
 
 export interface MedusaHandle {
@@ -10,19 +11,21 @@ export interface MedusaHandle {
 }
 
 async function waitForHealth(url: string, timeoutMs: number): Promise<void> {
-  const deadline = Date.now() + timeoutMs
-  while (Date.now() < deadline) {
-    try {
-      const res = await fetch(url)
-      if (res.ok) {
-        return
+  const ready = await pollUntil(
+    async () => {
+      try {
+        const res = await fetch(url)
+        return res.ok ? true : undefined
+      } catch {
+        // server not up yet
+        return undefined
       }
-    } catch {
-      // server not up yet
-    }
-    await new Promise((r) => setTimeout(r, 1000))
+    },
+    { timeoutMs, intervalMs: 1000 }
+  )
+  if (!ready) {
+    throw new Error(`Medusa did not become healthy at ${url} within ${timeoutMs}ms`)
   }
-  throw new Error(`Medusa did not become healthy at ${url} within ${timeoutMs}ms`)
 }
 
 // `medusa start` is used instead of `medusa develop`: develop's file watchers

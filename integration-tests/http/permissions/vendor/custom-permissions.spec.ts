@@ -1,6 +1,7 @@
 import { MedusaContainer } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
+import { forEachInSequence, STEP } from "@mercurjs/core/utils/sequential"
 import { addSellerMemberWorkflow } from "@mercurjs/core/workflows"
 import { MercurModules, SellerRole } from "@mercurjs/types"
 import jwt from "jsonwebtoken"
@@ -63,7 +64,9 @@ medusaIntegrationTestRunner({
       const expectChecks = async (checks: Check[]) => {
         const headers = memberHeaders()
         const wrong: string[] = []
-        for (const [method, url, allowed] of checks) {
+        // One request at a time: a POST that is let through may write, and a
+        // later check must not race it.
+        await forEachInSequence(checks, async ([method, url, allowed]) => {
           const response =
             method === "get"
               ? await api.get(url, headers).catch((error) => error.response)
@@ -71,7 +74,8 @@ medusaIntegrationTestRunner({
           if (allowed ? response.status === 403 : response.status !== 403) {
             wrong.push(`${method.toUpperCase()} ${url} -> ${response.status} (allowed=${allowed})`)
           }
-        }
+          return STEP.continue
+        })
         expect(wrong).toEqual([])
       }
 
@@ -194,14 +198,17 @@ medusaIntegrationTestRunner({
           { role_id: SellerRole.SUPPORT, permissions: { products: "edit", catalog: "view" } },
           { role_id: SellerRole.SELLER_ADMINISTRATION, permissions: { orders: "view" } },
         ]
-        for (const body of bodies) {
+        // Every body updates the same member: one at a time, so a grant that
+        // is wrongly accepted cannot change what the next one is checked against.
+        await forEachInSequence(bodies, async (body) => {
           const response = await failure(api.post(memberUrl(), body, owner.headers))
           expect([JSON.stringify(body), response.status, response.data.code]).toEqual([
             JSON.stringify(body),
             400,
             "member_permissions_invalid",
           ])
-        }
+          return STEP.continue
+        })
 
         const english = await failure(
           api.post(memberUrl(), bodies[0], owner.headers)

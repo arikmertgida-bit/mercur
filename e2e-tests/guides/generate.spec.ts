@@ -1,5 +1,6 @@
 import { readFileSync } from "fs"
 import { test } from "@playwright/test"
+import { forEachInSequence, STEP } from "@mercurjs/core/utils/sequential"
 import { STACK_STATE_FILE } from "../src/stack/paths"
 import { GUIDE_ADMIN, GUIDE_SELLER } from "./credentials"
 import { loginToPanel, resetGuideImages, runStep, type RenderedStep } from "./driver"
@@ -40,11 +41,13 @@ test.describe("generate user guides", () => {
 
       const imageDir = resetGuideImages(guide.panel, guide.slug)
       const rendered: RenderedStep[] = []
-      for (const [index, step] of guide.steps.entries()) {
+      // Steps drive one page: each runs after the previous one finished.
+      await forEachInSequence(guide.steps, async (step, index) => {
         rendered.push(
           await runStep(page, baseUrl, guide, step, index, imageDir)
         )
-      }
+        return STEP.continue
+      })
 
       const written = writeGuideMdx(guide, rendered)
       console.log(`[guides] wrote ${written}`)

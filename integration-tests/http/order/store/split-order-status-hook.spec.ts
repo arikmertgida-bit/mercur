@@ -22,8 +22,12 @@ import {
     generateStoreHeaders,
 } from "../../../helpers/create-admin-user"
 import { seedSellerProductWithShipping } from "../../../helpers/split-order-checkout"
+import { addLineItems, addShippingMethods, allOptionIds } from "../../../helpers/cart-steps"
+import { mapWithConcurrency } from "@mercurjs/core/utils/sequential"
 
 jest.setTimeout(180000)
+
+const PARALLEL_READS = 4
 
 // A workflow hook accepts a single handler, so it is registered once and each
 // test swaps the result it hands back.
@@ -130,13 +134,7 @@ medusaIntegrationTestRunner({
                     )
                 ).data.cart
 
-                for (const variantId of [sellerA.variantId, sellerB.variantId]) {
-                    await api.post(
-                        `/store/carts/${cart.id}/line-items`,
-                        { variant_id: variantId, quantity: 1 },
-                        storeHeaders
-                    )
-                }
+                await addLineItems(api, cart.id, [sellerA.variantId, sellerB.variantId], storeHeaders)
 
                 const address = {
                     first_name: "Buyer",
@@ -156,21 +154,13 @@ medusaIntegrationTestRunner({
                     storeHeaders
                 )
 
-                const options = Object.values(
-                    (
-                        await api.get(
-                            `/store/shipping-options?cart_id=${cart.id}`,
-                            storeHeaders
-                        )
-                    ).data.shipping_options as Record<string, { id: string }[]>
-                ).flat()
-                for (const option of options) {
-                    await api.post(
-                        `/store/carts/${cart.id}/shipping-methods`,
-                        { option_id: option.id },
+                const shippingOptions = (
+                    await api.get(
+                        `/store/shipping-options?cart_id=${cart.id}`,
                         storeHeaders
                     )
-                }
+                ).data.shipping_options
+                await addShippingMethods(api, cart.id, allOptionIds(shippingOptions), storeHeaders)
 
                 const paymentCollection = (
                     await api.post(
@@ -201,15 +191,20 @@ medusaIntegrationTestRunner({
                 )
                 expect(groupOrderIds.size).toBe(2)
 
-                const statusBySeller: Record<string, string> = {}
-                for (const seller of [sellerA, sellerB]) {
-                    const orders = (
-                        await api.get(`/vendor/orders?fields=id,status`, seller.headers)
-                    ).data.orders as { id: string; status: string }[]
-                    const order = orders.find((o) => groupOrderIds.has(o.id))
-                    statusBySeller[seller.sellerId] = order!.status
-                }
-                return statusBySeller
+                const sellerStatuses = await mapWithConcurrency(
+                    [sellerA, sellerB],
+                    PARALLEL_READS,
+                    async (seller) => {
+                        const orders = (
+                            await api.get(`/vendor/orders?fields=id,status`, seller.headers)
+                        ).data.orders as { id: string; status: string }[]
+                        const order = orders.find((o) => groupOrderIds.has(o.id))
+                        return { sellerId: seller.sellerId, status: order!.status }
+                    }
+                )
+                return Object.fromEntries(
+                    sellerStatuses.map(({ sellerId, status }) => [sellerId, status])
+                )
             }
 
             it("keeps every order pending when the handler returns nothing", async () => {

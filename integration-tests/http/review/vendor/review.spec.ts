@@ -3,12 +3,15 @@ import { MedusaContainer } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import { MercurModules } from "@mercurjs/types"
 import { createProductsWorkflow } from "@mercurjs/core/workflows"
+import { forEachInSequence, mapWithConcurrency, STEP } from "@mercurjs/core/utils/sequential"
 import { REVIEW_MODULE } from "@acme/api/src/modules/reviews"
 import type ReviewModuleService from "@acme/api/src/modules/reviews/service"
 
 import { createSellerUser } from "../../../helpers/create-seller-user"
 
 jest.setTimeout(50000)
+
+const PARALLEL_READS = 4
 
 // Kayı's reviews module: a seller sees reviews written about its store
 // (seller_review link) and about its own products (product_review link via
@@ -147,12 +150,19 @@ medusaIntegrationTestRunner({
             otherSellerId
           )
 
-          for (const id of [foreign.id, foreignProduct.id]) {
-            const response = await api
-              .get(`/vendor/reviews/${id}`, sellerHeaders)
-              .catch((e) => e.response)
+          const responses = await mapWithConcurrency(
+            [foreign.id, foreignProduct.id],
+            PARALLEL_READS,
+            async (id): Promise<number> => {
+              const response = await api
+                .get(`/vendor/reviews/${id}`, sellerHeaders)
+                .catch((e) => e.response)
+              return response.status
+            }
+          )
 
-            expect(response.status).toEqual(404)
+          for (const status of responses) {
+            expect(status).toEqual(404)
           }
         })
       })
@@ -182,13 +192,16 @@ medusaIntegrationTestRunner({
         it("rejects an empty or too long reply", async () => {
           const review = await seedSellerReview(appContainer, sellerId)
 
-          for (const seller_note of ["", "x".repeat(301)]) {
+          // Both replies target the same review: one at a time, so a reply
+          // that is wrongly stored cannot change what the next one meets.
+          await forEachInSequence(["", "x".repeat(301)], async (seller_note) => {
             const response = await api
               .post(`/vendor/reviews/${review.id}`, { seller_note }, sellerHeaders)
               .catch((e) => e.response)
 
             expect(response.status).toEqual(400)
-          }
+            return STEP.continue
+          })
         })
 
         it("does not let the seller change the rating or the customer's note", async () => {

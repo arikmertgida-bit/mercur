@@ -9,7 +9,6 @@ import { diff } from "./commands/diff";
 import { info } from "./commands/info";
 import { init } from "./commands/init";
 import { search } from "./commands/search";
-import { telemetry } from "./commands/telemetry";
 import { view } from "./commands/view";
 import { pluginBuild } from "./commands/plugin-build";
 import { dashboardBuild } from "./commands/dashboard-build";
@@ -36,7 +35,6 @@ async function main() {
     .addCommand(info)
     .addCommand(init)
     .addCommand(search)
-    .addCommand(telemetry)
     .addCommand(view)
     .addCommand(pluginBuild)
     .addCommand(dashboardBuild);

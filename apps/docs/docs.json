@@ -52,13 +52,6 @@
               "learn/architecture",
               "learn/migration-to-2-0"
             ]
-          },
-          {
-            "group": "Legal",
-            "icon": "scale-balanced",
-            "pages": [
-              "telemetry"
-            ]
           }
         ]
       },

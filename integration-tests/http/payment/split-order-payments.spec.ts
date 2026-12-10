@@ -16,6 +16,7 @@ import {
     completeSplitOrderGroupCheckout,
     seedSellerProductWithShipping,
 } from "../../helpers/split-order-checkout"
+import { eventually } from "../../helpers/eventually"
 
 jest.setTimeout(180000)
 
@@ -160,20 +161,7 @@ medusaIntegrationTestRunner({
                     .map((t: any) => Number(t.amount))
 
             // The split and the void run from an event subscriber, after the
-            // request returns.
-            const eventually = async (assertion: () => Promise<void>) => {
-                const deadline = Date.now() + 15000
-                for (;;) {
-                    try {
-                        return await assertion()
-                    } catch (error) {
-                        if (Date.now() > deadline) {
-                            throw error
-                        }
-                        await new Promise((r) => setTimeout(r, 250))
-                    }
-                }
-            }
+            // request returns: assertions on them go through `eventually`.
 
             const checkout = async (variantIds: string[]) => {
                 const orders = await completeSplitOrderGroupCheckout({
