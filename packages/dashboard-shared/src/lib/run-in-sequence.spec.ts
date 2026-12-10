@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest"
 
-import { runInSequence } from "../run-in-sequence"
+import { runInSequence } from "./run-in-sequence"
 
 describe("runInSequence", () => {
   it("starts each call after the previous one resolved", async () => {

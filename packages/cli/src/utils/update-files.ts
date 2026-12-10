@@ -11,6 +11,7 @@ import { highlighter } from "./highlighter";
 import { logger } from "./logger";
 import { spinner } from "./spinner";
 import { transformImports } from "./transform-import";
+import { forEachInSequence, STEP } from "./sequential";
 
 export async function updateFiles(
   files: RegistryItem["files"],
@@ -49,7 +50,9 @@ export async function updateFiles(
   const filesSkipped: string[] = [];
   const filesDeclined: string[] = [];
 
-  for (const file of files) {
+  // One file at a time: a changed file may stop for a confirmation prompt,
+  // and the summary lists files in the order given.
+  await forEachInSequence(files, async (file) => {
     const filePath = resolveFilePath(file, config, {
       isSrcDir: projectInfo?.isSrcDir ?? false,
       path: options.path ?? "",
@@ -82,7 +85,7 @@ export async function updateFiles(
 
       if (isContentSame(existingFileContent, content)) {
         filesSkipped.push(path.relative(config.resolvedPaths.cwd, filePath));
-        continue;
+        return STEP.continue;
       }
 
       if (!options.yes) {
@@ -103,7 +106,7 @@ export async function updateFiles(
 
         if (!overwrite) {
           filesDeclined.push(path.relative(config.resolvedPaths.cwd, filePath));
-          continue;
+          return STEP.continue;
         }
       }
     }
@@ -119,7 +122,8 @@ export async function updateFiles(
     } else {
       filesUpdated.push(path.relative(config.resolvedPaths.cwd, filePath));
     }
-  }
+    return STEP.continue;
+  });
 
   const totalUpdated = filesCreated.length + filesUpdated.length;
   const totalSkipped = filesSkipped.length + filesDeclined.length;

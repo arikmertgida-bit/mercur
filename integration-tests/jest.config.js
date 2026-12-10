@@ -72,5 +72,11 @@ if (process.env.TEST_TYPE === "integration:http") {
   module.exports.rootDir = path.join(__dirname, "..")
   module.exports.testMatch = [
     "**/packages/core/src/**/__tests__/**/*.unit.spec.[jt]s",
+    "**/packages/cli/src/**/__tests__/**/*.unit.spec.[jt]s",
   ]
+  // The CLI's own "@/src/*" path alias (packages/cli/tsconfig.json).
+  module.exports.moduleNameMapper = {
+    ...module.exports.moduleNameMapper,
+    "^@/src/(.*)$": path.join(__dirname, "..", "packages", "cli", "src", "$1"),
+  }
 }

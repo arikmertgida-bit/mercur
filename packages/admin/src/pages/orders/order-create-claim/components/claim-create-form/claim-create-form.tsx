@@ -1,4 +1,4 @@
-import { usePermissionGate } from "@mercurjs/dashboard-shared";
+import { runInSequence, usePermissionGate } from "@mercurjs/dashboard-shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { PencilSquare } from "@medusajs/icons";
 import {
@@ -460,15 +460,15 @@ export const ClaimCreateForm = ({
         });
       }
 
-      for (const itemToRemove of itemsToRemove) {
+      const removeActionIds = itemsToRemove.flatMap((itemToRemove) => {
         const actionId = previewItems
           .find((i) => i.id === itemToRemove)
           ?.actions?.find((a) => a.action === "RETURN_ITEM")?.id;
 
-        if (actionId) {
-          await removeInboundItemAsync(actionId);
-        }
-      }
+        return actionId ? [actionId] : [];
+      });
+
+      await runInSequence(removeActionIds, removeInboundItemAsync);
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : t("general.unknownError"),

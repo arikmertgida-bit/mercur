@@ -12,6 +12,7 @@ import { logger } from "../utils/logger";
 import { transformImports } from "../utils/transform-import";
 import { resolveFilePath } from "../utils/file-type";
 import { getProjectInfo } from "../utils/get-project-info";
+import { forEachInSequence, STEP } from "../utils/sequential";
 
 const diffOptionsSchema = z.object({
   blocks: z.array(z.string()).optional(),
@@ -66,8 +67,10 @@ export const diff = new Command()
 
       const projectInfo = await getProjectInfo(config.resolvedPaths.cwd);
 
-      for (const block of blocks) {
-        for (const file of block.files) {
+      // One file at a time: each diff is printed as soon as it is read, and
+      // the output must follow the block and file order.
+      await forEachInSequence(blocks, async (block) => {
+        await forEachInSequence(block.files, async (file) => {
           const filePath = resolveFilePath(file, config, {
             isSrcDir: projectInfo?.isSrcDir ?? false,
             path: options.cwd
@@ -75,12 +78,12 @@ export const diff = new Command()
 
           if (!existsSync(filePath)) {
             logger.info(`File ${filePath} does not exist locally.`);
-            continue;
+            return STEP.continue;
           }
 
           if (file.content === undefined) {
             logger.info(`File ${file.path} has no content in the registry.`);
-            continue;
+            return STEP.continue;
           }
 
           const localContent = await fs.readFile(filePath, "utf-8");
@@ -96,8 +99,10 @@ export const diff = new Command()
             logger.info(`\nFile: ${highlighter.info(file.path)}`);
             printDiff(diff);
           }
-        }
-      }
+          return STEP.continue;
+        });
+        return STEP.continue;
+      });
     } catch (error) {
       handleCaughtError(error);
     } finally {

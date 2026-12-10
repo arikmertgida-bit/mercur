@@ -1,5 +1,3 @@
-import { promises as fs } from "fs";
-import { tmpdir } from "os";
 import path from "path";
 import { Project, ScriptKind } from "ts-morph";
 import type { Config } from "../schema";
@@ -8,11 +6,12 @@ const project = new Project({
   compilerOptions: {},
 });
 
-async function createTempSourceFile(filename: string) {
-  const dir = await fs.mkdtemp(path.join(tmpdir(), "mercurjs-"));
-  // Always use .ts extension for temp files to ensure proper parsing
+// The file is parsed in memory under this name and dropped after use;
+// nothing is written to disk.
+function virtualSourcePath(filename: string): string {
+  // Always use .ts extension to ensure proper parsing
   const baseName = path.basename(filename, path.extname(filename));
-  return path.join(dir, `${baseName}.ts`);
+  return `/__mercurjs_transform__/${baseName}.ts`;
 }
 
 export type TransformOpts = {
@@ -41,20 +40,24 @@ export async function transformImports(opts: TransformOpts): Promise<string> {
   }
 
   const scriptKind = getScriptKind(opts.filename);
-  const tempFile = await createTempSourceFile(opts.filename);
-  const sourceFile = project.createSourceFile(tempFile, opts.raw, {
+  const sourceFile = project.createSourceFile(virtualSourcePath(opts.filename), opts.raw, {
     scriptKind,
+    overwrite: true,
   });
 
-  for (const specifier of sourceFile.getImportStringLiterals()) {
-    const updated = updateImportAliases(
-      specifier.getLiteralValue(),
-      opts.config
-    );
-    specifier.setLiteralValue(updated);
-  }
+  try {
+    for (const specifier of sourceFile.getImportStringLiterals()) {
+      const updated = updateImportAliases(
+        specifier.getLiteralValue(),
+        opts.config
+      );
+      specifier.setLiteralValue(updated);
+    }
 
-  return sourceFile.getText();
+    return sourceFile.getText();
+  } finally {
+    project.removeSourceFile(sourceFile);
+  }
 }
 
 function updateImportAliases(moduleSpecifier: string, config: Config) {

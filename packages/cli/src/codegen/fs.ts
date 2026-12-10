@@ -24,9 +24,11 @@ export async function recursiveReadDir(
     } = options;
 
     const pathnames: string[] = [];
-    let directories: string[] = [rootDirectory];
+    const readLevel = async (directories: string[]): Promise<void> => {
+        if (directories.length === 0) {
+            return;
+        }
 
-    while (directories.length > 0) {
         const results = await Promise.all(
             directories.map(async (directory) => {
                 const result: {
@@ -71,14 +73,18 @@ export async function recursiveReadDir(
             })
         );
 
-        directories = [];
+        const nextLevel: string[] = [];
 
         for (const result of results) {
             if (!result) continue;
-            directories.push(...result.directories);
+            nextLevel.push(...result.directories);
             pathnames.push(...result.pathnames);
         }
-    }
+
+        await readLevel(nextLevel);
+    };
+
+    await readLevel([rootDirectory]);
 
     if (sortPathnames) {
         pathnames.sort();

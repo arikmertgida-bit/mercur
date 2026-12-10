@@ -1,9 +1,9 @@
 import * as fs from "fs/promises";
-import { tmpdir } from "os";
 import * as path from "path";
 import {
   registryItemFileSchema,
   registryItemSchema,
+  registrySchema,
   registryItemTypeSchema,
 } from "@/src/registry/schema";
 import { configSchema, type Config } from "@/src/schema";
@@ -12,6 +12,7 @@ import { resolveImport } from "@/src/utils/resolve-import";
 import { Project, ScriptKind } from "ts-morph";
 import { loadConfig } from "tsconfig-paths";
 import { z } from "zod";
+import { forEachInSequence, STEP } from "@/src/utils/sequential";
 
 const FILE_EXTENSIONS_FOR_LOOKUP = [".tsx", ".ts"];
 const FILE_PATH_SKIP_LIST = ["lib/utils.ts"];
@@ -91,10 +92,7 @@ export async function recursivelyResolveFileImports(
   }
 
   const content = await fs.readFile(resolvedFilePath, "utf-8");
-  const tempFile = await createTempSourceFile(path.basename(resolvedFilePath));
-  const sourceFile = project.createSourceFile(tempFile, content, {
-    scriptKind: ScriptKind.TSX,
-  });
+  const moduleSpecifiers = readModuleSpecifiers(resolvedFilePath, content);
   const tsConfig = await loadConfig(config.resolvedPaths.cwd);
   if (tsConfig.resultType === "failed") {
     return { dependencies: [], files: [] };
@@ -113,11 +111,9 @@ export async function recursivelyResolveFileImports(
   };
   files.push(originalFile);
 
-  // 1. Find all import statements in the file.
-  const importStatements = sourceFile.getImportDeclarations();
-  for (const importStatement of importStatements) {
-    const moduleSpecifier = importStatement.getModuleSpecifierValue();
-
+  // One import at a time: processedFiles is shared down the recursion, so
+  // the order decides which branch adds a file shared by two imports.
+  await forEachInSequence(moduleSpecifiers, async (moduleSpecifier) => {
     const isRelativeImport = moduleSpecifier.startsWith(".");
     const isAliasImport =
       projectInfo.aliasPrefix &&
@@ -129,7 +125,7 @@ export async function recursivelyResolveFileImports(
       if (dependency) {
         dependencies.add(dependency);
       }
-      continue;
+      return STEP.continue;
     }
 
     let probableImportFilePath = await resolveImport(moduleSpecifier, tsConfig);
@@ -142,23 +138,11 @@ export async function recursivelyResolveFileImports(
     }
 
     if (!probableImportFilePath) {
-      continue;
+      return STEP.continue;
     }
 
-    // Check if the probable import path has a file extension.
-    // Try each extension until we find a file that exists.
-    const hasExtension = path.extname(probableImportFilePath);
-    if (!hasExtension) {
-      for (const ext of FILE_EXTENSIONS_FOR_LOOKUP) {
-        const pathWithExt: string = `${probableImportFilePath}${ext}`;
-        try {
-          await fs.access(pathWithExt);
-          probableImportFilePath = pathWithExt;
-          break;
-        } catch {
-          continue;
-        }
-      }
+    if (!path.extname(probableImportFilePath)) {
+      probableImportFilePath = await withFirstExistingExtension(probableImportFilePath);
     }
 
     const nestedRelativeRegistryFilePath = path.relative(
@@ -171,7 +155,7 @@ export async function recursivelyResolveFileImports(
       processedFiles.has(nestedRelativeRegistryFilePath) ||
       FILE_PATH_SKIP_LIST.includes(nestedRelativeRegistryFilePath)
     ) {
-      continue;
+      return STEP.continue;
     }
 
     const nestedFileType = determineFileType(moduleSpecifier);
@@ -192,20 +176,18 @@ export async function recursivelyResolveFileImports(
       processedFiles
     );
 
+    // Every file the nested call found, at any depth. They are all in
+    // processedFiles already (each call adds itself on entry), so that set
+    // cannot tell which are new here; the path dedupe below does.
     if (nestedResults.files) {
-      // Only add files that haven't been processed yet
-      for (const nestedFile of nestedResults.files) {
-        if (!processedFiles.has(nestedFile.path)) {
-          processedFiles.add(nestedFile.path);
-          files.push(nestedFile);
-        }
-      }
+      files.push(...nestedResults.files);
     }
 
     if (nestedResults.dependencies) {
       nestedResults.dependencies.forEach((dep) => dependencies.add(dep));
     }
-  }
+    return STEP.continue;
+  });
 
   // Deduplicate files by path
   const uniqueFiles = Array.from(
@@ -218,9 +200,36 @@ export async function recursivelyResolveFileImports(
   };
 }
 
-async function createTempSourceFile(filename: string) {
-  const dir = await fs.mkdtemp(path.join(tmpdir(), "mercur-"));
-  return path.join(dir, filename);
+// Parsed in memory and dropped right away: nothing is written to disk.
+function readModuleSpecifiers(filePath: string, content: string): string[] {
+  const sourceFile = project.createSourceFile(filePath, content, {
+    scriptKind: ScriptKind.TSX,
+    overwrite: true,
+  });
+  try {
+    return sourceFile
+      .getImportDeclarations()
+      .map((declaration) => declaration.getModuleSpecifierValue());
+  } finally {
+    project.removeSourceFile(sourceFile);
+  }
+}
+
+// The first of FILE_EXTENSIONS_FOR_LOOKUP that exists on disk, tried in order;
+// the bare path when none does.
+async function withFirstExistingExtension(filePath: string): Promise<string> {
+  let found = filePath;
+  await forEachInSequence(FILE_EXTENSIONS_FOR_LOOKUP, async (ext) => {
+    const pathWithExt = `${filePath}${ext}`;
+    try {
+      await fs.access(pathWithExt);
+      found = pathWithExt;
+      return STEP.stop;
+    } catch {
+      return STEP.continue;
+    }
+  });
+  return found;
 }
 
 // This determines the registry type based on the file path.
@@ -307,4 +316,40 @@ export function canDeduplicateFiles(config: Config) {
     config?.resolvedPaths?.cwd &&
     config?.resolvedPaths?.api
   );
+}
+
+// This reads the registry and recursively resolves the file imports.
+export async function resolveRegistryItems(
+  registry: z.infer<typeof registrySchema>,
+  config: z.infer<typeof configSchema>,
+  projectInfo: ProjectInfo
+): Promise<z.infer<typeof registrySchema>> {
+  await forEachInSequence(registry.items, async (item) => {
+    // Only the files the registry declares: each result already holds every
+    // file the declared one imports, at any depth. Walking the files it adds
+    // as well would never end when two files import each other.
+    const declaredFiles = [...(item.files ?? [])];
+
+    await forEachInSequence(declaredFiles, async (file) => {
+      const results = await recursivelyResolveFileImports(
+        file.path,
+        config,
+        projectInfo
+      );
+
+      const knownPaths = new Set(item.files.map((f) => f.path));
+      const added = (results.files ?? []).filter((f) => !knownPaths.has(f.path));
+      item.files.push(...added);
+
+      if (results.dependencies) {
+        item.dependencies = item.dependencies
+          ? item.dependencies.concat(results.dependencies)
+          : results.dependencies;
+      }
+      return STEP.continue;
+    });
+    return STEP.continue;
+  });
+
+  return registry;
 }

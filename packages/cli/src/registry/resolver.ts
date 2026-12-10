@@ -15,6 +15,7 @@ import {
 } from "./schema";
 import { isLocalFile, isUrl } from "./utils";
 import { REGISTRY_URL } from "./constants";
+import { forEachInSequence, STEP } from "../utils/sequential";
 
 const registryBlockWithSourceSchema = registryItemSchema.extend({
   _source: z.string().optional(),
@@ -108,7 +109,9 @@ export async function resolveRegistryTree(names: string[], config: RegistryResol
     }
   }
 
-  for (const [sourceName, item] of Array.from(resultMap.entries())) {
+  // One block at a time: blocks share registries, and a configuration
+  // error must name the first block in the order asked for.
+  await forEachInSequence(Array.from(resultMap.entries()), async ([sourceName, item]) => {
     const itemWithSource: z.infer<typeof registryBlockWithSourceSchema> = {
       ...item,
       _source: sourceName,
@@ -142,7 +145,8 @@ export async function resolveRegistryTree(names: string[], config: RegistryResol
       );
       allDependencyItems.push(...blocks);
     }
-  }
+    return STEP.continue;
+  });
 
   payload.push(...allDependencyItems);
 
@@ -176,9 +180,11 @@ async function resolveDependenciesRecursively(
 ) {
   const blocks: z.infer<typeof registryBlockWithSourceSchema>[] = [];
 
-  for (const dep of dependencies) {
+  // Depth first, one dependency at a time: `visited` is shared down the
+  // recursion, and the order of `blocks` is the install order.
+  await forEachInSequence(dependencies, async (dep) => {
     if (visited.has(dep)) {
-      continue;
+      return STEP.continue;
     }
     visited.add(dep);
 
@@ -191,7 +197,7 @@ async function resolveDependenciesRecursively(
     }
 
     const [block] = await fetchRegistryBlocks([dep], config);
-    if (!block) continue;
+    if (!block) return STEP.continue;
 
     blocks.push({ ...block, _source: dep });
 
@@ -210,7 +216,8 @@ async function resolveDependenciesRecursively(
       );
       blocks.push(...nested.blocks);
     }
-  }
+    return STEP.continue;
+  });
 
   return { blocks };
 }

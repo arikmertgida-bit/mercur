@@ -1,15 +1,15 @@
 import * as fs from "fs/promises";
 import * as path from "path";
 import { preFlightRegistryBuild } from "@/src/preflights/preflight-registry-build";
-import { recursivelyResolveFileImports } from "@/src/registry/utils";
+import { resolveRegistryItems } from "@/src/registry/utils";
 import { registryItemSchema, registrySchema } from "@/src/registry/schema";
-import { configSchema } from "@/src/schema";
 import * as ERRORS from "@/src/utils/errors";
-import { type ProjectInfo, getProjectInfo } from "@/src/utils/get-project-info";
+import { getProjectInfo } from "@/src/utils/get-project-info";
 import { handleCaughtError } from "@/src/utils/handle-error";
 import { highlighter } from "@/src/utils/highlighter";
 import { logger } from "@/src/utils/logger";
 import { spinner } from "@/src/utils/spinner";
+import { forEachInSequence, STEP } from "@/src/utils/sequential";
 import { Command } from "commander";
 import { z } from "zod";
 import { REGISTRY_ITEM_SCHEMA_URL } from "../registry";
@@ -132,9 +132,11 @@ async function buildRegistry(opts: z.infer<typeof buildOptionsSchema>) {
       }
     }
 
-    for (const registryItem of resolvedRegistry.items) {
+    // One item at a time: the spinner names the item being built, and the
+    // errors must follow the registry order.
+    await forEachInSequence(resolvedRegistry.items, async (registryItem) => {
       if (!registryItem.files) {
-        continue;
+        return STEP.continue;
       }
 
       buildSpinner.start(`Building ${registryItem.name}...`);
@@ -143,13 +145,13 @@ async function buildRegistry(opts: z.infer<typeof buildOptionsSchema>) {
       registryItem["$schema"] =
         REGISTRY_ITEM_SCHEMA_URL;
 
-      for (const file of registryItem.files) {
+      await forEachInSequence(registryItem.files, async (file) => {
         const srcDir = projectInfo.isSrcDir ? "src" : "";
         const absPath = path.resolve(resolvePaths.cwd, srcDir, file.path);
         try {
           const stat = await fs.stat(absPath);
           if (!stat.isFile()) {
-            continue;
+            return STEP.continue;
           }
           file["content"] = await fs.readFile(absPath, "utf-8");
         } catch (err) {
@@ -158,9 +160,9 @@ async function buildRegistry(opts: z.infer<typeof buildOptionsSchema>) {
           process.stderr.write(
             `Error reading file in registry build: ${absPath} ${message}\n`
           );
-          continue;
         }
-      }
+        return STEP.continue;
+      });
 
       const validationResult = registryItemSchema.safeParse(registryItem);
       if (!validationResult.success) {
@@ -169,7 +171,7 @@ async function buildRegistry(opts: z.infer<typeof buildOptionsSchema>) {
             registryItem.name
           )}.`
         );
-        continue;
+        return STEP.continue;
       }
 
       // Write the registry item to the output directory.
@@ -180,7 +182,8 @@ async function buildRegistry(opts: z.infer<typeof buildOptionsSchema>) {
         ),
         JSON.stringify(validationResult.data, null, 2)
       );
-    }
+      return STEP.continue;
+    });
 
     // Copy registry.json to the output directory.
     await fs.copyFile(
@@ -218,39 +221,3 @@ async function buildRegistry(opts: z.infer<typeof buildOptionsSchema>) {
   }
 }
 
-// This reads the registry and recursively resolves the file imports.
-async function resolveRegistryItems(
-  registry: z.infer<typeof registrySchema>,
-  config: z.infer<typeof configSchema>,
-  projectInfo: ProjectInfo
-): Promise<z.infer<typeof registrySchema>> {
-  for (const item of registry.items) {
-    if (!item.files?.length) {
-      continue;
-    }
-
-    // Process all files in the array instead of just the first one
-    for (const file of item.files) {
-      const results = await recursivelyResolveFileImports(
-        file.path,
-        config,
-        projectInfo
-      );
-
-      // Remove file from results.files
-      results.files = results.files?.filter((f) => f.path !== file.path);
-
-      if (results.files) {
-        item.files.push(...results.files);
-      }
-
-      if (results.dependencies) {
-        item.dependencies = item.dependencies
-          ? item.dependencies.concat(results.dependencies)
-          : results.dependencies;
-      }
-    }
-  }
-
-  return registry;
-}

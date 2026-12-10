@@ -17,7 +17,7 @@
 //     `/vendor/order-changes/:id` route yet; this is the only admin
 //     feature deferred in the port.
 import { zodResolver } from "@hookform/resolvers/zod"
-import { usePermissionGate } from "@mercurjs/dashboard-shared"
+import { runInSequence, usePermissionGate } from "@mercurjs/dashboard-shared"
 import { ConditionalTooltip } from "@components/common/conditional-tooltip"
 import {
   AdminClaim,
@@ -54,7 +54,6 @@ import { useShippingOptions } from "@hooks/api/shipping-options"
 import { useStockLocations } from "@hooks/api/stock-locations"
 import { useUpdateReturn } from "@hooks/api/returns"
 import { getStylizedAmount } from "@lib/money-amount-helpers"
-import { runInSequence } from "@lib/run-in-sequence"
 import {
   getOrderChangeActionAmount,
   getOrderChangeActionDetails,

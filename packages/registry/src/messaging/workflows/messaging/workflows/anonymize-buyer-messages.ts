@@ -7,6 +7,10 @@ import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 
 import { MESSAGING_MODULE } from "../../../modules/messaging"
 import type MessagingModuleService from "../../../modules/messaging/service"
+import {
+  assignConversationParty,
+  listConversationIds,
+} from "../utils/conversation-anonymization"
 import { anonymizeMessagesBatchStep } from "../steps/anonymize-messages-batch"
 
 type AnonymizeBuyerInput = {
@@ -20,32 +24,16 @@ const findBuyerConversationsStep = createStep(
   async (input: { buyer_id: string }, { container }) => {
     const service = container.resolve<MessagingModuleService>(MESSAGING_MODULE)
 
-    // Paginate to avoid unbounded queries
-    const allIds: string[] = []
-    let skip = 0
-
-    while (true) {
-      const conversations = await service.listConversations(
-        { buyer_id: input.buyer_id },
-        { take: BATCH_SIZE, skip, select: ["id"] }
-      )
-
-      if (!conversations || conversations.length === 0) break
-
-      const ids = conversations.map((c: { id: string }) => c.id)
-      allIds.push(...ids)
-      skip += BATCH_SIZE
-
-      if (conversations.length < BATCH_SIZE) break
-    }
+    const allIds = await listConversationIds(
+      service,
+      { buyer_id: input.buyer_id },
+      BATCH_SIZE
+    )
 
     // Update all conversations to reflect deleted buyer
-    for (const id of allIds) {
-      await service.updateConversations({
-        id,
-        buyer_id: `deleted_${input.buyer_id}`,
-      })
-    }
+    await assignConversationParty(service, allIds, {
+      buyer_id: `deleted_${input.buyer_id}`,
+    })
 
     return new StepResponse(
       { conversation_ids: allIds },
@@ -56,12 +44,9 @@ const findBuyerConversationsStep = createStep(
     if (!compensationData) return
     const service = container.resolve<MessagingModuleService>(MESSAGING_MODULE)
     // Restore original buyer_id on rollback
-    for (const id of compensationData.conversation_ids) {
-      await service.updateConversations({
-        id,
-        buyer_id: compensationData.original_buyer_id,
-      })
-    }
+    await assignConversationParty(service, compensationData.conversation_ids, {
+      buyer_id: compensationData.original_buyer_id,
+    })
   }
 )
 

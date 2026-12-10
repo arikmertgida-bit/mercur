@@ -7,6 +7,7 @@ import { Button, Heading, toast } from "@medusajs/ui"
 import { useEffect, useMemo } from "react"
 import { useFieldArray, UseFormReturn } from "react-hook-form"
 import { useTranslation } from "react-i18next"
+import { runInSequence } from "@mercurjs/dashboard-shared"
 
 import { Form } from "../../../../../components/common/form"
 import {
@@ -171,15 +172,15 @@ export const ExchangeOutboundSection = ({
         })
       }
 
-      for (const itemToRemove of itemsToRemove) {
-        const action = previewOutboundItems
+      const removeActionIds = itemsToRemove.flatMap((itemToRemove) => {
+        const actionId = previewOutboundItems
           .find((i) => i.variant_id === itemToRemove)
-          ?.actions?.find((a) => a.action === "ITEM_ADD")
+          ?.actions?.find((a) => a.action === "ITEM_ADD")?.id
 
-        if (action?.id) {
-          await removeOutboundItemAsync(action.id)
-        }
-      }
+        return actionId ? [actionId] : []
+      })
+
+      await runInSequence(removeActionIds, removeOutboundItemAsync)
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : t("general.unknownError")

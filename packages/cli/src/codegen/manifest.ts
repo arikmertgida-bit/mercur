@@ -3,17 +3,12 @@ import fs from "fs/promises";
 import os from "os";
 import path from "path";
 import { fileURLToPath } from "url";
-import { z } from "zod";
+import { fetchManifest, RouteManifestSchema, type RouteManifest } from "./manifest-fetch";
+
+export type { RouteManifest };
 
 const DEFAULT_MANIFEST_URL =
     "https://raw.githubusercontent.com/mercurjs/mercur/canary/packages/cli/routes-manifest.json";
-
-const FETCH_TIMEOUT_MS = 15000;
-const FETCH_RETRIES = 2;
-
-const RouteManifestSchema = z.record(z.string(), z.string());
-
-export type RouteManifest = z.infer<typeof RouteManifestSchema>;
 
 function cacheFilePath(url: string): string {
     const hash = crypto.createHash("sha256").update(url).digest("hex").slice(0, 16);
@@ -38,30 +33,6 @@ async function readManifestFile(filePath: string): Promise<RouteManifest | null>
     } catch {
         return null;
     }
-}
-
-async function fetchManifest(url: string): Promise<RouteManifest> {
-    let lastError = new Error(`Failed to fetch manifest from ${url}`);
-    for (let attempt = 0; attempt <= FETCH_RETRIES; attempt++) {
-        try {
-            const controller = new AbortController();
-            const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
-            const res = await fetch(url, { signal: controller.signal });
-            clearTimeout(timeout);
-
-            if (!res.ok) {
-                throw new Error(`Request failed with status ${res.status}`);
-            }
-
-            return RouteManifestSchema.parse(await res.json());
-        } catch (error) {
-            lastError = error instanceof Error ? error : lastError;
-            if (attempt < FETCH_RETRIES) {
-                await new Promise((resolve) => setTimeout(resolve, 500 * 2 ** attempt));
-            }
-        }
-    }
-    throw lastError;
 }
 
 /**

@@ -1,5 +1,5 @@
 import { HttpTypes } from "@medusajs/types"
-import { usePermissionGate } from "@mercurjs/dashboard-shared"
+import { runInSequence, usePermissionGate } from "@mercurjs/dashboard-shared"
 import { ConditionalTooltip } from "@components/common/conditional-tooltip"
 import { Button, Heading, Text, toast } from "@medusajs/ui"
 import { useEffect, useMemo } from "react"
@@ -30,7 +30,6 @@ import {
 } from "./exchange-inbound-item"
 import { CreateExchangeSchemaType } from "./schema"
 import { getOrderChangeActionDetails } from "@lib/order-change-action"
-import { runInSequence } from "@lib/run-in-sequence"
 
 type ExchangePreview = HttpTypes.AdminOrderPreview
 

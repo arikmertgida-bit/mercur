@@ -3,6 +3,7 @@ import { Button, Heading, toast } from "@medusajs/ui"
 import { useEffect, useMemo } from "react"
 import { useFieldArray, UseFormReturn } from "react-hook-form"
 import { useTranslation } from "react-i18next"
+import { runInSequence } from "@mercurjs/dashboard-shared"
 
 import { Form } from "@components/common/form"
 import { Combobox, getSingleComboboxValue } from "@components/inputs/combobox"
@@ -22,7 +23,6 @@ import { AddExchangeOutboundItemsTable } from "../add-exchange-outbound-items-ta
 import { ItemPlaceholder } from "../../../../claims/create/_components/claim-create-form/item-placeholder"
 import { ExchangeOutboundItem } from "./exchange-outbound-item"
 import { CreateExchangeSchemaType } from "./schema"
-import { runInSequence } from "@lib/run-in-sequence"
 
 type ExchangePreview = HttpTypes.AdminOrderPreview
 

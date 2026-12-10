@@ -1,4 +1,5 @@
 import { LoaderOptions, IMedusaInternalService } from "@medusajs/framework/types"
+import { forEachInSequence, STEP } from "@mercurjs/core/utils/sequential"
 import { FilterRule } from "../models/filter-rule"
 
 const BUILTIN_RULES = [
@@ -34,7 +35,7 @@ export default async function seedBuiltinRules({
     "filterRuleService"
   )
 
-  for (const rule of BUILTIN_RULES) {
+  await forEachInSequence(BUILTIN_RULES, async (rule) => {
     try {
       const [, count] = await service.listAndCount({
         pattern: rule.pattern,
@@ -47,5 +48,6 @@ export default async function seedBuiltinRules({
     } catch {
       // Skip if already seeded
     }
-  }
+    return STEP.continue
+  })
 }

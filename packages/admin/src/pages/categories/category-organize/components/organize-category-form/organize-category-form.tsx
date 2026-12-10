@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query"
 
 import { UniqueIdentifier } from "@dnd-kit/core"
 import { ClientError } from "@mercurjs/client"
+import { runInSequence } from "@mercurjs/dashboard-shared"
 import { Button, toast } from "@medusajs/ui"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
@@ -43,15 +44,14 @@ export const OrganizeCategoryForm = () => {
   const [changes, setChanges] = useState<RankChange[]>([])
 
   const { mutate, isPending: isSaving } = useMutation({
-    mutationFn: async (pending: RankChange[]) => {
-      for (const change of pending) {
-        await sdk.admin.productCategories.$id.mutate({
+    mutationFn: (pending: RankChange[]) =>
+      runInSequence(pending, (change) =>
+        sdk.admin.productCategories.$id.mutate({
           $id: change.id,
           rank: change.rank,
           parent_category_id: change.parent_category_id,
         })
-      }
-    },
+      ),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: categoriesQueryKeys.all })
       toast.success(t("categories.organize.successToast"))
